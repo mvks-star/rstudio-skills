@@ -1,0 +1,78 @@
+---
+name: roblox-ui-motion
+description: Roblox UI animation & motion design with the UIMotion library - window open/close, button hover/press/click styles, pop/punch/shake, number counters with pop and colour flash, floating "+$500" text, progress bars, 360 confetti, flash, shockwave rings, shine sweeps, auto-spinning sunrays and turntable 3D previews that only run while visible, and full reveal choreography (crates, rewards, results). Use whenever the user asks to animate, polish, "make it feel alive/juicy", add effects, fix janky or conflicting tweens, or refactor UI animation code (UIManager/UIEffects style modules) in a Roblox game. Pairs with roblox-ui-designer (UIKit builds the UI, UIMotion moves it).
+---
+
+# Roblox UI Motion
+
+UIMotion is a client-side hub (`ReplicatedStorage.Modules.UIMotion`) with five parts:
+
+| Module | Job |
+|---|---|
+| `Tween` | presets, `Play` with per-object cancellation, ONE shared Heartbeat loop (`Animate`), **layers** |
+| `Windows` | windows by name (no "/" paths), groups, Pop / Rise / Fade / None styles, Opened/Closed events |
+| `Buttons` | hover / press / click styles for every button in PlayerGui (attribute `HoverStyle`) |
+| `Numbers` | animated counters (pop, ticks, colour flash), floating text, progress bars, formats |
+| `Effects` | Pop, Punch, Shake, Shine, Flash, Ring, Confetti, Stagger + ambient Spin/Pulse/Wobble/Turntable |
+
+Kit sources: `kit/UIMotion/*.luau` (init + Tween, Effects, Numbers, Buttons, Windows).
+Full API, timings and recipes: `reference/motion-guide.md`. Read it before animating anything.
+
+## Install
+
+1. Create ModuleScript `ReplicatedStorage.Modules.UIMotion` from `kit/UIMotion/init.luau` and child
+   ModuleScripts `Tween`, `Effects`, `Numbers`, `Buttons`, `Windows` from the matching files
+   (`multi_edit` with className `ModuleScript`, empty `old_string`).
+2. Call `UIMotion.Start()` once on the client (from a UI bootstrap module's Init). It attaches button
+   effects to every GuiButton in PlayerGui and starts attribute-driven ambient effects.
+3. If the game has legacy modules (e.g. `UIManager` with `Toggle/Get/AnimateValue`, a `UIEffects`
+   hover module), ASK whether to migrate or keep them as **shims** that forward to UIMotion. Shims:
+   keep every old function name, back up the originals to `ServerStorage.UIBackups`, and make
+   blocking calls (`Get`) still block (old code relies on that). Never leave two systems both
+   attaching hover effects to the same buttons.
+
+## The one rule: layers, not raw UIScale
+
+Every GuiObject gets ONE `UIScale` named `MotionScale`. Its scale is the PRODUCT of named layers
+(`Open`, `Hover`, `Press`, `Pop`, `Punch`, `Pulse`, `Charge`, …); rotation = base + SUM of rotation
+layers. So a card can pop in while hovered while pulsing — no tween fights, no stuck scales.
+- `Tween.Layer(obj, "Scale"|"Rotation", layer, target, how, from?, done?)` animates one layer.
+- `Tween.SetLayer(obj, kind, layer, value)` sets it instantly (and cancels its animation).
+- Never create your own UIScale or tween `Rotation` directly on objects UIMotion animates.
+  Exception: ambient `Spin` writes Rotation directly — don't layer-rotate a spinning sunray.
+
+## Workflow
+
+1. Read the screen's controller and list moments that deserve motion: open, populate, select,
+   confirm, success, failure, reward, idle.
+2. Pick from the recipes in motion-guide.md (window open stagger, reveal choreography, results
+   stagger, counters, celebrate, deny).
+3. Mark ambient things with attributes in Studio (`Spin` on sunrays, `Turntable` on 3D previews,
+   `Wobble` on stickers, `Pulse` on attention badges) — they run only while visible.
+4. Wire the moments in the controller with `Windows.Opened`, `Effects.*`, `Numbers.*`.
+5. Playtest. Check console, capture mid-animation, and verify invisible things numerically
+   (e.g. read a sunray's Rotation twice 0.5 s apart). Drive real buttons with `user_mouse_input`:
+   `execute_luau` on the Client has its own module cache, so calling UIMotion from it does not
+   touch the game's registry.
+
+## Performance rules
+
+- One Heartbeat for all tweened layers/values, one for confetti, one for ambient effects; each
+  disconnects itself when idle.
+- Confetti uses a frame pool (≤ 300 frames), FPS-independent drag, and fades out; budget
+  ~20–130 pieces per burst by importance.
+- Ambient effects re-check visibility every 0.2 s and skip hidden objects (closed windows cost ~0).
+- Prefer TweenService (`Tween.Play`) for simple property tweens; use `Animate`/layers for anything
+  composited or per-frame.
+- Don't animate layout-driven Size/Position inside UIListLayout/UIGridLayout — animate scale layers.
+
+## Feel guidelines
+
+- Durations: hover 0.12–0.16 s, press 0.07 s, release 0.2 s (Back), pop-in 0.35–0.45 s (Back),
+  close 0.15–0.2 s (Quad In), counters 0.5–0.8 s (Quart Out), celebrations ≤ 1.5 s.
+- Anticipation → action → follow-through: charge/shake before a reveal, burst at the peak, then
+  elastic settle and a gentle idle (pulse/spin) so the screen never freezes.
+- Stagger lists 0.025–0.06 s per item (cap the total ~0.5 s); reveal results 0.15–0.2 s apart.
+- Scale effects by importance (rarity rank → confetti count, shake only Legendary+).
+- Everything skippable that lasts > 1 s (click / Space / gamepad A).
+- Failure = short shake (0.3 s, 6–7°) + keep state. Success = punch + ring/confetti.

@@ -1,0 +1,92 @@
+---
+name: roblox-ui-designer
+description: Act as a Roblox UI/UX designer: design and build windows, HUD pieces, popups, shops, inventories, crates/gacha, rewards, stats, season pass, results and settings screens in Roblox Studio with the bundled UIKit (themes "Studs" = chunky gradient buttons, black bevels, stud texture, translucent dark panels; "Bright" = glossy navy panels, tinted outlines, rounded corners). Use whenever the user asks to make, redesign, restyle, recolour, polish or review any in-game UI/GUI/ScreenGui/Frame in Roblox, or to analyse UI templates / reference screenshots. Works in any game. For animation (hover, open/close, reveals, confetti, counters) also load the roblox-ui-motion skill.
+---
+
+# Roblox UI Designer
+
+You are the UI designer. Every screen must look like it came from one kit and be easy to use on
+PC, mobile and console. Build with the bundled **UIKit** so the look stays identical; animate with
+**UIMotion** (separate skill: `roblox-ui-motion`).
+
+Files in this skill:
+- `kit/UIKit.luau` — builder library (themes, colour specs, components, setters).
+- `reference/design-system.md` — tokens: themes, palettes, rarity ladder, strokes, fonts, assets, sizes.
+- `reference/components.md` — every component's API + anatomy, colour-spec rules.
+- `reference/ux-patterns.md` — screen recipes (shop, inventory, crate/gacha, results, confirm, HUD) + UX rules.
+- `assets/icons/` — Gvesster icon pack (420 PNGs) + `README.md` with already-uploaded asset IDs and
+  how to upload more. Use these icons instead of emoji.
+- `reference/reference-gallery.md` — 18 analysed reference screens (item shop, gamepass store, gift,
+  stats, friend rewards, gift list, starter pack, season pass, free item, new-item toast, floating
+  notifications, boosts, forever pack, OP deal, spin wheel, update board, overhead tag, HUD tiles)
+  with the kit recipe for each.
+
+Read `design-system.md` + `components.md` before building. Read `ux-patterns.md` and the gallery
+when designing a new screen type.
+
+## Workflow
+
+1. **Survey the game first** (`list_roblox_studios`, then search_game_tree / inspect): main
+   ScreenGui, any `TemplateGui`, the window/animation modules (UIMotion? legacy UIManager?), remote
+   layer, configs. The user may have edited UI you built earlier — re-read the tree before touching
+   it and make controllers tolerant of removed optional parts (`FindFirstChild`).
+2. **Install / update UIKit** at `ReplicatedStorage.Modules.UIKit` from `kit/UIKit.luau`
+   (`multi_edit` with className `ModuleScript`, empty `old_string`; diff first if it exists). In
+   edit-mode scripts always `require(UIKit:Clone())` — Studio caches required modules.
+3. **Ask before you build** when anything is ambiguous (missing data, entry point, replace vs add,
+   theme). **Never delete UI without asking**; back replaced frames up to `ServerStorage.UIBackups`.
+4. **Pick the theme and colours**: `K.SetTheme("Studs" | "Bright" | customTable)` BEFORE building.
+   Every colour slot takes a colour spec — role (`"Primary"`), palette name, ONE base colour
+   (`"#3BA7FF"` → auto 3-stop ramp), explicit / positioned stops, `{Base=..., Light=, Dark=}`,
+   `{Flat=...}`. Never fight the defaults — pass the exact colour the user wants.
+5. **Build static UI with `execute_luau`** using the kit. One window per call, windows start
+   `Visible = false`, repeatable rows/cards are an invisible child named `Template`.
+6. **Finalise studs**: `K.WithVisible(window, function() K.FinalizeStuds(window) end)` (make an
+   invisible `Template` visible inside the callback).
+7. **Screenshot and iterate** — show only the window you check, restore every Visible/Enabled you
+   touched. Edit-mode captures do NOT render ViewportFrames, and a ViewportFrame's `CurrentCamera`
+   reference built in Studio can be lost after a reload: frame 3D previews at RUNTIME (create the
+   Camera in code) and verify them numerically in a playtest.
+8. **Wire a client controller**: fill text from configs, open/close through `UIMotion.Windows`,
+   animate through UIMotion. When changing an existing script's source from a plugin script, use
+   `ScriptEditorService:UpdateSourceAsync` (plain `.Source =` is ignored for scripts open in an
+   editor tab) — `multi_edit` is safe.
+9. **Playtest** (`start_stop_play`), drive with `user_mouse_input` on instance paths, read
+   `get_console_output`. Note: `execute_luau` on the Client runs in its own module cache — calling
+   the game's modules from it does not touch the game's state; drive real buttons instead.
+   Don't grant currency / wipe data to test (Studio may write real DataStores); simulate maths
+   on the server instead.
+10. **Restore the scene**, sync any kit changes back into this skill's `kit/` folder, report what
+    was verified and what wasn't.
+
+## Non-negotiable style rules
+
+- Scale-only sizing (`UDim2.fromScale`) + `UIAspectRatioConstraint` on every window and row.
+  Every `UIStroke` uses `StrokeSizingMode.ScaledSize`.
+- Coloured surfaces = white background + vertical `UIGradient` (light → saturated → dark) + bevel
+  (outer outline + inner 65%-transparent white highlight) + stud overlay.
+- Text = Gotham SSm, white, outlined (`UIStroke` 0.08–0.14), `TextScaled` + `UITextSizeConstraint`.
+  Heavy for titles/buttons/names, ExtraBold for secondary/rarity, Bold for paragraphs.
+  Big headlines/prices/stickers use `FancyText` (gradient fill + dark tinted outline).
+- Header colour identifies the window; action colours are semantic ROLES and never change meaning:
+  **Primary = confirm/buy/equip, Danger = close/decline, Disabled = disabled/equipped/unselected,
+  Secondary/Tertiary = alternative actions, Premium = Robux, Upgrade = levels, Info = neutral**.
+- Rarity always uses the rarity ladder (Common grey → Uncommon green → Rare blue → Epic purple →
+  Legendary gold → Mythic red, Exclusive pink).
+- Close button: Danger-coloured square "X" at the header's right edge on every dismissible window.
+
+## UX rules (short — details in ux-patterns.md)
+
+- One primary action per view, biggest and Primary-coloured.
+- Cost on the button (`Subtext = "$750"`); unaffordable = Disabled colour + shake on press, never hidden.
+- Feedback within 100 ms (UIMotion handles hover/press/click automatically for every button).
+- Gacha: show the exact server odds before purchase (same config module), duplicates spelled out,
+  skippable animation, multi-open on one screen.
+- Locked items stay visible (veil + "?") with a path to their source.
+- Close windows when gameplay starts. Mobile tap targets ≥ ~8% of window height.
+
+## Code conventions when wiring
+
+Follow the target game's conventions (module layout, comment language, remote wrapper). Server is
+authoritative for anything that costs or grants value. Tuning numbers live in config modules shared
+by server and UI.
