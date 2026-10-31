@@ -1,6 +1,6 @@
 ---
 name: roblox-ui-motion
-description: Roblox UI animation & motion design with the UIMotion library - window open/close, button hover/press/click styles, pop/punch/shake, number counters with pop and colour flash, floating "+$500" text, progress bars, 360 confetti, flash, shockwave rings, shine sweeps, auto-spinning sunrays and turntable 3D previews that only run while visible, and full reveal choreography (crates, rewards, results). Use whenever the user asks to animate, polish, "make it feel alive/juicy", add effects, fix janky or conflicting tweens, or refactor UI animation code (UIManager/UIEffects style modules) in a Roblox game. Pairs with roblox-ui-designer (UIKit builds the UI, UIMotion moves it).
+description: Roblox UI animation & motion design with the UIMotion library - window open/close, button hover/press/click styles, pop/punch/shake, number counters with pop and colour flash, floating "+$500" text, progress bars, 360 confetti, flash, shockwave rings, shine sweeps, animated gradients (scrolling rainbow, spinning/sweeping UIGradients in any direction), ScrollingFrame auto-fit canvas, auto-spinning sunrays and turntable 3D previews that only run while visible, and full reveal choreography (crates, rewards, results). Use whenever the user asks to animate, polish, "make it feel alive/juicy", add effects, fix janky or conflicting tweens, or refactor UI animation code (UIManager/UIEffects style modules) in a Roblox game. Pairs with roblox-ui-designer (UIKit builds the UI, UIMotion moves it).
 ---
 
 # Roblox UI Motion
@@ -14,14 +14,45 @@ UIMotion is a client-side hub (`ReplicatedStorage.Modules.UIMotion`) with five p
 | `Buttons` | hover / press / click styles for every button in PlayerGui (attribute `HoverStyle`) |
 | `Numbers` | animated counters (pop, ticks, colour flash), floating text, progress bars, formats |
 | `Effects` | Pop, Punch, Shake, Shine, Flash, Ring, Confetti, Stagger + ambient Spin/Pulse/Wobble/Turntable |
+| `Gradient` | live UIGradients: `Scroll` (seamless running colours, rainbow), `Spin` (Rotation), `Sweep` (Offset shine) |
+| `Layout` | `AutoFit` — ScrollingFrame CanvasSize always matches its list/grid + padding |
 
-Kit sources: `kit/UIMotion/*.luau` (init + Tween, Effects, Numbers, Buttons, Windows).
+Kit sources: `kit/UIMotion/*.luau` (init + Tween, Effects, Numbers, Buttons, Windows, Gradient, Layout).
+
+## Gradient (any UIGradient, not only rainbow)
+```lua
+UIMotion.Gradient.Scroll(button.UIGradient, { Colors = "Rainbow", Direction = "Right", Speed = 0.2 })
+UIMotion.Gradient.Scroll(label.UIGradient, { Colors = "Rainbow", Direction = "Left", Speed = 0.35 })
+UIMotion.Gradient.Spin(ring.UIGradient, { Speed = 90 })              -- deg/s, negative = CCW
+UIMotion.Gradient.Sweep(shine.UIGradient, { Direction = "DownRight", Time = 0.8, Pause = 1.5 })
+UIMotion.Gradient.Stop(g)                                           -- restores Color/Rotation/Offset
+```
+- Direction: `Right Left Down Up DownRight UpLeft DownLeft UpRight` or a number (custom angle).
+- Scroll options: `Speed` (cycles/s), `Colors` ("Rainbow" | ColorSequence | list of Color3/"#hex";
+  default = the gradient's own colours), `Repeat` (copies of the pattern across the object), `Mirror`
+  (A→B→A, used automatically for a ColorSequence whose end colours differ, so there's never a seam).
+- Studio attributes on the UIGradient (after `UIMotion.Start()`): `GradientScroll = "Right"`
+  (+ `GradientSpeed`, `GradientRepeat`, `GradientColors = "Rainbow"`), `GradientSpin = 90`,
+  `GradientSweep = "Right"` (+ `GradientSpeed` = pass time).
+- Why it's cheap: one shared Heartbeat for all gradients, throttled to `Gradient.FPS` (30), skipped
+  while the object is hidden (visibility re-checked every 0.25 s), and Scroll just shifts the
+  ColorSequence keypoints (≤ 20) — no extra frames, CanvasGroups or tweens. Measured in playtest:
+  ~26 updates/s visible, 0 while hidden. Use `Always = true` for BillboardGuis in the world.
+
+## Layout.AutoFit
+```lua
+UIMotion.Layout.AutoFit(scroll, { Margin = 4, Axis = "Y" })        -- returns a disconnect function
+UIMotion.Layout.AutoFitPaths(mainGui, { { "ShopFrame", "Scroll" }, { "Inventory", "Body", "List" } })
+```
+Or set attribute `AutoFit = true` (number = margin px) on the ScrollingFrame. Recomputes from the
+layout's `AbsoluteContentSize` + UIPadding (scale padding resolved against the frame's size) whenever
+items change or the screen resizes. Use it on every scrolling list instead of hand-set CanvasSize.
 Full API, timings and recipes: `reference/motion-guide.md`. Read it before animating anything.
 
 ## Install
 
 1. Create ModuleScript `ReplicatedStorage.Modules.UIMotion` from `kit/UIMotion/init.luau` and child
-   ModuleScripts `Tween`, `Effects`, `Numbers`, `Buttons`, `Windows` from the matching files
+   ModuleScripts `Tween`, `Effects`, `Numbers`, `Buttons`, `Windows`, `Gradient`, `Layout` from the matching files
    (`multi_edit` with className `ModuleScript`, empty `old_string`).
 2. Call `UIMotion.Start()` once on the client (from a UI bootstrap module's Init). It attaches button
    effects to every GuiButton in PlayerGui and starts attribute-driven ambient effects.

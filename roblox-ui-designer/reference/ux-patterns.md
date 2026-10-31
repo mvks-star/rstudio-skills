@@ -155,17 +155,30 @@ Verified clearances: title ↔ icon 11 px, ↔ badge 16 px, ↔ pill 6 px at a 2
   size 0.1429 × 0.6818, exact rarity-ladder gradients (Common → Mythic), Bevel 0.025, NO studs,
   icon centred (0.5, 0.5, RelativeYY 0.667). Odds under each card ((x−6)/952, 0.7818, 0.1555 ×
   0.1545), all the same size; odds must match the server config.
-- Badges via `kit/UIBadges.luau`: Starburst "OP!" on the 2nd-rarest, TopTab "SPECIAL" on the rarest
-  (one badge per card; rarest gets the tab so it doesn't collide with a corner badge).
+- Card badges ("OP!", "BEST VALUE"): NOT settled yet. Flat pink boxes looked cheap, and the shaped
+  badge kit (starburst / ribbon / sash / tab) was rejected too ("looks bad"). Redesign pending —
+  until then leave cards without badges.
 - **FREE** button Green centred at the bottom (anchor 0.5, 1; size 0.3151 × 0.2083), title
   centred — no extra icon tile inside (looked cluttered).
 
-### Badges (kit/UIBadges.luau — Starburst, Ribbon, Sash, Sticker, InfoPill, TopTab)
-Flat pink boxes with cramped text look cheap. Use a shaped badge that belongs to the card:
-Starburst = deal/power stamp, Ribbon = BEST VALUE across the top, Sash = NEW in the corner,
-Sticker = light gradient text, InfoPill = time/stock info on the bottom edge, TopTab = SPECIAL /
-EXCLUSIVE on top. One badge per card, only on cards that matter. Check the badge's real reach
-(a rotated square is ~1.37× its box) against neighbours numerically.
+### Money text (Robux / cash amounts) — APPROVED Nov 2026
+Every price or cash amount ("\u{E002} 99", "R$ 99", "$1,500", "+250 coins" in money context):
+`K.Text{Text = "\u{E002} 99", Weight = "ExtraBold", Gradient = "TextMoney"}` → vertical gradient
+`#6FFF00 → #3CFF00 → #0FB500` (Rotation 90), white fill, BLACK outline 0.10 ScaledSize, Miter
+joins, MaxTextSize capped. Sits under / on the item it prices, no box behind it. `\u{E002}` is the
+Robux glyph inside Gotham.
+
+### Rainbow (TEST — awaiting approval)
+For the one special/limited/OP thing on a screen, never more. Palettes `Rainbow` (backgrounds) and
+`TextRainbow` (lighter, for text), both 7 hues with the first repeated last.
+- Rainbow button: `K.Button{Color = "Rainbow"}`, then set its `UIGradient.Rotation = 0` (horizontal
+  spectrum), remove studs, add a `Shade` child (black, transparency 1 → 1 at 0.5 → 0.6 at the
+  bottom) for the depth that the vertical ramp normally gives. Title: `TextRainbow` gradient
+  Rotation 0 with a dark outline `#1A0626` 0.14 so it reads on the rainbow background.
+- Rainbow text: `TextRainbow` Rotation 0, outline `#2A0A3A` 0.14.
+- Animate: attributes on the UIGradient `GradientScroll = "Right"` / `"Left"`, `GradientSpeed = 0.2`
+  (button) / `0.35` (text) — run text and background in opposite directions so the text never
+  matches the colour behind it. Needs `UIMotion.Gradient` (roblox-ui-motion skill).
 
 ### Confirm / Notification
 Confirm (V2): small panel, header colour of the action, one-line question, Decline (Red) /

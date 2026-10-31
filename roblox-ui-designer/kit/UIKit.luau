@@ -98,6 +98,14 @@ UIKit.Colors = {
 	TextPurple = { "#E6B3FF", "#B25CFF", "#7A22E6" },
 	TextLime = { "#F2FF9E", "#8CFF3A", "#2FD12F" },
 	TextCyan = { "#C2FBFF", "#4FE3FF", "#159FE0" },
+	-- Robux / cash amounts ("\u{E002} 99", "$1,500"): ExtraBold, black outline 0.10. Approved Nov 2026.
+	TextMoney = { "#6FFF00", "#3CFF00", "#0FB500" },
+
+	-- Rainbow: horizontal spectrum (use Rotation 0, or animate with UIMotion.Gradient).
+	-- Mark only one thing per screen as rainbow (the special/limited/OP item). Last stop = first
+	-- stop so an offset-scrolling gradient loops seamlessly.
+	Rainbow = { "#FF3B3B", "#FF9A2B", "#FFE22B", "#4CFF3A", "#2BD9FF", "#4D6BFF", "#C04DFF", "#FF3B3B" },
+	TextRainbow = { "#FF6B6B", "#FFB04D", "#FFF04D", "#7CFF5A", "#5AE6FF", "#7A8CFF", "#D57AFF", "#FF6B6B" },
 }
 
 -- Rarity ladder. Gradient = card background; Text = gradient for the rarity word.

@@ -95,8 +95,14 @@ when designing a new screen type.
   fully transparent (no dark well, no stroke) — a second background behind them is noise.
 - **Small things that break-out sell** — an icon overflowing a button corner, a round timer badge
   on the opposite corner, a tinted glow behind the icon. Check clearances numerically after.
-- **Badges must look designed, not like a pink box** — use `kit/UIBadges.luau` (install at
-  `ReplicatedStorage.Modules.UIBadges`): Starburst, Ribbon, Sash, Sticker, InfoPill, TopTab.
+- **Card badges ("OP!", "BEST VALUE") are not solved yet**: flat pink boxes look cheap, and the
+  shaped badge kit (starburst, ribbon, sash, tab) was rejected too. Leave them off until a new design
+  is approved.
+- **Money text is always green**: Robux / cash amounts use `Gradient = "TextMoney"`, ExtraBold,
+  black outline 0.10 (recipe in `ux-patterns.md` → Money text).
+- **Rainbow = one special thing per screen** (palettes `Rainbow` / `TextRainbow`, animated with
+  `UIMotion.Gradient`). Still a test; see `ux-patterns.md` → Rainbow.
+- **Halftone / pattern overlays** for surfaces: `reference/halftones.md` (not tested in a screen yet).
 - **Center icons in their tiles** (y 0.5) unless a label sits under them inside the tile.
 - **Figma Starter plan has a daily MCP call limit** — batch Figma work into few calls (build +
   screenshot in one), and when the limit hits, continue in Studio with the settled design.
