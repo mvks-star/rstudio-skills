@@ -88,8 +88,8 @@ window 0.62 × 0.66 of screen). All numbers are scale; Body = the panel's padded
 - Spacing at a 722 px wide test window: 10–12 px between every block, 7 px card↔node (≈17 px at
   1080p). Icons: lock rbxassetid://127840518509577, check rbxassetid://113622468789402.
 
-### Quests (master template — standard 1.61 panel, themed header)
-Built and reviewed Nov 2026 (Figma mock "Scene / Quests"). Example theme: header `Ocean`, accent
+### Quests (APPROVED master template — standard 1.61 panel, themed header)
+Approved Nov 2026 ("everything else is perfect"; Figma mock "Scene / Quests"). Example theme: header `Ocean`, accent
 `Cyan` (selected tab + GO), Robux button `Yellow`. Panel 0.5375 × 0.593, `HeaderHeight 0.139`.
 Content box = padded Body; all numbers are fractions of it.
 - **Header**: title (box narrowed to 0.45 width), **REROLL** (swap one quest, Robux price as
@@ -98,7 +98,8 @@ Content box = padded Body; all numbers are fractions of it.
 - **Toolbar** (y 0, h 0.1): tabs DAILY (accent colour = selected) at x 0 and WEEKLY (Grey =
   unselected) at x 0.192, each w 0.1806; reset timer right-aligned, w 0.361, light tint of the
   header hue.
-- **List** (Dark inset, y 0.1296, h 0.7222): vertical ScrollingFrame, `AutomaticCanvasSize Y`,
+- **List** (container FULLY transparent — no background, no stroke; the rows themselves are the
+  surfaces. y 0.1296, h 0.7222): vertical ScrollingFrame, `AutomaticCanvasSize Y`,
   UIPadding top 0.03 / sides 0.0114, UIListLayout. Spacing without offsets: each quest is a
   transparent **slot** `Size (1, 0.0837)` with `SizeConstraint RelativeXX`; the visible **Row**
   (Light inset) fills 0.886 of the slot height → the rest is the gap. ~4.5 rows visible.

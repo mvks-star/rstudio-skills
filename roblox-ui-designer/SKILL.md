@@ -91,6 +91,8 @@ when designing a new screen type.
 - **Studs only on big coloured surfaces** (header, large lane/feature tiles, the main CTA). Small
   buttons, tabs, pills, row buttons, icon tiles and progress fills stay clean gradients — remove
   the `Studs` image from their `BG` (`for d in btn:GetDescendants() if d.Name == "Studs" then d:Destroy()`).
+- **Don't box a list of boxes.** When rows/cards are already insets, their scroll container stays
+  fully transparent (no dark well, no stroke) — a second background behind them is noise.
 - Approved screens are master templates — see `reference/ux-patterns.md` (Season / Battle pass,
   Quests).
 
