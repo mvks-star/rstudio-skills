@@ -16,17 +16,21 @@
 	      Repeat     сколько раз узор помещается в объект                         (1)
 	      Mirror     true — узор отражается A→B→A (для двух-трёхцветных градиентов без шва).
 	                 ColorSequence с разными крайними цветами отражается автоматически.
+	      Rotation   свой угол полос (градусы); направление движения берётся из Direction  (по Direction)
+	      Spin       градусов/сек — полосы ещё и поворачиваются, пока бегут (минус = против часовой)
 	  Gradient.Spin(g, opts)     крутит Rotation. Speed = градусов/сек, минус = против часовой (90)
 	  Gradient.Sweep(g, opts)    гонит Offset от одного края до другого (блик, полоса света)
-	      Direction (как у Scroll), Time = 0.8 (секунд на проход), Pause = 1.5 (между проходами)
+	      Direction (как у Scroll), Time = 0.8 (секунд на проход), Pause = 1.5 (между проходами),
+	      Rotation (угол полосы блика), Spin (градусов/сек, как у Scroll)
 	  Общие opts:  Always = true — анимировать и когда не в PlayerGui (BillboardGui в мире)
 	  Gradient.Stop(g)           остановить и вернуть исходные Color / Rotation / Offset
 	  Gradient.Rainbow           цвета радуги (7 уникальных, замыкаются при Scroll)
 	  Gradient.FPS = 30          60 — плавнее, 15 — экономнее (для десятков объектов)
 
 	Атрибуты на самом UIGradient (можно ставить в Studio, работают после UIMotion.Start()):
-	  GradientScroll = "Right"   (+ GradientSpeed = 0.25, GradientRepeat = 1, GradientColors = "Rainbow")
-	  GradientSpin = 90
+	  GradientScroll = "Right"   (+ GradientSpeed = 0.25, GradientRepeat = 1, GradientColors = "Rainbow",
+	                              GradientRotation = 30, GradientSpin = 20 — бежит И крутится)
+	  GradientSpin = 90          (без GradientScroll — только вращение)
 	  GradientSweep = "Right"    (+ GradientSpeed = время прохода)
 
 	Пример — радужная кнопка и радужный текст:
@@ -241,7 +245,14 @@ end
 -- ЭФФЕКТЫ
 -- ════════════════════════════════════════════════════════════════════════════
 
+local function UpdateSpinPart(gradient: UIGradient, state, dt: number)
+	if state.Spin then
+		gradient.Rotation = (gradient.Rotation + state.Spin * dt) % 360
+	end
+end
+
 local function UpdateScroll(gradient: UIGradient, state, dt: number)
+	UpdateSpinPart(gradient, state, dt)
 	state.Phase = (state.Phase + state.Speed * dt) % 1
 	-- одинаковая фаза (очень медленно / пауза) — ничего не трогаем
 	local quantized = math.floor(state.Phase * 2048)
@@ -257,7 +268,7 @@ function Gradient.Scroll(gradient: UIGradient, opts: { [string]: any }?): () -> 
 	local original = Original(gradient)
 	local rotation, sign = ResolveDirection(o.Direction)
 	local stops = Tile(BuildStops(o.Colors, original.Color, o.Mirror), o.Repeat or 1)
-	gradient.Rotation = rotation
+	gradient.Rotation = o.Rotation or rotation
 	gradient.Offset = Vector2.zero
 	gradient.Color = Shifted(stops, 0)
 	return Start(gradient, original, {
@@ -265,6 +276,7 @@ function Gradient.Scroll(gradient: UIGradient, opts: { [string]: any }?): () -> 
 		Stops = stops,
 		Phase = 0,
 		Speed = (o.Speed or 0.25) * sign,
+		Spin = o.Spin,
 		Always = o.Always,
 	})
 end
@@ -279,6 +291,7 @@ function Gradient.Spin(gradient: UIGradient, opts: { [string]: any }?): () -> ()
 end
 
 local function UpdateSweep(gradient: UIGradient, state, dt: number)
+	UpdateSpinPart(gradient, state, dt)
 	state.Clock += dt
 	local cycle = state.Time + state.Pause
 	local t = (state.Clock % cycle) / state.Time
@@ -304,12 +317,16 @@ function Gradient.Sweep(gradient: UIGradient, opts: { [string]: any }?): () -> (
 	-- диагонали доходят до угла, а не до середины края
 	axis /= math.max(math.abs(axis.X), math.abs(axis.Y))
 	gradient.Offset = -axis
+	if o.Rotation then
+		gradient.Rotation = o.Rotation
+	end
 	return Start(gradient, original, {
 		Update = UpdateSweep,
 		Axis = axis,
 		Time = o.Time or 0.8,
 		Pause = o.Pause or 1.5,
 		Clock = 0,
+		Spin = o.Spin,
 		Always = o.Always,
 	})
 end
@@ -333,7 +350,7 @@ end
 -- АТРИБУТЫ
 -- ════════════════════════════════════════════════════════════════════════════
 
-local ATTRIBUTES = { "GradientScroll", "GradientSpin", "GradientSweep", "GradientSpeed", "GradientRepeat", "GradientColors" }
+local ATTRIBUTES = { "GradientScroll", "GradientSpin", "GradientSweep", "GradientSpeed", "GradientRepeat", "GradientColors", "GradientRotation" }
 local watched = setmetatable({}, { __mode = "k" })
 
 local function Sync(gradient: UIGradient)
@@ -341,17 +358,21 @@ local function Sync(gradient: UIGradient)
 	local spin = gradient:GetAttribute("GradientSpin")
 	local sweep = gradient:GetAttribute("GradientSweep")
 	local speed = gradient:GetAttribute("GradientSpeed")
+	local rotation = gradient:GetAttribute("GradientRotation")
+	local spinning = if type(spin) == "number" and spin ~= 0 then spin else nil
 	if scroll then
 		Gradient.Scroll(gradient, {
 			Direction = scroll,
 			Speed = speed,
 			Repeat = gradient:GetAttribute("GradientRepeat"),
 			Colors = gradient:GetAttribute("GradientColors"),
+			Rotation = rotation,
+			Spin = spinning,
 		})
-	elseif type(spin) == "number" and spin ~= 0 then
-		Gradient.Spin(gradient, { Speed = spin })
 	elseif sweep then
-		Gradient.Sweep(gradient, { Direction = sweep, Time = speed })
+		Gradient.Sweep(gradient, { Direction = sweep, Time = speed, Rotation = rotation, Spin = spinning })
+	elseif spinning then
+		Gradient.Spin(gradient, { Speed = spinning })
 	else
 		Gradient.Stop(gradient)
 	end

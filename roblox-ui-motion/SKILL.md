@@ -28,16 +28,27 @@ UIMotion.Gradient.Sweep(shine.UIGradient, { Direction = "DownRight", Time = 0.8,
 UIMotion.Gradient.Stop(g)                                           -- restores Color/Rotation/Offset
 ```
 - Direction: `Right Left Down Up DownRight UpLeft DownLeft UpRight` or a number (custom angle).
+- Rotation on Scroll / Sweep: `Rotation = 30` fixes the stripes' angle; `Spin = 20` (deg/s, negative
+  = CCW) keeps turning them while they run — e.g. `Scroll(g, { Colors = "Rainbow", Rotation = 45, Spin = 15 })`.
 - Scroll options: `Speed` (cycles/s), `Colors` ("Rainbow" | ColorSequence | list of Color3/"#hex";
   default = the gradient's own colours), `Repeat` (copies of the pattern across the object), `Mirror`
   (A→B→A, used automatically for a ColorSequence whose end colours differ, so there's never a seam).
 - Studio attributes on the UIGradient (after `UIMotion.Start()`): `GradientScroll = "Right"`
-  (+ `GradientSpeed`, `GradientRepeat`, `GradientColors = "Rainbow"`), `GradientSpin = 90`,
-  `GradientSweep = "Right"` (+ `GradientSpeed` = pass time).
-- Why it's cheap: one shared Heartbeat for all gradients, throttled to `Gradient.FPS` (30), skipped
-  while the object is hidden (visibility re-checked every 0.25 s), and Scroll just shifts the
-  ColorSequence keypoints (≤ 20) — no extra frames, CanvasGroups or tweens. Measured in playtest:
-  ~26 updates/s visible, 0 while hidden. Use `Always = true` for BillboardGuis in the world.
+  (+ `GradientSpeed`, `GradientRepeat`, `GradientColors = "Rainbow"`, `GradientRotation`,
+  `GradientSpin` = scroll AND turn), `GradientSpin = 90` alone = only turn,
+  `GradientSweep = "Right"` (+ `GradientSpeed` = pass time, `GradientRotation`, `GradientSpin`).
+- Why it's cheap:
+  - ONE shared Heartbeat for every animated gradient (not one loop/tween per gradient); it
+    disconnects itself when nothing is animating.
+  - Throttled to `Gradient.FPS` (30) — colour motion looks the same at 30 as at 60, half the work.
+  - Hidden objects are skipped entirely (closed window = 0 cost); visibility is re-checked only every
+    0.25 s, not every frame.
+  - Spin writes one number (`Rotation`), Sweep one Vector2 (`Offset`) — the GPU redraws the gradient,
+    no Lua geometry.
+  - Scroll rebuilds one ColorSequence of ≤ 20 keypoints (≈ 10 numbers of maths) and skips the write
+    when the phase hasn't visibly changed. No extra frames, CanvasGroups, images or tweens.
+  - Measured in playtest: ~26 updates/s visible, 0 while hidden. Fine for dozens at once; lower
+    `Gradient.FPS` to 15 for big lists. `Always = true` for BillboardGuis in the world.
 
 ## Layout.AutoFit
 ```lua

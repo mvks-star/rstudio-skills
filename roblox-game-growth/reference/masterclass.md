@@ -68,6 +68,33 @@ from someone else (sounds, models) as blockers early.
 **How to apply:** walk the first 5 minutes on an alt account with a stopwatch; list every moment
 without feedback, every menu, every wall. Add a funnel step for each early milestone.
 
+### 4b. Onboarding format: tutorial, cutscene, or both
+
+Pick one per game (and A/B it with a funnel). All four are valid; what changes is what the player
+gets out of the first minute.
+
+| Format | What it is | Good for | Keep it |
+|---|---|---|---|
+| **Tutorial only** | Contextual hints while playing (arrows, highlights, "press E") | Games whose loop is the hook (obby, simulator, tycoon) | Each step ≤ 10 s, taught when first needed |
+| **Cutscene only** | Camera shots + text/voice that sell the world, the threat, the goal | Horror, story, adventure — mood is the hook | 10–30 s, skippable after the first view, ends IN gameplay |
+| **Cutscene → tutorial** | Short intro for the "why", then contextual hints for the "how" | Games with a story AND a mechanic to learn | Cutscene ≤ 20 s, first hint fires within 5 s after |
+| **Explainer cutscene** | Cutscene that also shows a system (a rival, a mode, a pass perk) in action | Showing what's possible (rat mode, VIP area) so players want it | Show it being used, don't lecture; ≤ 30 s |
+
+Rules that apply to every format:
+- The player must be **playing within ~30 s** of joining. Every second of non-play before that is
+  where the first-session curve drops.
+- **Skippable** after the first time (and for returning players always). Never replay it on rejoin.
+- Track it: funnel steps `CutsceneStart` → `CutsceneEnd` / `CutsceneSkipped` → `FirstAction`. Compare
+  D1 and minute-2 drop-off between formats before deciding.
+- Showing a game pass or premium perk inside the cutscene is fine as **content** ("look what the
+  rat can do"), not as an ad wall; the purchase prompt still comes later, contextually.
+
+⚠️ The "4-minute unskippable game-pass video filters out broke players and raises D1" meme is a
+joke and the maths is wrong: D1 in Creator Hub is measured over everyone who joined, so players who
+quit during the video count as lost. D1 and DAU drop, Roblox recommends the game less (it ranks on
+engagement and retention), and the few who remain were your payers anyway. Never recommend long
+unskippable intros or ad-walls; recommend the short formats above.
+
 ## 5. Live ops (data-driven updates)
 
 - A game is never finished. Two streams: **Patches** (frequent fixes, balance, anti-cheat) and

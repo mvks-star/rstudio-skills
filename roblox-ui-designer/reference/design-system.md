@@ -90,7 +90,7 @@ TextPurple #E6B3FF→#B25CFF→#7A22E6 · TextLime #F2FF9E→#8CFF3A→#2FD12F �
 
 Rainbow (horizontal, Rotation 0; first hue repeated last so a scrolling gradient loops):
 Rainbow #FF3B3B→#FF9A2B→#FFE22B→#4CFF3A→#2BD9FF→#4D6BFF→#C04DFF→#FF3B3B ·
-TextRainbow #FF6B6B→#FFB04D→#FFF04D→#7CFF5A→#5AE6FF→#7A8CFF→#D57AFF→#FF6B6B (test, see ux-patterns → Rainbow)
+TextRainbow #FF6B6B→#FFB04D→#FFF04D→#7CFF5A→#5AE6FF→#7A8CFF→#D57AFF→#FF6B6B (approved, optional — see ux-patterns → Rainbow)
 
 ## Rarity ladder
 | Rarity | Tile gradient | Word gradient | Solid |

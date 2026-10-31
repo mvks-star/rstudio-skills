@@ -47,6 +47,8 @@ References (read the ones the task needs before writing conclusions):
 4. **Check the ideas against the masterclass** (`reference/masterclass.md`): 20% rule, tension,
    social flex, first 90 seconds, contextual tutorials, consumables, purchase pathways,
    cross-platform input (gamepad/mobile — ClickDetectors and tiny buttons fail there).
+   For onboarding, offer the format options in masterclass §4b (tutorial only, cutscene only,
+   cutscene → tutorial, explainer cutscene) and pick by genre + funnel data.
 
 5. **Write the plan** with `reference/plan-template.md`:
    - Order: P0 broken → first 90 s / 5 min → come back tomorrow → discovery/translation → money.

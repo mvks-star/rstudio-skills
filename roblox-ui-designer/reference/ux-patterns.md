@@ -161,15 +161,18 @@ Verified clearances: title ↔ icon 11 px, ↔ badge 16 px, ↔ pill 6 px at a 2
 - **FREE** button Green centred at the bottom (anchor 0.5, 1; size 0.3151 × 0.2083), title
   centred — no extra icon tile inside (looked cluttered).
 
-### Money text (Robux / cash amounts) — APPROVED Nov 2026
-Every price or cash amount ("\u{E002} 99", "R$ 99", "$1,500", "+250 coins" in money context):
+### Money text (Robux / cash amounts) — APPROVED Nov 2026, optional style
+Default choice for a price or cash amount ("\u{E002} 99", "R$ 99", "$1,500", "+250 coins" in money
+context) — use it when the amount sits on its own (under an item, on a card, in the HUD); keep plain
+white text when the amount is inside a coloured button where green would clash:
 `K.Text{Text = "\u{E002} 99", Weight = "ExtraBold", Gradient = "TextMoney"}` → vertical gradient
 `#6FFF00 → #3CFF00 → #0FB500` (Rotation 90), white fill, BLACK outline 0.10 ScaledSize, Miter
 joins, MaxTextSize capped. Sits under / on the item it prices, no box behind it. `\u{E002}` is the
 Robux glyph inside Gotham.
 
-### Rainbow (TEST — awaiting approval)
-For the one special/limited/OP thing on a screen, never more. Palettes `Rainbow` (backgrounds) and
+### Rainbow — APPROVED Nov 2026, optional style
+Use when something should be marked as rainbow: the one special / limited / OP / exclusive thing on
+a screen, never more (a screen full of rainbow means nothing is special). Palettes `Rainbow` (backgrounds) and
 `TextRainbow` (lighter, for text), both 7 hues with the first repeated last.
 - Rainbow button: `K.Button{Color = "Rainbow"}`, then set its `UIGradient.Rotation = 0` (horizontal
   spectrum), remove studs, add a `Shade` child (black, transparency 1 → 1 at 0.5 → 0.6 at the
