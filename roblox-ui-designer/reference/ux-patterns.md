@@ -54,6 +54,39 @@ x1/x3/x5 buttons with total cost subtext, grey when unaffordable.
 Grid of day cards; claimed = Grey + check, today = highlighted outline + pulse, future = dim.
 Big Claim button (Green) bottom; countdown text when nothing to claim.
 
+### Season / Battle pass (APPROVED master template — 1.667 panel, Violet header)
+Built with the game's own theme (`K.Panel{Color="Violet", Aspect=1.667, HeaderHeight=0.139}`,
+window 0.62 × 0.66 of screen). All numbers are scale; Body = the panel's padded Body.
+- **Header**: kit title (narrow its box to 0.55 width so it can't overlap), then a secondary money
+  button **Skip Tiers** (`Pink` = Robux role, Subtext price, "»" glyph sticker on its left edge) at
+  pos (0.7925, 0.5) size (0.208, 0.64) of the header, then the kit CloseBtn. Use the header for
+  one monetisation/utility button, never leave it title-only.
+- **XP strip** (Body y 0, h 0.112): Dark inset; round Violet level badge (RelativeYY 0.81), season
+  timer ExtraBold muted-lilac (0.066, 0.094, size 0.365×0.375), XP bar = Dark inset + Violet fill
+  (0.066, 0.531, size 0.712×0.3125), "340 / 500 XP" right-aligned.
+- **Lane column** (x 0, w 0.2): two coloured tiles, y 0.14 and 0.5175, h 0.343 each (12 px gap at
+  722 px window): **FREE** = `Cyan`, ticket icon 0.61 high; **PREMIUM** = `Yellow`, icon 0.49 high +
+  Green **BUY** button with Robux price (centre y 0.801, size 0.826×0.276). The premium lane is the
+  pass's sales spot — not a tiny pill.
+- **Track** (Dark inset, x 0.217, y 0.14, w 0.783, h 0.72, ClipsDescendants): horizontal
+  ScrollingFrame, scrollbar hidden; one Frame per tier, `Size (0.515, 1)` with
+  `SizeConstraint = RelativeYY` → ~4.3 columns visible, the cut-off last one signals scrolling.
+  Per column: rail segment (h 0.044, dark #1A1030, Violet fill for reached tiers, half fill on the
+  current tier — segments per column always line up), round node 0.1165 (Violet reached / Dark),
+  free card centre y 0.223, premium card centre y 0.777, card size (0.83, 0.379).
+- **Card** = coloured surface (gradient + `Bevel 0.025` + studs): name on top (Heavy, Max 18),
+  icon centre 0.488 size 0.5 (RelativeYY), bottom area by state:
+  - Claimable → rarity gradient + Green **CLAIM** button (centre 0.833, size 0.795×0.214);
+  - Claimed → `Dark` + reward faded 0.65 + big checkmark (0.548) + grey "CLAIMED";
+  - Locked free → `Dark` + reward still visible (0.45) + SMALL lock badge top-right (0.274 at
+    0.835, 0.315) + "LOCKED";
+  - Locked premium → dark gold `{"#7A5A12","#4A360A","#2A1E05"}` + same lock badge + gold "PREMIUM".
+  Never cover the reward with a big lock — players must see what premium gives.
+- **Footer** (y 0.888, h 0.112): XP hint ExtraBold left (w 0.6, Max 15 so it stays one line),
+  **CLAIM ALL (n)** Green primary bottom-right (w 0.226).
+- Spacing at a 722 px wide test window: 10–12 px between every block, 7 px card↔node (≈17 px at
+  1080p). Icons: lock rbxassetid://127840518509577, check rbxassetid://113622468789402.
+
 ### Quests (standard panel, Violet header)
 Tabs Daily/Weekly; rows = light inset with title, progress bar (gradient fill in dark inset),
 reward pill, Claim button per row; Claim All bar at bottom.

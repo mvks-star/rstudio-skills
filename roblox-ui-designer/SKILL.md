@@ -59,6 +59,26 @@ when designing a new screen type.
 10. **Restore the scene**, sync any kit changes back into this skill's `kit/` folder, report what
     was verified and what wasn't.
 
+## Lessons from the user (art-director reviews, Nov 2026)
+
+- **Always the game's own theme.** Never invent a new theme or font; the existing kit theme and
+  header style are the brand. "Think differently" means better layout and spacing, not new looks.
+- **References = layout only.** Take structure (columns, lanes, where buttons sit, how states read)
+  from reference screenshots; never copy their colours, frame shapes or title treatment 1:1.
+- **Mock in Figma first when the layout is new.** You cannot see Studio; Figma screenshots let you
+  judge composition. Workflow: `create_new_file` → `create_session` → upload the needed icons from
+  `assets/icons/` with `upload_assets` (POST each PNG; retry timeouts — check every returned hash is
+  unique) → build with `use_figma` (Montserrat Black/ExtraBold stands in for Gotham SSm, kit
+  gradients as linear fills, black OUTSIDE strokes + white inner-shadow highlight) → screenshot →
+  fix → screenshot. Then convert Figma pixels to scale fractions and build in Studio with UIKit.
+- **Verify numerically in Studio** after building: sibling overlaps, out-of-parent, gaps in px, and
+  `TextFits`. Note `TextScaled` forces wrapping — setting `TextWrapped = false` silently turns
+  `TextScaled` off. Keep scaling on and cap `UITextSizeConstraint.MaxTextSize` so labels stay on one
+  line; give paired buttons the same cap. `TextSize` reads 8 when scaled — don't use it to count lines.
+- **Use the header**: put one secondary/monetisation button (Skip, Buy Robux, Info) next to the close X.
+- **Locked rewards stay readable**: small lock badge, reward dimmed, never hidden.
+- Approved screens are master templates — see `reference/ux-patterns.md` (Season / Battle pass).
+
 ## Non-negotiable style rules
 
 - Scale-only sizing (`UDim2.fromScale`) + `UIAspectRatioConstraint` on every window and row.

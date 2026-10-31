@@ -37,3 +37,20 @@ Use the recipe column with UIKit (`K.SetTheme("Bright")`) and animate with UIMot
 - **Headers carry an icon** that overflows the bar slightly — instant recognition of the window.
 - **Locked future rewards** use grey buttons, not hidden cells (forever pack, season pass).
 - **Notifications are coloured by meaning**: green = gain, red = problem, pink/purple = rare event, orange = guidance.
+
+## Approved master template: Season Pass v2 (Studs theme, Nov 2026)
+
+Approved by the user ("looks cool") after 3 rounds. Built for Cheese [Horror]; Figma mock:
+"Cheese UI - Season Pass". Exact recipe and numbers → `ux-patterns.md` → *Season / Battle pass*.
+What made it pass, compared with the rejected tries:
+
+| Try | Verdict | Why |
+|---|---|---|
+| v1: kit panel, 9 small cards, FREE/PREMIUM pills, rarity words on cards | "clunky" | tiny unreadable cards, states hard to tell apart, header only a title, premium row looked dull |
+| Custom "Night Violet" theme | rejected | user wants the game's own theme every time — never invent a new theme |
+| 1:1 copy of a reference (floating title, gold window line, rainbow button) | rejected | references are for LAYOUT only, not for look |
+| v2: kit theme + reference layout, mocked in Figma first | **approved** | see recipe |
+
+Reference screens it borrowed layout from: left column with two big lane cards (Free / Premium
+with BUY), ~4 large tier columns, thick progress rail with numbered round nodes between the rows,
+state shown by a big symbol (check), secondary money button in the header next to the close X.
