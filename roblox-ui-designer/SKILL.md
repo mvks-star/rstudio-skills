@@ -95,6 +95,11 @@ when designing a new screen type.
   fully transparent (no dark well, no stroke) — a second background behind them is noise.
 - **Small things that break-out sell** — an icon overflowing a button corner, a round timer badge
   on the opposite corner, a tinted glow behind the icon. Check clearances numerically after.
+- **Badges must look designed, not like a pink box** — use `kit/UIBadges.luau` (install at
+  `ReplicatedStorage.Modules.UIBadges`): Starburst, Ribbon, Sash, Sticker, InfoPill, TopTab.
+- **Center icons in their tiles** (y 0.5) unless a label sits under them inside the tile.
+- **Figma Starter plan has a daily MCP call limit** — batch Figma work into few calls (build +
+  screenshot in one), and when the limit hits, continue in Studio with the settled design.
 - **Revive = quick decision**: a compact card or one big button that auto-dismisses; no header,
   no close, no "no thanks".
 - Approved screens are master templates — see `reference/ux-patterns.md` (Season / Battle pass,

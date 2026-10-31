@@ -146,6 +146,27 @@ red/orange tinted Sunray (centre 0.1406, 0.321, RelativeYY 1.07) · round countd
 top-right corner (Sunset gradient, UICorner 0.5, centre 0.95, 0.2, RelativeYY 0.4).
 Verified clearances: title ↔ icon 11 px, ↔ badge 16 px, ↔ pill 6 px at a 235 px wide button.
 
+### Ad rewards ("Watch for rewards", Nov 2026 — Figma "Scene / Ad Rewards")
+`K.Panel{Aspect=1.894, HeaderHeight=0.1818, Margin=0.024}`, size 0.55 × 0.5, header `Amber`
+(warm reward hue; never the same colour as the green CTA). Content-box fractions:
+- Subtitle centred (0.5, 0) anchor (0.5, 0), size 0.6 × 0.1146 (narrow box so stickers above the
+  strip never overlap it).
+- Reward strip (Dark inset, y 0.15625, h 0.5729): 6 cards, card i at x (28 + i·152)/952, y 0.0727,
+  size 0.1429 × 0.6818, exact rarity-ladder gradients (Common → Mythic), Bevel 0.025, NO studs,
+  icon centred (0.5, 0.5, RelativeYY 0.667). Odds under each card ((x−6)/952, 0.7818, 0.1555 ×
+  0.1545), all the same size; odds must match the server config.
+- Badges via `kit/UIBadges.luau`: Starburst "OP!" on the 2nd-rarest, TopTab "SPECIAL" on the rarest
+  (one badge per card; rarest gets the tab so it doesn't collide with a corner badge).
+- **FREE** button Green centred at the bottom (anchor 0.5, 1; size 0.3151 × 0.2083), title
+  centred — no extra icon tile inside (looked cluttered).
+
+### Badges (kit/UIBadges.luau — Starburst, Ribbon, Sash, Sticker, InfoPill, TopTab)
+Flat pink boxes with cramped text look cheap. Use a shaped badge that belongs to the card:
+Starburst = deal/power stamp, Ribbon = BEST VALUE across the top, Sash = NEW in the corner,
+Sticker = light gradient text, InfoPill = time/stock info on the bottom edge, TopTab = SPECIAL /
+EXCLUSIVE on top. One badge per card, only on cards that matter. Check the badge's real reach
+(a rotated square is ~1.37× its box) against neighbours numerically.
+
 ### Confirm / Notification
 Confirm (V2): small panel, header colour of the action, one-line question, Decline (Red) /
 Accept (Green) side by side. Toast (Popup): bottom-right dark box, Heavy title + ExtraBold line,
