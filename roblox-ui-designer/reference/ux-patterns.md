@@ -58,7 +58,8 @@ Big Claim button (Green) bottom; countdown text when nothing to claim.
 Built with the game's own theme (`K.Panel{Color="Violet", Aspect=1.667, HeaderHeight=0.139}`,
 window 0.62 × 0.66 of screen). All numbers are scale; Body = the panel's padded Body.
 - **Header**: kit title (narrow its box to 0.55 width so it can't overlap), then a secondary money
-  button **Skip Tiers** (`Pink` = Robux role, Subtext price, "»" glyph sticker on its left edge) at
+  button **Skip Tiers** (Robux price as Subtext, colour themed to the window — the approved build
+  used Pink on a Violet header; "»" glyph sticker on its left edge) at
   pos (0.7925, 0.5) size (0.208, 0.64) of the header, then the kit CloseBtn. Use the header for
   one monetisation/utility button, never leave it title-only.
 - **XP strip** (Body y 0, h 0.112): Dark inset; round Violet level badge (RelativeYY 0.81), season
@@ -87,9 +88,30 @@ window 0.62 × 0.66 of screen). All numbers are scale; Body = the panel's padded
 - Spacing at a 722 px wide test window: 10–12 px between every block, 7 px card↔node (≈17 px at
   1080p). Icons: lock rbxassetid://127840518509577, check rbxassetid://113622468789402.
 
-### Quests (standard panel, Violet header)
-Tabs Daily/Weekly; rows = light inset with title, progress bar (gradient fill in dark inset),
-reward pill, Claim button per row; Claim All bar at bottom.
+### Quests (master template — standard 1.61 panel, themed header)
+Built and reviewed Nov 2026 (Figma mock "Scene / Quests"). Example theme: header `Ocean`, accent
+`Cyan` (selected tab + GO), Robux button `Yellow`. Panel 0.5375 × 0.593, `HeaderHeight 0.139`.
+Content box = padded Body; all numbers are fractions of it.
+- **Header**: title (box narrowed to 0.45 width), **REROLL** (swap one quest, Robux price as
+  Subtext, dice icon sticker at its top-left, tilted −12°) at pos (0.792, 0.5) size (0.2, 0.642)
+  of the header, then the kit CloseBtn.
+- **Toolbar** (y 0, h 0.1): tabs DAILY (accent colour = selected) at x 0 and WEEKLY (Grey =
+  unselected) at x 0.192, each w 0.1806; reset timer right-aligned, w 0.361, light tint of the
+  header hue.
+- **List** (Dark inset, y 0.1296, h 0.7222): vertical ScrollingFrame, `AutomaticCanvasSize Y`,
+  UIPadding top 0.03 / sides 0.0114, UIListLayout. Spacing without offsets: each quest is a
+  transparent **slot** `Size (1, 0.0837)` with `SizeConstraint RelativeXX`; the visible **Row**
+  (Light inset) fills 0.886 of the slot height → the rest is the gap. ~4.5 rows visible.
+- **Row** (fractions of the row): icon well (Dark inset, RelativeYY 0.769 at x 0.0097) · title
+  Heavy left (0.0837, 0.103, size 0.545 × 0.41) · progress bar (Dark inset + Green fill, "6 / 20"
+  centred inside; 0.0837, 0.564, size 0.545 × 0.308) · reward pill (Dark inset, icon + gold amount;
+  0.652, 0.218, size 0.146 × 0.564) · action button right (anchor 1, 0.5 at 0.988, size 0.165 × 0.667).
+  States: **CLAIM** Green · **GO** accent (takes the player to the activity) · **CLAIMED** Grey with
+  a check icon, row text/icons greyed. Sort: CLAIM → GO → CLAIMED.
+- **Footer** (h 0.1185 at the bottom): daily bonus (Dark inset, w 0.7376: Yellow icon tile, title,
+  Yellow progress bar w 0.67, gold reward text right) + **CLAIM ALL (n)** Green primary (w 0.2471).
+- Review fixes that made it work: balanced row (no empty gap between reward and button), footer on
+  the same margin as the rest, finished quests at the bottom.
 
 ### Confirm / Notification
 Confirm (V2): small panel, header colour of the action, one-line question, Decline (Red) /

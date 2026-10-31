@@ -40,8 +40,9 @@ Use the recipe column with UIKit (`K.SetTheme("Bright")`) and animate with UIMot
 
 ## Approved master template: Season Pass v2 (Studs theme, Nov 2026)
 
-Approved by the user ("looks cool") after 3 rounds. Built for Cheese [Horror]; Figma mock:
-"Cheese UI - Season Pass". Exact recipe and numbers → `ux-patterns.md` → *Season / Battle pass*.
+Approved by the user ("looks cool") after 3 rounds; Figma mock "Scene / Season Pass v2" (file key
+CcfzG6M0K4cgZ06QySZLcO, which also holds "Scene / Quests"). Exact recipe and numbers →
+`ux-patterns.md` → *Season / Battle pass*. When reusing it, swap any reward names for generic ones.
 What made it pass, compared with the rejected tries:
 
 | Try | Verdict | Why |

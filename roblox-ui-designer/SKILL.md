@@ -77,14 +77,30 @@ when designing a new screen type.
   line; give paired buttons the same cap. `TextSize` reads 8 when scaled — don't use it to count lines.
 - **Use the header**: put one secondary/monetisation button (Skip, Buy Robux, Info) next to the close X.
 - **Locked rewards stay readable**: small lock badge, reward dimmed, never hidden.
-- Approved screens are master templates — see `reference/ux-patterns.md` (Season / Battle pass).
+- **Generic placeholder content in templates and mocks.** Never use the current game's items,
+  currencies or names (no "Rat Ticket", "Cheese"…) in skill templates or training mocks — it
+  confuses later work in other games. Use basic stand-ins: coins, gems, potions, levels, spins,
+  "Collect 100 coins", "Win 3 rounds", and the generic icons in `assets/icons/README.md` (coin,
+  clock, target, dice, potion, upgrade, wheel, lock, check). Real game content only when wiring
+  the screen into that game.
+- **Theme each window instead of fixed colours.** Headers are not always Violet and Robux buttons
+  are not always Pink: pick a header hue for the window (Ocean for quests, Violet for passes,
+  Amber for crates…), one accent for its selected/secondary states, and a Robux button colour that
+  sits well with that header (e.g. gold on blue). Keep the semantic roles that never move:
+  Green = confirm/claim/buy, Red = close, Grey = disabled/claimed.
+- **Studs only on big coloured surfaces** (header, large lane/feature tiles, the main CTA). Small
+  buttons, tabs, pills, row buttons, icon tiles and progress fills stay clean gradients — remove
+  the `Studs` image from their `BG` (`for d in btn:GetDescendants() if d.Name == "Studs" then d:Destroy()`).
+- Approved screens are master templates — see `reference/ux-patterns.md` (Season / Battle pass,
+  Quests).
 
 ## Non-negotiable style rules
 
 - Scale-only sizing (`UDim2.fromScale`) + `UIAspectRatioConstraint` on every window and row.
   Every `UIStroke` uses `StrokeSizingMode.ScaledSize`.
 - Coloured surfaces = white background + vertical `UIGradient` (light → saturated → dark) + bevel
-  (outer outline + inner 65%-transparent white highlight) + stud overlay.
+  (outer outline + inner 65%-transparent white highlight); stud overlay only on big surfaces (see
+  lessons above).
 - Text = Gotham SSm, white, outlined (`UIStroke` 0.08–0.14), `TextScaled` + `UITextSizeConstraint`.
   Heavy for titles/buttons/names, ExtraBold for secondary/rarity, Bold for paragraphs.
   Big headlines/prices/stickers use `FancyText` (gradient fill + dark tinted outline).

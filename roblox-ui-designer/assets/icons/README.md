@@ -13,6 +13,9 @@ choose a group. Identical images return the existing ID, and that asset keeps it
 Check the owner with `MarketplaceService:GetProductInfo(id, Enum.InfoType.Asset).Creator`.
 
 ## Uploaded (account exotusizm, user 5150166103), reuse these IDs
+The left column names come from the game they were first uploaded for — use the icon by what the
+picture shows (right columns), e.g. for templates: Golden Coin = coins, Clock = time, Target =
+win/goal, Dice = reroll, Blue Potion = potion, Golden Upgrade = level up, Wheel = spin.
 | Name | Source file | Asset |
 |---|---|---|
 | QuickRollIcon | Wheel 1st Outline | rbxassetid://73752160093088 |
