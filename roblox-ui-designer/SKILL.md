@@ -93,8 +93,12 @@ when designing a new screen type.
   the `Studs` image from their `BG` (`for d in btn:GetDescendants() if d.Name == "Studs" then d:Destroy()`).
 - **Don't box a list of boxes.** When rows/cards are already insets, their scroll container stays
   fully transparent (no dark well, no stroke) — a second background behind them is noise.
+- **Small things that break-out sell** — an icon overflowing a button corner, a round timer badge
+  on the opposite corner, a tinted glow behind the icon. Check clearances numerically after.
+- **Revive = quick decision**: a compact card or one big button that auto-dismisses; no header,
+  no close, no "no thanks".
 - Approved screens are master templates — see `reference/ux-patterns.md` (Season / Battle pass,
-  Quests).
+  Quests, Offer popup / Revive).
 
 ## Non-negotiable style rules
 

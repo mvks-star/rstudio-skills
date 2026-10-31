@@ -114,6 +114,38 @@ Content box = padded Body; all numbers are fractions of it.
 - Review fixes that made it work: balanced row (no empty gap between reward and button), footer on
   the same margin as the rest, finished quests at the bottom.
 
+### Offer popup / Revive (APPROVED templates, Nov 2026 — Figma "Scene / Offer Popups")
+Three sizes for three moments. Generic content; theme each by context.
+
+**A. Offer modal** ("Wait! Free spin", limited deal, leave-intent gift) — approved "perfectly made".
+`K.Panel{Aspect=1.495, HeaderHeight=0.1495, Margin=0.03125}`, size 0.4 × 0.42, header themed
+(gold `Yellow` for a free gift; pick another hue for paid deals). Content-box fractions:
+- Icon well (Dark inset, ClipsDescendants) x 0, y 0.0432, size 0.3667 × 0.679, tinted kit Sunray
+  (Transparency 0.55, size 1.3) behind the icon (0.73).
+- Right column x 0.4, w 0.6: headline Heavy (y 0, h 0.1358) · description Bold, AlignY Top,
+  2 lines (y 0.1543, h 0.1914) · two perk pills side by side (y 0.3827, h 0.1111, w 0.2867, second at
+  x 0.7133; NO studs; promo colour that contrasts the header, e.g. Pink on gold; give both the same
+  MaxTextSize) · timer bar Dark inset + fill (y 0.574, w 0.4833, h 0.074) with "17s" right (w 0.1).
+- Bottom: NO THANKS Grey, no studs (x 0, y 0.8025, size 0.3667 × 0.1728) · primary Green
+  (x 0.4, y 0.7778, size 0.6 × 0.2222; price as Subtext only when it costs Robux).
+- Don't make the header and the primary the same colour — the CTA must pop.
+
+**B. Revive card** (compact, auto-dismiss — no header, no close, no "no thanks").
+Frame black @0.4 + outer black stroke 0.012 + inner white 0.01 @0.75, aspect 3.733, size 0.3,
+bottom-centre (0.5, 0.8). Icon well RelativeYY 0.787 at x 0.0286 (rays + potion-style icon) ·
+"REVIVE?" Heavy (0.268, 0.12, 0.389 × 0.267) · one info line ExtraBold warm tint ("Keep progress
+• 6s shield"; 0.268, 0.4, 0.389 × 0.173) · timer bar (0.268, 0.667, 0.3036 × 0.12) + "8s" (0.582,
+0.627, 0.075 × 0.2) · Green REVIVE button with price Subtext, anchor (1, 0.5) at 0.9714, size
+0.2857 × 0.64.
+
+**C. Revive button** (one tap, optional). Transparent holder aspect 2.286 (size 0.2): Green kit
+button (0.03125, 0.157, size 0.9375 × 0.786) with Title moved right (0.3067, 0.109, 0.5467 ×
+0.4545, MaxTextSize 30) and a dark rounded price pill (black @0.55, UICorner 0.5; 0.37, 0.6, 0.42 ×
+0.309) · icon breaking out of the top-left corner (centre 0.1375, 0.314, RelativeYY 0.8) over a
+red/orange tinted Sunray (centre 0.1406, 0.321, RelativeYY 1.07) · round countdown badge on the
+top-right corner (Sunset gradient, UICorner 0.5, centre 0.95, 0.2, RelativeYY 0.4).
+Verified clearances: title ↔ icon 11 px, ↔ badge 16 px, ↔ pill 6 px at a 235 px wide button.
+
 ### Confirm / Notification
 Confirm (V2): small panel, header colour of the action, one-line question, Decline (Red) /
 Accept (Green) side by side. Toast (Popup): bottom-right dark box, Heavy title + ExtraBold line,
