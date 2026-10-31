@@ -6,6 +6,7 @@ Claude Code skills for building, animating and growing Roblox Studio games.
 |---|---|
 | [`roblox-ui-designer`](roblox-ui-designer/SKILL.md) | Acts as a Roblox UI/UX designer. Builds windows, HUD pieces, shops, inventories, crates, rewards and more with the bundled **UIKit** library (themes "Studs" and "Bright", colour specs, rarity ladder, rotation-safe stud textures). Includes 18 analysed reference screens and an icon pack. |
 | [`roblox-ui-motion`](roblox-ui-motion/SKILL.md) | UI animation with the bundled **UIMotion** library: window open/close, button hover/press styles, pop/punch/shake, number counters, floating text, confetti, rings, shine sweeps, spinning sunrays and turntable 3D previews that only run while visible. |
+| [`roblox-cutscenes`](roblox-cutscenes/SKILL.md) | Cutscene director with the bundled **Cutscene** kit: scripted camera shots that follow moving targets, FOV punches, camera shake module, cinematic letterbox bars, shade/blackout, flashes, subtitles, spawned props, part-touch triggers, and full cleanup/restore of camera, controls and HUD. Modular and removable. |
 | [`roblox-game-growth`](roblox-game-growth/SKILL.md) | Acts as a producer/data analyst. Reads Creator Hub analytics exports and public Roblox APIs, audits the place for bugs that kill retention or revenue, checks ideas against masterclass rules (20% rule, tension, first 90 seconds, consumables, weekly live ops) and writes a prioritized task plan. |
 
 ## Contents
@@ -18,8 +19,14 @@ roblox-ui-designer/
   assets/icons/                Gvesster free icon pack (PNGs) + README with uploaded Roblox asset IDs
 roblox-ui-motion/
   SKILL.md
-  kit/UIMotion/                init + Tween, Windows, Buttons, Numbers, Effects (install as ReplicatedStorage.Modules.UIMotion)
+  kit/UIMotion/                init + Tween, Windows, Buttons, Numbers, Effects, Gradient, Layout (install as ReplicatedStorage.Modules.UIMotion)
   reference/motion-guide.md    API reference and animation recipes
+roblox-cutscenes/
+  SKILL.md
+  kit/Cutscene/                init + Director, ScreenFX, Scenes/TestRat (install as ReplicatedStorage.Modules.Cutscene)
+  kit/CameraShake.luau         standalone camera shake (ReplicatedStorage.Modules.CameraShake)
+  kit/CutsceneTriggerHandler.luau  client module: touch a part -> play a scene
+  reference/scene-recipes.md   shot language, effect timings, scene recipes
 roblox-game-growth/
   SKILL.md
   reference/masterclass.md         business & design rules (market research, 20% rule, onboarding, live ops, monetization)
