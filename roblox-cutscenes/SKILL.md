@@ -95,3 +95,4 @@ height, shade alpha, prop position + distance to the player, HUD Enabled. Then c
 `Humanoid:MoveTo` before/after (scripted `Humanoid:Move` is overwritten by the control module every
 frame, so it always reads 0). Print probe results from the server script — `run_script_in_play_mode`
 may drop return values. Delete the probe afterwards.
+
