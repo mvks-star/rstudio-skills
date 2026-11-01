@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Компоненты ноутбука</title>
+<style>
+:root{--bg:#0d1117;--fg:#e6edf3;--muted:#8b949e;--accent:#3fb950;--body:#30363d;--line:#484f58}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#stage{position:relative;width:min(960px,96vw);aspect-ratio:16/9;background:radial-gradient(circle at 50% 40%,#161b22,#0d1117);border-radius:16px;overflow:hidden}
+svg{position:absolute;left:4%;top:12%;width:56%;height:80%}
+.part{fill:#21262d;stroke:var(--line);stroke-width:2;transition:fill .5s,stroke .5s,filter .5s}
+.part.on{fill:#1f6f3a;stroke:var(--accent);filter:drop-shadow(0 0 12px var(--accent))}
+#title{position:absolute;top:5%;left:0;right:0;text-align:center;font-size:clamp(18px,3vw,32px);font-weight:700;transition:opacity .6s}
+#card{position:absolute;right:4%;top:28%;width:34%;opacity:0;transform:translateX(30px);transition:opacity .6s,transform .6s}
+#card.show{opacity:1;transform:none}
+#num{color:var(--accent);font-size:clamp(12px,1.6vw,16px);letter-spacing:2px}
+#name{font-size:clamp(18px,2.8vw,30px);font-weight:700;margin:6px 0 10px}
+#desc{color:var(--muted);font-size:clamp(12px,1.7vw,17px);line-height:1.5}
+#bar{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);width:0}
+#replay{margin-top:14px;background:#21262d;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 18px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="title">Из чего состоит ноутбук</div>
+  <svg viewBox="0 0 500 400">
+    <rect id="screen" class="part" x="70" y="20" width="360" height="220" rx="12"/>
+    <rect x="90" y="38" width="320" height="184" rx="4" fill="#0d1117" opacity=".55" pointer-events="none"/>
+    <circle id="webcam" class="part" cx="250" cy="29" r="5"/>
+    <path id="base" class="part" d="M40 250 H460 L490 360 H10 Z"/>
+    <path id="keyboard" class="part" d="M80 262 H420 L436 316 H64 Z"/>
+    <rect id="touchpad" class="part" x="205" y="323" width="90" height="28" rx="4"/>
+    <rect id="cpu" class="part" x="110" y="372" width="60" height="22" rx="3"/>
+    <rect id="ram" class="part" x="190" y="372" width="60" height="22" rx="3"/>
+    <rect id="ssd" class="part" x="270" y="372" width="60" height="22" rx="3"/>
+    <rect id="battery" class="part" x="350" y="372" width="60" height="22" rx="3"/>
+    <text x="250" y="368" fill="#8b949e" font-size="10" text-anchor="middle">внутри корпуса</text>
+  </svg>
+  <div id="card"><div id="num"></div><div id="name"></div><div id="desc"></div></div>
+  <div id="bar"></div>
+</div>
+<button id="replay">▶ Повторить</button>
+
+<script id="data" type="text/csv">
+id,name,desc
+screen,Дисплей,"Матрица IPS или OLED, выводит изображение. Ключевые параметры: диагональ, разрешение и частота обновления."
+webcam,Веб-камера,"Встроена в рамку экрана, используется для видеозвонков. Рядом обычно стоят микрофоны."
+keyboard,Клавиатура,"Основное устройство ввода. Часто с подсветкой и островными клавишами."
+touchpad,Тачпад,"Заменяет мышь: поддерживает жесты, прокрутку и масштабирование."
+cpu,Процессор,"Мозг компьютера, выполняет вычисления. Охлаждается кулером и тепловыми трубками."
+ram,Оперативная память,"Хранит данные запущенных программ. Чем больше объём, тем лучше многозадачность."
+ssd,SSD-накопитель,"Хранит систему и файлы. Намного быстрее HDD, не имеет движущихся частей."
+battery,Аккумулятор,"Литий-ионная батарея, обеспечивает автономную работу от нескольких до 20 часов."
+</script>
+<script>
+const parseCSV = t => {
+  const rows = t.trim().split("\n").map(l => l.match(/("([^"]*)"|[^,]+)/g).map(c => c.replace(/^"|"$/g, "")));
+  const head = rows.shift();
+  return rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+};
+const items = parseCSV(document.getElementById("data").textContent);
+const INTRO = 2000, STEP = 3250, OUTRO = 2000, TOTAL = INTRO + STEP * items.length + OUTRO;
+const $ = id => document.getElementById(id);
+let timers = [];
+
+function play() {
+  timers.forEach(clearTimeout); timers = [];
+  document.querySelectorAll(".part").forEach(p => p.classList.remove("on"));
+  $("card").classList.remove("show");
+  $("title").textContent = "Из чего состоит ноутбук";
+  const bar = $("bar");
+  bar.style.transition = "none"; bar.style.width = "0";
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    bar.style.transition = `width ${TOTAL}ms linear`; bar.style.width = "100%";
+  }));
+  items.forEach((it, i) => timers.push(setTimeout(() => {
+    document.querySelectorAll(".part").forEach(p => p.classList.remove("on"));
+    $(it.id).classList.add("on");
+    const c = $("card"); c.classList.remove("show");
+    setTimeout(() => {
+      $("num").textContent = `КОМПОНЕНТ ${i + 1} / ${items.length}`;
+      $("name").textContent = it.name; $("desc").textContent = it.desc;
+      c.classList.add("show");
+    }, 300);
+  }, INTRO + i * STEP)));
+  timers.push(setTimeout(() => {
+    document.querySelectorAll(".part").forEach(p => p.classList.add("on"));
+    $("card").classList.remove("show");
+    $("title").textContent = "Всё вместе — ваш ноутбук";
+  }, INTRO + items.length * STEP));
+}
+$("replay").onclick = play;
+play();
+</script>
+</body>
+</html>
