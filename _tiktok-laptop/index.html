@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laptop EXE</title>
+<style>
+:root{--bg:#140a03;--o:#ff8a1f;--o2:#ffb347;--od:#7a3a08;--txt:#ffe2c2}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000}
+body{display:flex;align-items:center;justify-content:center;font-family:"Courier New",monospace;overflow:hidden}
+#v{position:relative;width:540px;height:960px;background:radial-gradient(ellipse at 50% 40%,#2a1405,var(--bg) 70%);overflow:hidden;transform-origin:center}
+#v::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,138,31,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,138,31,.09) 1px,transparent 1px);background-size:36px 36px}
+#v::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 120px rgba(0,0,0,.9)}
+#hud{position:absolute;top:18px;left:22px;right:22px;display:flex;justify-content:space-between;color:var(--o);font-size:13px;letter-spacing:2px;opacity:.8}
+#rec{color:#ff3b1f}#rec::before{content:"● ";animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.scene{position:absolute;inset:60px 0 auto;display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity .35s}
+.scene.on{opacity:1}
+.big{color:var(--o2);font-size:44px;font-weight:900;letter-spacing:4px;text-shadow:0 0 18px var(--o),4px 4px 0 var(--od);margin-top:120px}
+.small{color:var(--o);font-size:18px;letter-spacing:3px;margin-top:14px}
+.tag{display:flex;border:3px solid var(--o);color:var(--o2);font-size:24px;font-weight:900;letter-spacing:2px;margin-top:20px;box-shadow:0 0 14px rgba(255,138,31,.5)}
+.tag b{background:var(--o);color:var(--bg);padding:6px 14px}.tag span{padding:6px 16px}
+.icon{width:170px;height:170px;margin-top:34px;filter:drop-shadow(0 0 14px var(--o));animation:fl 2s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px)}}
+.grid{display:grid;grid-template-columns:repeat(3,140px);gap:14px;margin-top:40px}
+.cell{border:3px solid var(--o);background:rgba(255,138,31,.08);height:140px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--txt);font-size:13px;font-weight:700;letter-spacing:1px;transform:scale(.6);opacity:0;transition:.35s}
+.scene.on .cell{transform:none;opacity:1}
+.cell i{position:absolute;top:4px;left:7px;color:var(--o2);font-style:normal}
+.cell svg{width:66px;height:66px}
+.fact{margin-top:26px;width:440px;color:var(--txt);font-size:17px;line-height:1.5;text-align:center;border-left:4px solid var(--o);border-right:4px solid var(--o);padding:6px 14px;background:rgba(0,0,0,.35)}
+#sub{position:absolute;top:585px;left:50%;transform:translateX(-50%);background:#000;color:var(--o2);font-size:22px;font-weight:700;padding:8px 16px;white-space:nowrap;letter-spacing:1px;min-height:44px}
+#sub::after{content:"_";animation:bl .6s steps(1) infinite}
+#girl{position:absolute;bottom:-10px;left:50%;width:330px;transform:translateX(-50%);animation:br 3s ease-in-out infinite}
+@keyframes br{50%{transform:translateX(-50%) translateY(4px)}}
+#mouthO{display:none}
+#girl.talk #mouthO{display:inline}#girl.talk #mouthC{display:none}
+#lids{opacity:0}
+#bar{position:absolute;left:0;bottom:0;height:5px;background:var(--o);width:0;box-shadow:0 0 10px var(--o)}
+</style>
+</head>
+<body>
+<div id="v">
+  <div id="hud"><span>LAPTOP.EXE // РАЗБОР</span><span id="rec">REC</span></div>
+  <div id="scenes"></div>
+  <div id="sub"></div>
+  <svg id="girl" viewBox="0 0 66 60" shape-rendering="crispEdges">
+    <rect x="12" y="44" width="42" height="16" fill="#2a1405"/>
+    <rect x="16" y="44" width="34" height="3" fill="#ff8a1f"/>
+    <rect x="29" y="38" width="8" height="7" fill="#f5e6da"/>
+    <rect x="10" y="6" width="46" height="40" fill="#e0650a"/>
+    <rect x="12" y="4" width="42" height="6" fill="#ff8a1f"/>
+    <rect x="9" y="2" width="5" height="6" fill="#ff8a1f"/><rect x="52" y="2" width="5" height="6" fill="#ff8a1f"/>
+    <rect x="17" y="12" width="32" height="27" fill="#f5e6da"/>
+    <rect x="15" y="8" width="36" height="7" fill="#ff8a1f"/>
+    <rect x="17" y="14" width="6" height="4" fill="#ff8a1f"/><rect x="29" y="14" width="5" height="3" fill="#ff8a1f"/><rect x="43" y="14" width="6" height="4" fill="#ff8a1f"/>
+    <rect x="21" y="21" width="8" height="8" fill="#1a0d05"/><rect x="37" y="21" width="8" height="8" fill="#1a0d05"/>
+    <rect x="22" y="22" width="3" height="3" fill="#fff"/><rect x="38" y="22" width="3" height="3" fill="#fff"/>
+    <rect x="25" y="26" width="3" height="2" fill="#ff8a1f"/><rect x="41" y="26" width="3" height="2" fill="#ff8a1f"/>
+    <g id="lids"><rect x="21" y="21" width="8" height="8" fill="#f5e6da"/><rect x="37" y="21" width="8" height="8" fill="#f5e6da"/><rect x="21" y="27" width="8" height="1" fill="#1a0d05"/><rect x="37" y="27" width="8" height="1" fill="#1a0d05"/></g>
+    <rect x="19" y="30" width="4" height="2" fill="#ffb0a0"/><rect x="43" y="30" width="4" height="2" fill="#ffb0a0"/>
+    <rect id="mouthC" x="31" y="33" width="4" height="1" fill="#7a2a10"/>
+    <rect id="mouthO" x="31" y="32" width="4" height="3" fill="#7a2a10"/>
+  </svg>
+  <div id="bar"></div>
+</div>
+
+<script id="csv" type="text/csv">
+icon,name,line,fact,dur
+cpu,ПРОЦЕССОР,Улика первая — процессор.,"Мозг ноутбука: миллиарды операций в секунду.",3.6
+ram,ОЗУ,Вторая — оперативка.,"Держит открытые программы. 16 ГБ — норма сегодня.",3.6
+ssd,SSD,Третья — SSD.,"Хранит файлы. В разы быстрее старого HDD.",3.6
+gpu,ВИДЕОКАРТА,Четвёртая — видеокарта.,"Рисует картинку, игры и 3D.",3.6
+screen,ДИСПЛЕЙ,Пятая — экран.,"IPS или OLED. Смотри на частоту и яркость.",3.6
+battery,БАТАРЕЯ,И последняя — батарея.,"Литий-ион. От неё зависит автономность.",3.6
+</script>
+<script>
+const I={
+cpu:'<rect x="14" y="14" width="36" height="36" fill="none" stroke="#ff8a1f" stroke-width="4"/><rect x="24" y="24" width="16" height="16" fill="#ffb347"/><path d="M20 6v8M32 6v8M44 6v8M20 50v8M32 50v8M44 50v8M6 20h8M6 32h8M6 44h8M50 20h8M50 32h8M50 44h8" stroke="#ff8a1f" stroke-width="4"/>',
+ram:'<rect x="4" y="18" width="56" height="22" fill="none" stroke="#ff8a1f" stroke-width="4"/><rect x="10" y="23" width="8" height="12" fill="#ffb347"/><rect x="22" y="23" width="8" height="12" fill="#ffb347"/><rect x="34" y="23" width="8" height="12" fill="#ffb347"/><rect x="46" y="23" width="8" height="12" fill="#ffb347"/><path d="M10 40v8M18 40v8M26 40v8M38 40v8M46 40v8M54 40v8" stroke="#ff8a1f" stroke-width="3"/>',
+ssd:'<rect x="8" y="14" width="48" height="36" fill="none" stroke="#ff8a1f" stroke-width="4"/><rect x="14" y="20" width="22" height="10" fill="#ffb347"/><rect x="14" y="36" width="36" height="4" fill="#ff8a1f"/><rect x="44" y="20" width="6" height="6" fill="#ff8a1f"/>',
+gpu:'<rect x="4" y="16" width="56" height="30" fill="none" stroke="#ff8a1f" stroke-width="4"/><circle cx="22" cy="31" r="9" fill="none" stroke="#ffb347" stroke-width="4"/><circle cx="44" cy="31" r="9" fill="none" stroke="#ffb347" stroke-width="4"/><path d="M10 46v8h22v-8" stroke="#ff8a1f" stroke-width="4" fill="none"/>',
+screen:'<rect x="6" y="8" width="52" height="36" fill="none" stroke="#ff8a1f" stroke-width="4"/><rect x="12" y="14" width="40" height="24" fill="#ffb347" opacity=".5"/><path d="M2 50h60l-4 6H6z" fill="#ff8a1f"/>',
+battery:'<rect x="6" y="18" width="48" height="28" fill="none" stroke="#ff8a1f" stroke-width="4"/><rect x="54" y="26" width="6" height="12" fill="#ff8a1f"/><rect x="12" y="24" width="10" height="16" fill="#ffb347"/><rect x="25" y="24" width="10" height="16" fill="#ffb347"/><rect x="38" y="24" width="10" height="16" fill="#ffb347" opacity=".4"/>',
+laptop:'<rect x="10" y="6" width="44" height="32" fill="none" stroke="#ff8a1f" stroke-width="4"/><path d="M28 16l-6 6 6 6M36 16l6 6-6 6" stroke="#ffb347" stroke-width="3" fill="none"/><path d="M2 44h60l-5 10H7z" fill="#ff8a1f"/>'};
+const svg=k=>`<svg viewBox="0 0 64 64" shape-rendering="crispEdges">${I[k]}</svg>`;
+const parse=t=>{const r=t.trim().split("\n").map(l=>l.match(/("[^"]*"|[^,]+)/g).map(c=>c.replace(/^"|"$/g,"")));const h=r.shift();return r.map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]])))};
+const items=parse(document.getElementById("csv").textContent);
+
+const S=[];
+S.push({dur:3,line:"Что прячется в твоём ноутбуке?",html:`<svg class="icon" style="margin-top:120px" viewBox="0 0 64 64" shape-rendering="crispEdges">${I.laptop}</svg><div class="big" style="margin-top:30px">ВСКРЫТИЕ</div><div class="small">ДОСЬЕ НА НОУТБУК</div>`});
+S.push({dur:3.6,line:"Шесть улик. Разберём каждую.",html:`<div class="big" style="margin-top:20px;font-size:32px">6 УЛИК</div><div class="grid">${items.map((it,i)=>`<div class="cell" style="transition-delay:${i*.12}s"><i>${i+1}</i>${svg(it.icon)}${it.name}</div>`).join("")}</div>`});
+items.forEach((it,i)=>S.push({dur:+it.dur,line:it.line,html:`<div class="tag"><b>${i+1}</b><span>${it.name}</span></div><svg class="icon" viewBox="0 0 64 64" shape-rendering="crispEdges">${I[it.icon]}</svg><div class="fact">${it.fact}</div>`}));
+S.push({dur:2.8,line:"Дело закрыто. Подпишись!",html:`<div class="grid" style="margin-top:60px">${items.map(it=>`<div class="cell">${svg(it.icon)}${it.name}</div>`).join("")}</div><div class="big" style="font-size:30px;margin-top:40px">ДЕЛО ЗАКРЫТО</div>`});
+
+const sc=document.getElementById("scenes"),sub=document.getElementById("sub"),girl=document.getElementById("girl"),bar=document.getElementById("bar");
+S.forEach(s=>{const d=document.createElement("div");d.className="scene";d.innerHTML=s.html;sc.appendChild(d);s.el=d});
+const TOTAL=S.reduce((a,s)=>a+s.dur,0);
+let typer;
+function say(text){clearInterval(typer);let i=0;sub.textContent="";girl.classList.add("talk");
+  typer=setInterval(()=>{sub.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(typer);typer=null;girl.classList.remove("talk")}},45)}
+setInterval(()=>{if(typer&&sub.textContent.length)girl.classList.toggle("talk")},110);
+setInterval(()=>{const l=document.getElementById("lids");l.style.opacity=1;setTimeout(()=>l.style.opacity=0,140)},2600);
+function play(){let t=0;bar.style.transition="none";bar.style.width=0;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition=`width ${TOTAL}s linear`;bar.style.width="100%"}));
+  S.forEach(s=>{setTimeout(()=>{S.forEach(x=>x.el.classList.remove("on"));s.el.classList.add("on");say(s.line)},t*1000);t+=s.dur});
+  setTimeout(()=>window.done=true,TOTAL*1000+300)}
+function fit(){const k=Math.min(innerWidth/540,innerHeight/960);document.getElementById("v").style.transform=`scale(${k})`}
+addEventListener("resize",fit);fit();play();
+</script>
+</body>
+</html>
