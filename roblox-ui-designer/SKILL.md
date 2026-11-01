@@ -107,6 +107,14 @@ when designing a new screen type.
   `ux-patterns.md` → Rainbow.
 - **Halftone / pattern overlays** for surfaces: `reference/halftones.md` (not tested in a screen yet).
 - **Center icons in their tiles** (y 0.5) unless a label sits under them inside the tile.
+- **Round surfaces with studs**: a UICorner on the BG does not clip the stud image (rectangular
+  clip) — make that BG a `CanvasGroup` with `UICorner 0.5`, or a square of studs shows around
+  the circle.
+- **Screenshot without Figma**: show only the window you check (disable other ScreenGuis, restore
+  after), then capture the Studio window from PowerShell (`System.Drawing` `CopyFromScreen` on the
+  `RobloxStudioBeta` main window) and Read the PNG; crop + upscale for small HUD pieces.
+- **The game's own UIKit may be older than this skill's kit** (no `Surface` / `FancyText`, colour
+  names `Green`/`Grey` instead of roles). List its exports first and build with what it has.
 - **Figma Starter plan has a daily MCP call limit** — batch Figma work into few calls (build +
   screenshot in one), and when the limit hits, continue in Studio with the settled design.
 - **Revive = quick decision**: a compact card or one big button that auto-dismisses; no header,
@@ -135,6 +143,9 @@ when designing a new screen type.
 
 - One primary action per view, biggest and Primary-coloured.
 - Cost on the button (`Subtext = "$750"`); unaffordable = Disabled colour + shake on press, never hidden.
+- **Robux prices always show a crossed-out "was" price (real × 1.05–1.15, ending in 9) before the
+  real price**, one RichText line with `<s>` — recipe + `PriceText` helper in ux-patterns.md.
+  Turn `RichText` on for the button's Title/Subtext after building.
 - Feedback within 100 ms (UIMotion handles hover/press/click automatically for every button).
 - Gacha: show the exact server odds before purchase (same config module), duplicates spelled out,
   skippable animation, multi-open on one screen.

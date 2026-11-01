@@ -161,6 +161,55 @@ Verified clearances: title ↔ icon 11 px, ↔ badge 16 px, ↔ pill 6 px at a 2
 - **FREE** button Green centred at the bottom (anchor 0.5, 1; size 0.3151 × 0.2083), title
   centred — no extra icon tile inside (looked cluttered).
 
+### Robux price = crossed-out "was" price + real price (ALWAYS, Nov 2026 rule)
+Every button or label that costs Robux (gamepass, dev product, starter pack, skip timer, revive)
+shows a crossed-out higher price before the real one, so the deal reads as more valuable:
+- Fake price = real × 1.05–1.15, rounded to a "store" number ending in 9 (499 → 549, 99 → 109,
+  20 → 22). Never more than ~15%, keep it believable.
+- One RichText line on the button title (or Subtext when the button has a word title):
+  `<font color="#B9B9B9" transparency="0.15"><s>\u{E002}549</s></font>  \u{E002}499` — old price
+  grey and dimmed, strikethrough, two spaces, then the real price in normal white. Set
+  `RichText = true` on that label (UIKit.Text has `RichText = true`, but Button labels must be
+  switched on after building: `button.Title.RichText = true` / `button.Subtext.RichText = true`).
+- Helper:
+  ```lua
+  local function PriceText(actual)
+  	local fake = math.floor(actual * 1.1 / 10 + 0.5) * 10 - 1
+  	if fake <= actual then fake = actual + math.max(1, math.floor(actual * 0.1 + 0.5)) end
+  	return ('<font color="#B9B9B9" transparency="0.15"><s>\u{E002}%d</s></font>  \u{E002}%d'):format(fake, actual)
+  end
+  ```
+- The real price comes from the product config / `MarketplaceService:GetProductInfo` at runtime;
+  the fake price is computed from it, never stored separately.
+
+### Starter pack (Nov 2026 — built in UIBootcamp, waiting for review)
+`K.Panel{Aspect=1.6, HeaderHeight=0.14, Margin=0.025}`, size 0.5 × 0.6, header `Yellow` (gold =
+"pack"); content box aspect ≈ 1.95. Fractions of the content box:
+- Header: title box narrowed to 0.5; offer timer = Dark inset pill (anchor 1, 0.5 at 0.895, size
+  0.21 × 0.62 of the header) with a clock icon breaking out of its left edge, "23:59:12" right-aligned.
+- Subtitle ExtraBold light-gold, centred, y 0, size 0.8 × 0.09 ("Only once — …").
+- 3 item wells (Dark inset + tinted Sunray + icon 0.72) centred on y 0.40: middle well h 0.54
+  (the hero item), sides h 0.44, centres x 0.1685 / 0.5 / 0.8315; gold "+" between them (x 0.3215,
+  0.6785). Names under every well at y 0.705, h 0.085 (cash amount in `TextMoney`, others white).
+- One Green BUY button centred at the bottom (anchor 0.5, 1; size 0.42 × 0.17) whose title is the
+  crossed price line — no word needed, the price IS the label.
+
+### Free gift (timed gift every N minutes, Nov 2026 — built in UIBootcamp, waiting for review)
+Two pieces: a HUD button that counts down, and a popup that offers the random reward.
+- **HUD button**: transparent TextButton, aspect 0.8, `RelativeYY` size 0.15. Round `Yellow` studded
+  circle (size 0.92 × 0.736, centre y 0.62) with the reward icon (0.62), timer "2:04" Heavy at the
+  circle's bottom (y 0.88), rainbow title "FREE GIFT!" above (y 0.11, h 0.2, `TextRainbow` Rotation 0,
+  outline `#2A0A3A`, `GradientScroll = "Right"`), red "!" badge hidden until the gift is ready.
+  Keep a visible gap between the title and the circle (no overlap).
+- **Popup**: `K.Panel{Aspect=1.8, HeaderHeight=0.165, Margin=0.025}`, size 0.5 × 0.55, header themed
+  (`Ocean` in the build); content box aspect ≈ 2.3. Round reward circle left (size 0.74 of the height,
+  y 0.04) · right column from x 0.36: reward name Heavy (y 0.02, h 0.19) · value box Dark inset with
+  `TextMoney` text ("+20% for 60s"; y 0.25, h 0.25) · buttons row y 0.56, h 0.26: wait button
+  (Grey with the countdown "0:16" → turns Green "CLAIM" at 0) w 0.29, and the skip button (Robux
+  colour themed, `Yellow` here) w 0.33 right-aligned: "CLAIM NOW" + crossed price Subtext + red "!"
+  badge on its corner · footer line ExtraBold "You get a FREE gift every 3 minutes!" (h 0.12).
+- Reward is rolled on the server from a weighted config (cash, boost, potion…); the popup only shows it.
+
 ### Money text (Robux / cash amounts) — APPROVED Nov 2026, optional style
 Default choice for a price or cash amount ("\u{E002} 99", "R$ 99", "$1,500", "+250 coins" in money
 context) — use it when the amount sits on its own (under an item, on a card, in the HUD); keep plain
