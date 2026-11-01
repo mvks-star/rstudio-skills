@@ -7,6 +7,7 @@ Claude Code skills for building, animating and growing Roblox Studio games.
 | [`roblox-ui-designer`](roblox-ui-designer/SKILL.md) | Acts as a Roblox UI/UX designer. Builds windows, HUD pieces, shops, inventories, crates, rewards and more with the bundled **UIKit** library (themes "Studs" and "Bright", colour specs, rarity ladder, rotation-safe stud textures). Includes 18 analysed reference screens and an icon pack. |
 | [`roblox-ui-motion`](roblox-ui-motion/SKILL.md) | UI animation with the bundled **UIMotion** library: window open/close, button hover/press styles, pop/punch/shake, number counters, floating text, confetti, rings, shine sweeps, spinning sunrays and turntable 3D previews that only run while visible. |
 | [`roblox-cutscenes`](roblox-cutscenes/SKILL.md) | Cutscene director with the bundled **Cutscene** kit: scripted camera shots that follow moving targets, FOV punches, camera shake module, cinematic letterbox bars, shade/blackout, flashes, subtitles, spawned props, part-touch triggers, and full cleanup/restore of camera, controls and HUD. Modular and removable. |
+| [`roblox-build-fx`](roblox-build-fx/SKILL.md) | Build/unlock reveal for 3D models with the bundled **Assembler** module: parts assemble Lego-style (burst & snap, drop with bounce, rise, pop, white flash-in, spiral, slide) plus finish effects (shake, squash pulse, flash, dust puff). One Heartbeat + BulkMoveTo, exact restore. |
 | [`roblox-game-growth`](roblox-game-growth/SKILL.md) | Acts as a producer/data analyst. Reads Creator Hub analytics exports and public Roblox APIs, audits the place for bugs that kill retention or revenue, checks ideas against masterclass rules (20% rule, tension, first 90 seconds, consumables, weekly live ops) and writes a prioritized task plan. |
 
 ## Contents
@@ -27,6 +28,10 @@ roblox-cutscenes/
   kit/CameraShake.luau         standalone camera shake (ReplicatedStorage.Modules.CameraShake)
   kit/CutsceneTriggerHandler.luau  client module: touch a part -> play a scene
   reference/scene-recipes.md   shot language, effect timings, scene recipes
+roblox-build-fx/
+  SKILL.md
+  kit/Assembler/                init + Styles, Finish (install as ReplicatedStorage.Assembler)
+  kit/BuildTestClient.luau     test LocalScript: touch pads -> build with each style
 roblox-game-growth/
   SKILL.md
   reference/masterclass.md         business & design rules (market research, 20% rule, onboarding, live ops, monetization)
