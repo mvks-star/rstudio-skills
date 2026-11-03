@@ -1,6 +1,6 @@
 ---
 name: roblox-game-growth
-description: Roblox game growth analyst & live-ops producer - diagnoses why a game is stuck at low CCU and writes a prioritized, hypothesis-driven update plan. Reads Creator Hub analytics CSV exports (DAU, D1/D7, session time, first-session curve, traffic sources, funnels, payer conversion, ARPDAU), pulls public stats and competitors from Roblox web APIs, audits the place in Studio/code for growth-killing bugs (broken saves, purchases that charge without granting, client-trusted rewards, services that fail to Init, mislabeled funnels), and applies the Roblox masterclass rules (20% rule, tension, first 90 seconds, contextual tutorials, consumables, purchase pathways, weekly live-ops cadence). Use when the user asks why their game has few players, how to reach X CCU, what to add/fix next, to analyse analytics, plan weekly updates, review monetization or retention, research a niche/competitors, judge a new game idea or predict whether a fresh game will take off (RoTerminal, RoWatcher, CCUCheck), or turn a design doc/masterclass into a plan. Pairs with roblox-ui-designer and roblox-ui-motion for the UI work the plan produces.
+description: Roblox game growth analyst & live-ops producer - diagnoses why a game is stuck at low CCU and writes a prioritized, hypothesis-driven update plan. Reads Creator Hub analytics CSV exports (DAU, D1/D7, session time, first-session curve, traffic sources, funnels, payer conversion, ARPDAU), pulls public stats and competitors from Roblox web APIs, audits the place in Studio/code for growth-killing bugs (broken saves, purchases that charge without granting, client-trusted rewards, services that fail to Init, mislabeled funnels), and applies the Roblox masterclass rules (20% rule, tension, first 90 seconds, contextual tutorials, consumables, purchase pathways, weekly live-ops cadence). Use when the user asks why their game has few players, how to reach X CCU, what to add/fix next, to analyse analytics, plan weekly updates, review monetization or retention, research a niche/competitors, analyse trends and seasonality, judge a new game idea or predict whether a fresh game will take off (RoTerminal, RoWatcher, CCUCheck, RoMonitor Stats, RoLearn), or turn a design doc/masterclass into a plan. Pairs with roblox-ui-designer and roblox-ui-motion for the UI work the plan produces.
 ---
 
 # Roblox Game Growth
@@ -17,8 +17,9 @@ References (read the ones the task needs before writing conclusions):
 | `reference/code-audit.md` | Studio/code checklist of bugs that silently kill retention or revenue |
 | `reference/plan-template.md` | The output format for the task list |
 | `reference/case-study-cheese.md` | A full worked example (Cheese Escape-style horror game, Oct 2026) |
-| `market-research/README.md` | Third-party trackers (RoTerminal, RoWatcher, CCUCheck): which to open, APIs, accuracy, badges funnel |
+| `market-research/README.md` | Third-party trackers (RoTerminal, RoWatcher, CCUCheck, RoMonitor Stats, RoLearn): which to open, APIs, accuracy, badges funnel |
 | `market-research/idea-validation.md` | Idea scorecard before building, and launch prediction for a fresh game (days 1–30) |
+| `market-research/trends.md` | Trend analysis: which page (RoTerminal, RoWatcher, CCUCheck, RoMonitor, RoLearn) answers which trend question, how to judge a trend's stage |
 
 ## Workflow
 

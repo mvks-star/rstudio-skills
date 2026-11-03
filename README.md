@@ -8,7 +8,7 @@ Claude Code skills for building, animating and growing Roblox Studio games.
 | [`roblox-ui-motion`](roblox-ui-motion/SKILL.md) | UI animation with the bundled **UIMotion** library: window open/close, button hover/press styles, pop/punch/shake, number counters, floating text, confetti, rings, shine sweeps, spinning sunrays and turntable 3D previews that only run while visible. |
 | [`roblox-cutscenes`](roblox-cutscenes/SKILL.md) | Cutscene director with the bundled **Cutscene** kit: scripted camera shots that follow moving targets, FOV punches, camera shake module, cinematic letterbox bars, shade/blackout, flashes, subtitles, spawned props, part-touch triggers, and full cleanup/restore of camera, controls and HUD. Modular and removable. |
 | [`roblox-build-fx`](roblox-build-fx/SKILL.md) | Build/unlock reveal for 3D models with the bundled **Assembler** module: parts assemble Lego-style (burst & snap, drop with bounce, rise, pop, white flash-in, spiral, slide) plus finish effects (shake, squash pulse, flash, dust puff). One Heartbeat + BulkMoveTo, exact restore. |
-| [`roblox-game-growth`](roblox-game-growth/SKILL.md) | Acts as a producer/data analyst. Reads Creator Hub analytics exports and public Roblox APIs, audits the place for bugs that kill retention or revenue, checks ideas against masterclass rules (20% rule, tension, first 90 seconds, consumables, weekly live ops) and writes a prioritized task plan. Uses RoTerminal, RoWatcher and CCUCheck to score new game ideas and predict whether a fresh game will take off. |
+| [`roblox-game-growth`](roblox-game-growth/SKILL.md) | Acts as a producer/data analyst. Reads Creator Hub analytics exports and public Roblox APIs, audits the place for bugs that kill retention or revenue, checks ideas against masterclass rules (20% rule, tension, first 90 seconds, consumables, weekly live ops) and writes a prioritized task plan. Uses RoTerminal, RoWatcher, CCUCheck, RoMonitor Stats and RoLearn to analyse trends, score new game ideas and predict whether a fresh game will take off. |
 
 ## Contents
 
@@ -43,6 +43,9 @@ roblox-game-growth/
   market-research/roterminal.md    per-game deep dive + game types/themes/searches lists
   market-research/rowatcher.md     genres, trends, breakout lab, remake candidates, API
   market-research/ccucheck.md      search/history API, Roblox charts, name trends, found-early
+  market-research/romonitor.md     big competitors: session, visits, last release; Roblox charts
+  market-research/rolearn.md       trend reports: genres, seasonality, sub-genres (editorial)
+  market-research/trends.md        trend analysis: which page answers which question
   market-research/idea-validation.md  idea scorecard + launch prediction for fresh games
 ```
 

@@ -42,6 +42,13 @@ Reading the total: **15+** build it. **10–14** build only with a sharp twist, 
 - **Evergreen** types (Escape, Horror, Tycoon, Obby, Tower defense) change slowly. Win on
   quality and retention, not timing.
 
+### 2a'. Seasonality
+
+Some genres swing hard with the calendar. RoLearn's horror report gives a horror CCU index of
+Sep–Oct **3.0×**, Nov–Dec 1.4×, Jan–Feb 0.7× (editorial; check against RoTerminal history of
+last year's horror leaders if you can). Launch into the rising side of the season. When a game's
+CCU drops after a seasonal peak, compare it with its rivals' drop before you call it decay.
+
 ### 2b. Market-level traps
 
 - Don't size a niche by Roblox's genre field: RoWatcher "Horror" showed ~2k CCU while RoTerminal's
@@ -74,7 +81,10 @@ move them with the signals above.
 | **Breakout candidate** | Growth ≥ 2× / week, session ≥ median, on an algorithm chart | Peaks in 2–5 weeks. Ship content and monetization **now**, while the traffic is there |
 | **Growing** | +10% to +100% / week, mixed engagement | Grows while the source lasts (ads, search). Find which metric is below median and fix it |
 | **Plateau** | ±10% / week | CCU stays near the ceiling below; it moves only if retention moves |
-| **Decaying** | < −10% / week for 2 weeks, no update | An update must change the first 5 minutes, not add late content |
+| **Decaying** | < −10% / week for 2 weeks, no update, and rivals of the same type are *not* falling as much | An update must change the first 5 minutes, not add late content |
+
+A drop shared by the whole type (e.g. horror in November after Halloween) is seasonality, not
+decay. Compare the game's week-over-week change with 3–5 rivals' before classifying.
 
 ### 3c. Ceiling estimate
 
