@@ -7,7 +7,7 @@ summary of a creator's transcript series). Paraphrased; each rule has a "How to 
 
 - Don't clone front-page viral trends; they die fast. Look for **smaller niches with high
   engagement**.
-- Track games gaining momentum (e.g. a trends site like Ro-trends), sort by visits, and look for a
+- Track games gaining momentum (RoTerminal, RoWatcher, CCUCheck: see `../market-research/`), sort by visits, and look for a
   **high CCU relative to total visits** — strong retention without big exposure.
 - Best targets: released within the last month, simple to build (obby, tycoon/simulator), with a
   solid core loop but an **absent developer** (bugs, broken mechanics, ignored community).
