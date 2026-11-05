@@ -9,6 +9,7 @@ Claude Code skills for building, animating and growing Roblox Studio games.
 | [`roblox-cutscenes`](roblox-cutscenes/SKILL.md) | Cutscene director with the bundled **Cutscene** kit: scripted camera shots that follow moving targets, FOV punches, camera shake module, cinematic letterbox bars, shade/blackout, flashes, subtitles, spawned props, part-touch triggers, and full cleanup/restore of camera, controls and HUD. Modular and removable. |
 | [`roblox-build-fx`](roblox-build-fx/SKILL.md) | Build/unlock reveal for 3D models with the bundled **Assembler** module: parts assemble Lego-style (burst & snap, drop with bounce, rise, pop, white flash-in, spiral, slide) plus finish effects (shake, squash pulse, flash, dust puff). One Heartbeat + BulkMoveTo, exact restore. |
 | [`roblox-game-growth`](roblox-game-growth/SKILL.md) | Acts as a producer/data analyst. Reads Creator Hub analytics exports and public Roblox APIs, audits the place for bugs that kill retention or revenue, checks ideas against masterclass rules (20% rule, tension, first 90 seconds, consumables, weekly live ops) and writes a prioritized task plan. Uses RoTerminal, RoWatcher, CCUCheck, RoMonitor Stats and RoLearn to analyse trends, score new game ideas and predict whether a fresh game will take off. |
+| [`roblox-map-builder`](roblox-map-builder/SKILL.md) | Level/map builder. Rebuilds a lobby, map or level from a reference photo or plan with the bundled **ShapeKit** and a **catalogue of 561 mesh shapes** (ProgramSquid Mesh Pack V2 + Effects Kit, identified by MeshId with names, families, measured geometry and contact sheets). Recipes for portals, stalls, leaderboards, spawns, pines, Christmas tree, mountains, fences, invisible walls, touch zones and snowfall; a raycast probe to catalogue new unnamed mesh packs. |
 
 ## Contents
 
@@ -47,6 +48,18 @@ roblox-game-growth/
   market-research/rolearn.md       trend reports: genres, seasonality, sub-genres (editorial)
   market-research/trends.md        trend analysis: which page answers which question
   market-research/idea-validation.md  idea scorecard + launch prediction for fresh games
+roblox-map-builder/
+  SKILL.md
+  kit/ShapeKit.luau             builder library (install as ServerStorage.ShapeLibrary.ShapeKit, edit-time only)
+  kit/install-library.luau      builds ServerStorage.ShapeLibrary from the packs in a place (matched by MeshId)
+  kit/ShapeProbe.luau           raycast geometry probe + classifier for unnamed meshes
+  catalog/shapes.tsv            561 shapes: key, name, family, shading, meshId, size, outlines, slope, taper
+  catalog/README.md             families, best picks per job, orientation rules
+  catalog/sheets/               18 contact sheets (32 shapes each, key order)
+  reference/workflow.md         photo -> plan -> blockout -> hooks -> dress -> verify
+  reference/recipes.md          portal, stall, pine, Christmas tree, mountains, fence, spawns, leaderboard, snowfall, lighting
+  reference/identify-shapes.md  how the catalogue was made / cataloguing a new pack
+  reference/gotchas.md          terrain height, -Z front, capture timeouts, decal vs image ids, capabilities
 ```
 
 ## Install

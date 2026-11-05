@@ -1,0 +1,60 @@
+# Gotchas (each one cost real time)
+
+## Coordinates and orientation
+
+- **Smooth terrain's surface isn't where you filled it.** `FillBlock` with top at y = 0 gave a surface
+  at **y = 2** (voxel rounding). Ground parts placed at y ≈ 0 were buried. Always `K.groundY(x, z)`.
+- **Front = -Z.** `CFrame.lookAt(pos, target)` points -Z at the target. SurfaceGui `Face = Front` is the -Z
+  face. Build models so the viewer side is root's -Z.
+- Part `Shape = Cylinder` has its round axis along **X**; a flat disc needs `* CFrame.Angles(0, 0, math.rad(90))`
+  (`K.disc` does it). SpawnLocation is a Part subclass: it can be a cylinder.
+- Pack meshes keep the rotation of the pack's display board (`displayRot`, mostly yaw 180). The catalogue's
+  "rises to +Z" etc. are in the mesh's **own** axes at identity rotation, which is what `K.mesh` gives you.
+- Flat profile shapes (arches, tombstones, half rings) lie in XZ: stand them up with `Angles(-90°, 0, 0)`.
+- Hills at radius r reach into a square play area's corners: fence and walls in a circle, or keep hills farther out.
+
+## Studio / MCP
+
+- `Lighting.Technology` can't be read or written from execute_luau ("lacking capability RobloxScript"):
+  the user sets it by hand.
+- `screen_capture` sometimes returns a **black frame** or **times out** (viewport hidden, heavy scene,
+  thousands of lab meshes). Retry once; then delete heavy temporary content; then fall back to
+  **ASCII silhouettes**:
+
+  ```lua
+  -- world-space front silhouette of a model: rays along -Z through a grid, one char per hit part
+  local rp = RaycastParams.new(); rp.FilterType = Enum.RaycastFilterType.Include; rp.FilterDescendantsInstances = {model}
+  for row = 26, 0, -1 do
+  	local line = {}
+  	for col = -10, 10 do
+  		local hit = workspace:Raycast(Vector3.new(cx + col * 0.8, gy + row, cz + 20), Vector3.new(0, 0, -40), rp)
+  		line[#line + 1] = hit and hit.Instance.Name:sub(1, 1) or "."
+  	end
+  	print(table.concat(line))
+  end
+  ```
+- A Studio disconnect mid-session usually leaves the place intact (in-memory state survived here), but
+  nothing is saved until the user publishes or saves: say so.
+- SurfaceGui text can render a beat late: a blank sign in one capture is often fine in the next.
+  BillboardGui with `AlwaysOnTop` didn't show in captures; SurfaceGui did.
+- `require` caches a ModuleScript per session: after editing ShapeKit, re-create it or clone before requiring.
+- `execute_luau` return text is limited: export big tables in chunks of ~150 rows.
+- Shell heredocs in the Bash tool broke on `∩ Π ^` characters: keep names ASCII.
+
+## Assets
+
+- **Decal id ≠ image id.** `insert_asset` of a Decal gives `Texture = rbxassetid://<decalId>`, which doesn't
+  render on a ParticleEmitter. The image id is usually decalId - 1; confirm with
+  `https://economy.roblox.com/v2/assets/<id>/details` (AssetTypeId 1 = Image).
+- Some "snowflake" images have an opaque square background: test one in a capture before using it.
+  `rbxassetid://242109931` is a soft round flake that works.
+- `SpecialMesh` FileMesh `rbxassetid://1033714` is a clean cone (Scale = (w/2, h, w/2)) if no pack is around.
+- `EditableMesh` can't load meshes owned by other creators: identify shapes by raycasts + screenshots.
+
+## Look
+
+- Neon + Bloom washes pastel colours to white: use deep, saturated colours for glowing doors/rings.
+- Low gable roofs (ramp height < half the depth) read as flat under snow: use height ≥ half the depth
+  and give the snow layer the same ramp shape, offset up ~0.5.
+- Mountains from boulder meshes: grey Slate rock + the same mesh in white at ~70% size raised ~24% = snow cap.
+- Keep lights few and `Shadows = false`; a lobby with 13 PointLights and Future lighting is fine.
