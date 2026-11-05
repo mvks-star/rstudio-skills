@@ -14,7 +14,7 @@ and you prove it looks right with screenshots before you call it done.
 | File | What it is |
 |---|---|
 | `kit/ShapeKit.luau` | Builder library. Install as `ServerStorage.ShapeLibrary.ShapeKit` (edit-time only, never required by the game). `find / get / describe / mesh / part / disc / zone / wall / wallBox / wallRing / label / groundY / folder / around / budget` |
-| `kit/install-library.luau` | Builds `ServerStorage.ShapeLibrary/<Family>/<KEY name>` from the packs in the place, matched by **MeshId** (works on renamed/moved copies) |
+| `kit/install-library.luau` | Builds `ServerStorage.ShapeLibrary/<Family>/<KEY name>`: clones from packs in the place (matched by **MeshId**), and creates any missing shape straight from its MeshId with `AssetService:CreateMeshPartAsync`, so **no packs are needed** |
 | `kit/ShapeProbe.luau` | Raycast geometry probe + classifier for unknown meshes (`_G.ShapeProbe`, `_G.ShapeClassify`) |
 | `catalog/shapes.tsv` | 561 shapes: key, name, family, shading, meshId, native size, display rotation, hole axis, top/front outline, top slope, taper |
 | `catalog/README.md` | Families, **best picks per job**, orientation rules, how keys map to the contact sheets |
@@ -27,7 +27,7 @@ and you prove it looks right with screenshots before you call it done.
 ## First thing in a session
 
 1. `list_roblox_studios` → pick the place. Check `ServerStorage.ShapeLibrary` exists with ~561 MeshParts and `ShapeKit`.
-   If not: make sure the packs are in the place, run `kit/install-library.luau`, then create the ModuleScript
+   If not: run `kit/install-library.luau` (works with or without the packs: it creates meshes from their ids), then create the ModuleScript
    `ServerStorage.ShapeLibrary.ShapeKit` from `kit/ShapeKit.luau` (multi_edit with className ModuleScript).
 2. `local K = require(game.ServerStorage.ShapeLibrary.ShapeKit)` at the top of every `execute_luau` call.
 3. Before touching an existing map: **move it to `ServerStorage.MapBackups/<Name>_<date>`**, never delete.

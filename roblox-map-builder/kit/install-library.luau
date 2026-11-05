@@ -589,6 +589,27 @@ for _, root in ipairs({ workspace, SS, game:GetService("ReplicatedStorage") }) d
 		end
 	end
 end
-local missing = 0
-for _ in pairs(CATALOG) do missing += 1 end
-return string.format("ShapeLibrary: %d shapes installed, %d catalogued shapes not found in this place", found, missing - found)
+-- No packs in this place (or some missing)? Create the rest straight from their MeshIds.
+-- AssetService:CreateMeshPartAsync works in Studio edit context for these public meshes (checked 2026-11-05).
+local AS = game:GetService("AssetService")
+local created, failed = 0, 0
+local n = 0
+for id, e in pairs(CATALOG) do
+	if not seen[e[1]] then
+		local ok, c = pcall(function() return AS:CreateMeshPartAsync(Content.fromUri("rbxassetid://" .. id)) end)
+		if ok and c then
+			local fam = lib:FindFirstChild(e[3]) or Instance.new("Folder"); fam.Name = e[3]; fam.Parent = lib
+			c.Name = e[1] .. " " .. e[2]; c.Anchored = true; c.CFrame = CFrame.new()
+			c.Color = Color3.fromRGB(200, 200, 210); c.Material = Enum.Material.SmoothPlastic
+			c:SetAttribute("ShapeKey", e[1]); c:SetAttribute("ShapeName", e[2]); c:SetAttribute("Family", e[3]); c:SetAttribute("Shading", e[4])
+			c.Parent = fam
+			seen[e[1]] = true
+			created += 1
+		else
+			failed += 1
+		end
+		n += 1
+		if n % 25 == 0 then task.wait() end
+	end
+end
+return string.format("ShapeLibrary: %d cloned from packs, %d created from MeshIds, %d failed", found, created, failed)
