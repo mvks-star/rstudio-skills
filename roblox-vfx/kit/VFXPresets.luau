@@ -230,52 +230,90 @@ P.Holograms = {
 ---------------------------------------------------------------------------------------------------
 local WHITE = CS{{0,C(255,255,255)},{1,C(255,255,255)}}
 local GOLD = CS{{0,C(255,236,140)},{1,C(255,170,40)}}
+-- hot -> colour -> deep ramps (the "temperature" of a spark as it cools)
+local HOT_GOLD = CS{{0,C(255,255,235)},{0.25,C(255,215,90)},{1,C(230,110,20)}}
+local HOT_RED = CS{{0,C(255,240,220)},{0.3,C(255,90,70)},{1,C(170,20,40)}}
+-- paper / coin flutter: Squash swings the sprite thin and back = it flips in the air
+local FLUTTER = NS{{0,0},{0.1,1.6},{0.2,-0.8},{0.3,1.6},{0.4,-0.8},{0.5,1.6},{0.6,-0.8},{0.7,1.6},{0.8,-0.8},{0.9,1.6},{1,0}}
+local COINFLIP = NS{{0,0},{0.08,-1.1},{0.16,0},{0.24,-1.1},{0.32,0},{0.4,-1.1},{0.48,0},{0.56,-1.1},{0.64,0},{0.72,-1.1},{0.8,0},{0.88,-1.1},{1,0}} -- negative Squash = flatter: a coin turning edge-on
+local POP = NS{{0,0},{0.15,1},{1,0}} -- size: pop in fast, shrink out
 
--- 1) GiftBurst: a piece of wrapping paper tears off. Flash + flat shock ring + paper confetti + glints.
-P.GiftBurst = { kind = "burst", note = "Unwrap hit / tear. Recolour the Paper emitters per layer (opts.color tints everything; set KeepColor on items you want kept).", items = {
-	{class="ParticleEmitter",name="Flash",Texture="RS281",Color=WHITE,LightEmission=1,Size=NS{{0,2},{0.3,6},{1,7}},Transparency=NS{{0,0},{0.5,0.4},{1,1}},Lifetime=NR(0.18,0.18),Speed=NR(0,0),Rotation=NR(0,360),LockedToPart=true,ZOffset=1,EmitCount=1},
-	{class="ParticleEmitter",name="Ring",Texture="RG001",Color=WHITE,LightEmission=1,Size=NS{{0,1},{1,9}},Transparency=NS{{0,0.1},{0.6,0.5},{1,1}},Lifetime=NR(0.35,0.35),Rotation=NR(0,360),flat=true,EmitCount=1},
-	{class="ParticleEmitter",name="PaperRed",Texture="RS433",Color=CS{{0,C(230,40,50)},{1,C(170,20,30)}},Size=NS{{0,1.6},{1,1.1}},Lifetime=NR(0.8,1.3),Speed=NR(18,32),SpreadAngle=V2(70,70),EmissionDirection="Top",Acceleration=V3(0,-55,0),Drag=3,Rotation=NR(0,360),RotSpeed=NR(-400,400),EmitCount=14},
-	{class="ParticleEmitter",name="PaperGold",Texture="RS268",Color=GOLD,Size=NS{{0,1.3},{1,0.9}},Lifetime=NR(0.8,1.3),Speed=NR(16,28),SpreadAngle=V2(70,70),EmissionDirection="Top",Acceleration=V3(0,-55,0),Drag=3,Rotation=NR(0,360),RotSpeed=NR(-400,400),EmitCount=8},
-	{class="ParticleEmitter",name="Glints",Texture="SH016",Color=WHITE,LightEmission=1,Size=NS{{0,0},{0.2,1.6},{1,0}},Lifetime=NR(0.4,0.7),Speed=NR(6,14),SpreadAngle=V2(180,180),Drag=6,Rotation=NR(0,360),EmitCount=6},
+-- 1) GiftBurst v2: a hit that SNAPS. Hot core sphere + crisp cross glint + mesh ring + velocity-stretched sparks
+--    + fluttering paper with weight (gravity, drag) + a puff of dust that grounds it + lingering glints.
+P.GiftBurst = { kind = "burst", note = "Tear hit (spammy: total 0.9 s, ~45 particles). opts.color tints the PAPER only if you set KeepColor elsewhere; default tint = everything.", items = {
+	{class="Mesh",name="Core",shape="Sphere",Material="Neon",Color=C(255,250,235),size0=V3(1.5,1.5,1.5),size1=V3(6,6,6),t0=0.1,t1=1,life=0.16,KeepColor=true},
+	{class="Mesh",name="Ring",shape="Ring",Material="ForceField",Color=C(255,225,150),size0=V3(2,0.4,2),size1=V3(15,0.15,15),t0=0,t1=1,life=0.35,ease="Quart"},
+	{class="ParticleEmitter",name="Cross",Texture="SH015",Color=WHITE,LightEmission=1,Size=NS{{0,0},{0.25,10},{1,0}},Lifetime=NR(0.16,0.16),Speed=NR(0,0),Rotation=NR(0,45),LockedToPart=true,ZOffset=2,EmitCount=1,KeepColor=true},
+	{class="ParticleEmitter",name="Flash",Texture="RS140",Color=CS{{0,C(255,240,200)},{1,C(255,180,80)}},LightEmission=1,Size=NS{{0,5},{1,9}},Transparency=NS{{0,0.1},{1,1}},Lifetime=NR(0.2,0.2),Speed=NR(0,0),LockedToPart=true,ZOffset=1,EmitCount=1},
+	{class="ParticleEmitter",name="Streaks",Texture="GB001",Color=HOT_GOLD,LightEmission=1,Orientation="VelocityParallel",Size=NS{{0,0.9},{1,0}},Squash=NS{{0,1.5},{1,0.5}},Lifetime=NR(0.2,0.35),Speed=NR(35,60),SpreadAngle=V2(180,180),Drag=10,EmitCount=14},
+	{class="ParticleEmitter",name="PaperRed",Texture="RS433",Color=CS{{0,C(235,45,55)},{1,C(160,15,30)}},Size=NS{{0,1.8},{1,1.2}},Squash=FLUTTER,Lifetime=NR(0.9,1.4),Speed=NR(20,34),SpreadAngle=V2(75,75),EmissionDirection="Top",Acceleration=V3(0,-60,0),Drag=3.5,Rotation=NR(0,360),RotSpeed=NR(-500,500),EmitCount=12},
+	{class="ParticleEmitter",name="PaperGold",Texture="RS268",Color=GOLD,Size=NS{{0,1.4},{1,1}},Squash=FLUTTER,Lifetime=NR(0.9,1.4),Speed=NR(18,30),SpreadAngle=V2(75,75),EmissionDirection="Top",Acceleration=V3(0,-60,0),Drag=3.5,Rotation=NR(0,360),RotSpeed=NR(-500,500),EmitCount=7},
+	{class="ParticleEmitter",name="Dust",Texture="RS234",Color=CS{{0,C(255,245,235)},{1,C(220,210,200)}},LightEmission=0,Size=NS{{0,2},{1,5}},Transparency=NS{{0,0.55},{1,1}},Lifetime=NR(0.5,0.7),Speed=NR(4,7),SpreadAngle=V2(180,180),Drag=6,Rotation=NR(0,360),RotSpeed=NR(-40,40),EmitCount=4,KeepColor=true},
+	{class="ParticleEmitter",name="Glints",Texture="SH016",Color=WHITE,LightEmission=1,Size=POP,Lifetime=NR(0.5,0.9),Speed=NR(8,16),SpreadAngle=V2(180,180),Drag=7,Rotation=NR(0,360),RotSpeed=NR(-90,90),delay=0.06,EmitCount=7,KeepColor=true},
+	{class="PointLight",name="Light",Color=C(255,210,150),Brightness=5,Range=14,life=0.25},
 } }
 
--- 2) CoinSell: coins pop up and rain down at the Shredder. Gold balls + glints + gold ring + warm light.
-P.CoinSell = { kind = "burst", note = "Sell / cash in. Coins are shaded spheres (XO) tinted gold: they read as coins at a distance.", items = {
-	{class="ParticleEmitter",name="Coins",Texture="XO001",Color=CS{{0,C(255,205,60)},{1,C(235,160,20)}},LightEmission=0.15,Size=NS{{0,0.9},{0.8,0.9},{1,0}},Lifetime=NR(0.9,1.3),Speed=NR(22,34),SpreadAngle=V2(35,35),EmissionDirection="Top",Acceleration=V3(0,-80,0),Drag=1,EmitCount=18},
-	{class="ParticleEmitter",name="CoinGlints",Texture="SH020",Color=WHITE,LightEmission=1,Size=NS{{0,0},{0.3,1.4},{1,0}},Lifetime=NR(0.5,0.9),Speed=NR(20,30),SpreadAngle=V2(35,35),EmissionDirection="Top",Acceleration=V3(0,-70,0),Rotation=NR(0,360),RotSpeed=NR(-200,200),EmitCount=8},
-	{class="ParticleEmitter",name="GoldRing",Texture="RG009",Color=GOLD,LightEmission=1,Size=NS{{0,2},{1,11}},Transparency=NS{{0,0},{0.7,0.5},{1,1}},Lifetime=NR(0.45,0.45),Rotation=NR(0,360),flat=true,EmitCount=1},
-	{class="ParticleEmitter",name="Pop",Texture="VX_burstFlip",FlipbookLayout="Grid4x4",FlipbookMode="OneShot",Color=GOLD,LightEmission=1,Size=NS{{0,3},{1,6}},Lifetime=NR(0.35,0.35),Speed=NR(0,0),Rotation=NR(0,360),LockedToPart=true,EmitCount=1},
-	{class="PointLight",name="Light",Color=C(255,190,70),Brightness=4,Range=16},
+-- 2) CoinSell v2: coins that FLIP (Squash), a gold torus pop + ring wave, a gold pillar, lingering gold dust.
+P.CoinSell = { kind = "burst", note = "Sell / cash in. Coins = shaded spheres flipped by Squash; dust lingers 1.6 s so the reward feels heavy.", items = {
+	{class="Mesh",name="Pop",shape="Torus",Material="Neon",Color=C(255,210,70),size0=V3(2,0.7,2),size1=V3(7,0.2,7),t0=0,t1=1,life=0.3,ease="Back"},
+	{class="Mesh",name="Wave",shape="Ring",Material="ForceField",Color=C(255,190,60),size0=V3(3,0.3,3),size1=V3(18,0.1,18),t0=0.1,t1=1,life=0.55,ease="Quart"},
+	{class="ParticleEmitter",name="Coins",Texture="XO001",Color=CS{{0,C(255,225,110)},{1,C(235,160,25)}},LightEmission=0.1,Size=NS{{0,0},{0.06,1.1},{0.85,1},{1,0}},Squash=COINFLIP,Lifetime=NR(1,1.4),Speed=NR(24,38),SpreadAngle=V2(32,32),EmissionDirection="Top",Acceleration=V3(0,-85,0),Drag=1,Rotation=NR(-20,20),EmitCount=22},
+	{class="ParticleEmitter",name="CoinGlints",Texture="SH020",Color=WHITE,LightEmission=1,Size=POP,Lifetime=NR(0.35,0.6),Speed=NR(22,34),SpreadAngle=V2(32,32),EmissionDirection="Top",Acceleration=V3(0,-80,0),Rotation=NR(0,360),RotSpeed=NR(-300,300),EmitCount=10,KeepColor=true},
+	{class="ParticleEmitter",name="GoldDust",Texture="RS140",Color=HOT_GOLD,LightEmission=1,Size=NS{{0,0.5},{1,0}},Lifetime=NR(1.2,1.8),Speed=NR(10,24),SpreadAngle=V2(50,50),EmissionDirection="Top",Acceleration=V3(0,-14,0),Drag=2,EmitCount=24},
+	{class="ParticleEmitter",name="Pillar",Texture="RS054",Color=GOLD,LightEmission=1,Orientation="FacingCameraWorldUp",Size=NS{{0,3},{1,4}},Transparency=NS{{0,0.3},{1,1}},Squash=NS{{0,2},{1,3}},Lifetime=NR(0.45,0.45),Speed=NR(0,0),LockedToPart=true,EmitCount=1},
+	{class="ParticleEmitter",name="Burst",Texture="VX_burstFlip",FlipbookLayout="Grid4x4",FlipbookMode="OneShot",Color=GOLD,LightEmission=1,Size=NS{{0,3},{1,7}},Lifetime=NR(0.35,0.35),Speed=NR(0,0),Rotation=NR(0,360),LockedToPart=true,EmitCount=1},
+	{class="PointLight",name="Light",Color=C(255,190,70),Brightness=6,Range=18,life=0.5},
 } }
 
--- 3) LayerClear: a whole present layer is finished. Big, slow, celebratory: rays, double shockwave, vortex, rising stars.
-P.LayerClear = { kind = "burst", note = "Big moment (layer cleared, rebirth). Scale 2-4 for a 60-stud present.", items = {
-	{class="ParticleEmitter",name="Rays",Texture="RS513",Color=CS{{0,C(255,240,180)},{1,C(255,200,90)}},LightEmission=1,Size=NS{{0,4},{0.4,14},{1,16}},Transparency=NS{{0,1},{0.15,0.2},{0.7,0.4},{1,1}},Lifetime=NR(1.6,1.6),Speed=NR(0,0),Rotation=NR(0,360),RotSpeed=NR(25,25),LockedToPart=true,ZOffset=-1,EmitCount=1},
-	{class="ParticleEmitter",name="Vortex",Texture="RG012",Color=WHITE,LightEmission=1,Size=NS{{0,2},{1,10}},Transparency=NS{{0,0.2},{0.6,0.5},{1,1}},Lifetime=NR(0.9,0.9),Speed=NR(0,0),Rotation=NR(0,360),RotSpeed=NR(-220,-220),LockedToPart=true,EmitCount=1},
-	{class="ParticleEmitter",name="Shock1",Texture="RG017",Color=WHITE,LightEmission=1,Size=NS{{0,2},{1,22}},Transparency=NS{{0,0},{0.6,0.5},{1,1}},Lifetime=NR(0.6,0.6),Rotation=NR(0,360),flat=true,EmitCount=1},
-	{class="ParticleEmitter",name="Shock2",Texture="RG009",Color=GOLD,LightEmission=1,Size=NS{{0,1},{1,16}},Transparency=NS{{0,0},{0.6,0.5},{1,1}},Lifetime=NR(0.8,0.8),Rotation=NR(0,360),flat=true,delay=0.15,EmitCount=1},
-	{class="ParticleEmitter",name="Stars",Texture="ST022",Color=GOLD,LightEmission=1,Size=NS{{0,0},{0.15,1.3},{0.8,1},{1,0}},Lifetime=NR(1.2,2),Speed=NR(10,26),SpreadAngle=V2(60,60),EmissionDirection="Top",Acceleration=V3(0,-6,0),Drag=1.5,Rotation=NR(0,360),RotSpeed=NR(-120,120),EmitCount=26},
-	{class="ParticleEmitter",name="Glints",Texture="SH026",Color=WHITE,LightEmission=1,Size=NS{{0,0},{0.25,2.2},{1,0}},Lifetime=NR(0.6,1.1),Speed=NR(8,18),SpreadAngle=V2(180,180),Drag=4,Rotation=NR(0,360),delay=0.1,EmitCount=12},
-	{class="PointLight",name="Light",Color=C(255,225,150),Brightness=6,Range=30},
+-- 3) LayerClear v2: ANTICIPATION (0.5 s implosion: sparks sucked in, ring closing, core charging),
+--    then the BOOM (white sphere, hex forcefield shell, double ring wave, rays, streaks, stars, confetti),
+--    then LINGER (glints and dust hanging in the air). Scale 2-4 on the 60-stud present.
+P.LayerClear = { kind = "burst", note = "Big moment, 2.6 s. 0-0.5 s charge, 0.5 s boom, linger to 2.6 s.", items = {
+	-- charge
+	{class="ParticleEmitter",name="SuckIn",Texture="RS140",Color=CS{{0,C(255,240,190)},{1,C(255,255,255)}},LightEmission=1,Size=NS{{0,0.3},{1,0.9}},Lifetime=NR(0.45,0.45),Speed=NR(30,30),Shape="Sphere",ShapeInOut="Inward",ShapeStyle="Surface",volume=V3(28,28,28),EmitCount=70},
+	{class="Mesh",name="Implode",shape="Ring",Material="ForceField",Color=C(255,230,160),size0=V3(34,0.2,34),size1=V3(1,0.5,1),t0=0.9,t1=0,life=0.48,ease="Quad",dir="In"},
+	{class="Mesh",name="Charge",shape="Sphere",Material="Neon",Color=C(255,240,200),size0=V3(0.5,0.5,0.5),size1=V3(3.5,3.5,3.5),t0=0.6,t1=0,life=0.5,ease="Quad",dir="In"},
+	-- boom (0.5 s)
+	{class="Mesh",name="Core",shape="Sphere",Material="Neon",Color=C(255,255,245),size0=V3(4,4,4),size1=V3(26,26,26),t0=0,t1=1,life=0.32,delay=0.5,KeepColor=true},
+	{class="Mesh",name="Shell",shape="Sphere",Material="ForceField",texture=6048916817,Color=C(255,200,80),size0=V3(6,6,6),size1=V3(40,40,40),t0=0,t1=1,life=0.9,delay=0.5,ease="Quart"},
+	{class="Mesh",name="Wave1",shape="Ring",Material="ForceField",Color=C(255,255,255),size0=V3(4,0.5,4),size1=V3(50,0.15,50),t0=0,t1=1,life=0.75,delay=0.5,ease="Quart"},
+	{class="Mesh",name="Wave2",shape="Ring",Material="ForceField",Color=C(255,180,50),size0=V3(3,0.4,3),size1=V3(36,0.12,36),t0=0,t1=1,life=0.9,delay=0.62,ease="Quart"},
+	{class="ParticleEmitter",name="Flash",Texture="RS281",Color=WHITE,LightEmission=1,Size=NS{{0,6},{0.3,22},{1,26}},Transparency=NS{{0,0},{1,1}},Lifetime=NR(0.25,0.25),Speed=NR(0,0),Rotation=NR(0,360),LockedToPart=true,ZOffset=3,delay=0.5,EmitCount=1,KeepColor=true},
+	{class="ParticleEmitter",name="Rays",Texture="RS513",Color=CS{{0,C(255,245,190)},{1,C(255,190,80)}},LightEmission=1,Size=NS{{0,6},{0.3,20},{1,24}},Transparency=NS{{0,1},{0.1,0.15},{0.7,0.45},{1,1}},Lifetime=NR(1.8,1.8),Speed=NR(0,0),Rotation=NR(0,360),RotSpeed=NR(22,22),LockedToPart=true,ZOffset=-2,delay=0.5,EmitCount=1},
+	{class="ParticleEmitter",name="Streaks",Texture="GB001",Color=HOT_GOLD,LightEmission=1,Orientation="VelocityParallel",Size=NS{{0,2},{1,0}},Squash=NS{{0,2},{1,0.5}},Lifetime=NR(0.35,0.6),Speed=NR(60,100),SpreadAngle=V2(180,180),Drag=7,delay=0.5,EmitCount=30},
+	{class="ParticleEmitter",name="Stars",Texture="ST022",Color=HOT_GOLD,LightEmission=1,Size=NS{{0,0},{0.1,1.6},{0.8,1.1},{1,0}},Lifetime=NR(1.4,2.1),Speed=NR(16,34),SpreadAngle=V2(55,55),EmissionDirection="Top",Acceleration=V3(0,-18,0),Drag=1.6,Rotation=NR(0,360),RotSpeed=NR(-160,160),delay=0.52,EmitCount=30},
+	{class="ParticleEmitter",name="ConfettiRed",Texture="RS433",Color=CS{{0,C(235,45,55)},{1,C(235,45,55)}},Size=NS{{0,1.3},{1,1}},Squash=FLUTTER,Lifetime=NR(1.6,2.2),Speed=NR(26,44),SpreadAngle=V2(60,60),EmissionDirection="Top",Acceleration=V3(0,-30,0),Drag=2.2,Rotation=NR(0,360),RotSpeed=NR(-420,420),delay=0.55,EmitCount=16,KeepColor=true},
+	{class="ParticleEmitter",name="ConfettiGreen",Texture="RS268",Color=CS{{0,C(40,190,90)},{1,C(40,190,90)}},Size=NS{{0,1.2},{1,0.9}},Squash=FLUTTER,Lifetime=NR(1.6,2.2),Speed=NR(26,44),SpreadAngle=V2(60,60),EmissionDirection="Top",Acceleration=V3(0,-30,0),Drag=2.2,Rotation=NR(0,360),RotSpeed=NR(-420,420),delay=0.55,EmitCount=12,KeepColor=true},
+	{class="ParticleEmitter",name="ConfettiGold",Texture="RS506",Color=CS{{0,C(255,205,70)},{1,C(255,205,70)}},Size=NS{{0,1.2},{1,0.9}},Squash=FLUTTER,Lifetime=NR(1.6,2.2),Speed=NR(26,44),SpreadAngle=V2(60,60),EmissionDirection="Top",Acceleration=V3(0,-30,0),Drag=2.2,Rotation=NR(0,360),RotSpeed=NR(-420,420),delay=0.55,EmitCount=12,KeepColor=true},
+	{class="ParticleEmitter",name="Linger",Texture="SH026",Color=WHITE,LightEmission=1,Size=NS{{0,0},{0.2,1.8},{0.5,0.6},{0.7,1.5},{1,0}},Lifetime=NR(1.2,2),Speed=NR(6,16),SpreadAngle=V2(180,180),Drag=3,Rotation=NR(0,360),RotSpeed=NR(-60,60),delay=0.6,EmitCount=16,KeepColor=true},
+	{class="PointLight",name="Light",Color=C(255,225,150),Brightness=10,Range=40,life=1,delay=0.5},
 } }
 
--- 4) RebirthAura: looping pad effect. Spinning flat magic circle + rising motes + soft pillar glow.
-P.RebirthAura = { kind = "loop", note = "Loop on a pad/altar. The circle is a flat particle that lives long and spins (RotSpeed) instead of a scripted part. Pair with VFX.hologram for the pad.", items = {
-	{class="ParticleEmitter",name="Circle",Texture="RS209",Color=CS{{0,C(140,220,255)},{1,C(140,220,255)}},LightEmission=1,Size=NS{{0,9},{1,9}},Transparency=NS{{0,1},{0.15,0.15},{0.85,0.15},{1,1}},Lifetime=NR(4,4),Rate=0.5,Rotation=NR(0,0),RotSpeed=NR(30,30),flat=true,LockedToPart=true},
+-- 4) RebirthAura v2: a living altar. Hex forcefield dome, breathing neon ground ring, spinning magic circle,
+--    rings that RISE up the column, motes rising from the ring edge, soft pillar.
+P.RebirthAura = { kind = "loop", note = "Loop on a pad. The dome and ground ring are meshes (spin/pulse), everything else particles.", items = {
+	{class="Mesh",name="Dome",shape="Sphere",Material="ForceField",texture=6048916817,Color=C(80,190,255),size0=V3(12,12,12),size1=V3(12.6,12.6,12.6),t0=0.1,t1=0.25,pulse=1.6,spin=12},
+	{class="Mesh",name="GroundRing",shape="Ring",Material="Neon",Color=C(90,200,255),size0=V3(10.5,0.15,10.5),size1=V3(11.2,0.15,11.2),t0=0.15,t1=0.55,offset=V3(0,0.05,0),pulse=0.9,spin=25},
+	{class="ParticleEmitter",name="Circle",Texture="RS209",Color=CS{{0,C(120,215,255)},{1,C(120,215,255)}},LightEmission=1,Size=NS{{0,9.5},{1,9.5}},Transparency=NS{{0,1},{0.15,0.1},{0.85,0.1},{1,1}},Lifetime=NR(4,4),Rate=0.5,RotSpeed=NR(30,30),flat=true,LockedToPart=true},
 	{class="ParticleEmitter",name="InnerRing",Texture="TG022",Color=CS{{0,C(200,240,255)},{1,C(200,240,255)}},LightEmission=1,Size=NS{{0,5},{1,5}},Transparency=NS{{0,1},{0.15,0.3},{0.85,0.3},{1,1}},Lifetime=NR(4,4),Rate=0.5,RotSpeed=NR(-45,-45),flat=true,LockedToPart=true},
-	{class="ParticleEmitter",name="Motes",Texture="RS140",Color=CS{{0,C(160,230,255)},{1,C(90,160,255)}},LightEmission=1,Size=NS{{0,0},{0.2,0.5},{1,0}},Transparency=NS{{0,0.2},{1,1}},Lifetime=NR(1.5,2.5),Rate=18,Speed=NR(3,6),SpreadAngle=V2(35,35),EmissionDirection="Top",Drag=0.5},
-	{class="ParticleEmitter",name="Pillar",Texture="RS054",Color=CS{{0,C(150,220,255)},{1,C(150,220,255)}},LightEmission=1,Size=NS{{0,5},{1,5}},Transparency=NS{{0,1},{0.3,0.55},{0.7,0.55},{1,1}},Lifetime=NR(1.2,1.2),Rate=2,Speed=NR(0,0),Orientation="FacingCameraWorldUp",LockedToPart=true,ZOffset=-1},
-	{class="PointLight",name="Light",Color=C(130,200,255),Brightness=2,Range=14},
+	{class="ParticleEmitter",name="RisingRings",Texture="RS401",Color=CS{{0,C(160,230,255)},{1,C(60,140,255)}},LightEmission=1,Orientation="VelocityPerpendicular",EmissionDirection="Top",Size=NS{{0,7},{1,4}},Transparency=NS{{0,1},{0.15,0.35},{1,1}},Lifetime=NR(2.2,2.2),Rate=1.1,Speed=NR(5,5),LockedToPart=true},
+	{class="ParticleEmitter",name="EdgeMotes",Texture="RS140",Color=CS{{0,C(200,245,255)},{1,C(80,150,255)}},LightEmission=1,Size=NS{{0,0},{0.2,0.55},{1,0}},Lifetime=NR(1.4,2.2),Rate=30,Speed=NR(4,8),EmissionDirection="Top",Shape="Cylinder",ShapeStyle="Surface",volume=V3(9,0.2,9)},
+	{class="ParticleEmitter",name="Pillar",Texture="RS054",Color=CS{{0,C(150,220,255)},{1,C(150,220,255)}},LightEmission=1,Size=NS{{0,6},{1,6}},Squash=NS{{0,1.2},{1,1.2}},Transparency=NS{{0,1},{0.3,0.6},{0.7,0.6},{1,1}},Lifetime=NR(1.2,1.2),Rate=2,Speed=NR(0,0),Orientation="FacingCameraWorldUp",LockedToPart=true,ZOffset=-1},
+	{class="PointLight",name="Light",Color=C(110,190,255),Brightness=2.5,Range=16},
 } }
 
--- 5) PortalVortex: looping swirl you stand in front of (lobby portals). Emits on the attachment's Front (-Z).
-P.PortalVortex = { kind = "loop", note = "Attachment Front (-Z of the part) = facing direction. Layers: big slow swirl, fast inner swirl, spiky rim, sucked-in sparks.", items = {
-	{class="ParticleEmitter",name="SwirlBack",Texture="RG039",Color=CS{{0,C(90,40,255)},{1,C(30,120,255)}},LightEmission=1,Size=NS{{0,9},{1,9}},Transparency=NS{{0,1},{0.25,0.35},{0.75,0.35},{1,1}},Lifetime=NR(2,2),Rate=0.8,Speed=NR(0.001,0.001),EmissionDirection="Front",Orientation="VelocityPerpendicular",RotSpeed=NR(-90,-90),Rotation=NR(0,360),LockedToPart=true},
-	{class="ParticleEmitter",name="SwirlCore",Texture="RG012",Color=CS{{0,C(80,170,255)},{1,C(80,170,255)}},LightEmission=1,Size=NS{{0,6},{1,4}},Transparency=NS{{0,1},{0.3,0.45},{0.7,0.45},{1,1}},Lifetime=NR(1.2,1.2),Rate=1,Speed=NR(0.001,0.001),EmissionDirection="Front",Orientation="VelocityPerpendicular",RotSpeed=NR(-260,-260),Rotation=NR(0,360),LockedToPart=true,ZOffset=0.5},
-	{class="ParticleEmitter",name="Rim",Texture="RG015",Color=CS{{0,C(70,110,255)},{1,C(70,110,255)}},LightEmission=1,Size=NS{{0,10},{1,10.5}},Transparency=NS{{0,1},{0.25,0.5},{0.75,0.5},{1,1}},Lifetime=NR(1.5,1.5),Rate=0.8,Speed=NR(0.001,0.001),EmissionDirection="Front",Orientation="VelocityPerpendicular",RotSpeed=NR(40,40),Rotation=NR(0,360),LockedToPart=true},
-	{class="ParticleEmitter",name="Sparks",Texture="RS140",Color=CS{{0,C(210,240,255)},{1,C(120,140,255)}},LightEmission=1,Size=NS{{0,0.6},{1,0}},Lifetime=NR(0.6,1),Rate=25,Speed=NR(4,9),SpreadAngle=V2(180,180),Drag=2,EmissionDirection="Front"},
-	{class="PointLight",name="Light",Color=C(130,150,255),Brightness=3,Range=18},
+-- 5) PortalVortex v2: DEPTH. A dark core (not additive) behind the swirls, two counter-spinning swirls,
+--    a plasma forcefield torus frame + neon ring, sparks sucked into the centre, lightning crackling on the rim.
+P.PortalVortex = { kind = "loop", note = "Faces the attachment's Front (-Z). Dark core gives the hole depth; everything bright sits on top of it.", items = {
+	{class="Mesh",name="Frame",shape="Torus",Material="ForceField",texture=5101923607,Color=C(130,90,255),size0=V3(12.5,2,12.5),t0=0,rot=CFrame.Angles(math.rad(90),0,0),spin=40},
+	{class="Mesh",name="FrameGlow",shape="Ring",Material="Neon",Color=C(110,120,255),size0=V3(11,0.35,11),size1=V3(11.6,0.35,11.6),t0=0.2,t1=0.5,rot=CFrame.Angles(math.rad(90),0,0),pulse=0.7,spin=-60},
+	{class="ParticleEmitter",name="Hole",Texture="RS409",Color=CS{{0,C(10,0,30)},{1,C(10,0,30)}},LightEmission=0,LightInfluence=0,Size=NS{{0,8.5},{1,8.5}},Transparency=NS{{0,1},{0.2,0.15},{0.8,0.15},{1,1}},Lifetime=NR(2,2),Rate=1,Speed=NR(0.001,0.001),EmissionDirection="Front",Orientation="VelocityPerpendicular",LockedToPart=true,ZOffset=-1,KeepColor=true},
+	{class="ParticleEmitter",name="SwirlBack",Texture="RG039",Color=CS{{0,C(110,50,255)},{1,C(40,120,255)}},LightEmission=1,Size=NS{{0,9},{1,9}},Transparency=NS{{0,1},{0.25,0.3},{0.75,0.3},{1,1}},Lifetime=NR(2,2),Rate=0.8,Speed=NR(0.001,0.001),EmissionDirection="Front",Orientation="VelocityPerpendicular",RotSpeed=NR(-90,-90),Rotation=NR(0,360),LockedToPart=true},
+	{class="ParticleEmitter",name="SwirlMid",Texture="RG014",Color=CS{{0,C(200,120,255)},{1,C(200,120,255)}},LightEmission=1,Size=NS{{0,7.5},{1,6}},Transparency=NS{{0,1},{0.3,0.5},{0.7,0.5},{1,1}},Lifetime=NR(1.6,1.6),Rate=0.8,Speed=NR(0.001,0.001),EmissionDirection="Front",Orientation="VelocityPerpendicular",RotSpeed=NR(150,150),Rotation=NR(0,360),LockedToPart=true,ZOffset=0.3},
+	{class="ParticleEmitter",name="SwirlCore",Texture="RG012",Color=CS{{0,C(110,190,255)},{1,C(110,190,255)}},LightEmission=1,Size=NS{{0,5},{1,2.5}},Transparency=NS{{0,1},{0.3,0.35},{0.7,0.35},{1,1}},Lifetime=NR(1.2,1.2),Rate=1,Speed=NR(0.001,0.001),EmissionDirection="Front",Orientation="VelocityPerpendicular",RotSpeed=NR(-280,-280),Rotation=NR(0,360),LockedToPart=true,ZOffset=0.6},
+	{class="ParticleEmitter",name="SuckIn",Texture="RS140",Color=CS{{0,C(220,240,255)},{1,C(150,120,255)}},LightEmission=1,Size=NS{{0,0.7},{1,0.1}},Lifetime=NR(0.45,0.45),Rate=40,Speed=NR(12,12),Shape="Sphere",ShapeInOut="Inward",ShapeStyle="Surface",volume=V3(11,11,11)},
+	{class="ParticleEmitter",name="Crackle",Texture="RS166",Color=CS{{0,C(190,210,255)},{1,C(190,210,255)}},LightEmission=1,Size=NS{{0,3},{1,3}},Lifetime=NR(0.08,0.14),Rate=6,Speed=NR(0,0),Rotation=NR(0,360),Shape="Sphere",ShapeStyle="Surface",volume=V3(11,11,1)},
+	{class="PointLight",name="Light",Color=C(130,130,255),Brightness=3,Range=20},
 } }
 
 return P

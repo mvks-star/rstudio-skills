@@ -20,3 +20,17 @@
 - Debris cleanup: VFX.play removes the holder after the longest Lifetime (÷ TimeScale) + Delay + 0.5 s.
 - Keep test stages away from the map: the first stage at ground level (z = 110) was inside the lobby's forest.
 - ParticleEmitter `Brightness` > 1 only matters with LightEmission > 0; the VFX folder uses Brightness 2–7 for punch.
+
+## Learned while making the v2 effects (2026-11-05)
+
+- **Neon ring meshes become solid slabs when scaled big** (band width scales with size): a 46-stud gold Neon ring was a
+  flat yellow disc. Big waves use `Material = ForceField` (soft glowing edges) and stay ≤ 50 studs.
+- **Squash > 0 makes a sprite taller and thinner; < 0 flatter and wider.** Coin flip = negative (-1.1); +2.6 turned coins
+  into gold grass spikes. Paper flutter swings both ways (+1.6 / -0.8).
+- **Textures that touch their image edges get clipped** into hard wedges when big (RS481 at size 9). Use soft-edged
+  glints (SH015, SH016) for big flashes.
+- **Freeze-frame previews**: `VFX.build` + `VFX.emit` (not `play`, whose Debris cleanup removes it), then after t seconds
+  set every emitter's `TimeScale = 0`. The burst stays frozen at that moment for screenshots.
+- Edit-mode test loops: spawn the loop in a task guarded by a run id (`_G.VTrun`) so a new run stops the old one.
+- `VFXKit.Meshes` (Ring = SQ102 13643728203, Torus = SQ105 13643727368): copy from ShapeLibrary or create with
+  `AssetService:CreateMeshPartAsync`.

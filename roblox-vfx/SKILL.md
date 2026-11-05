@@ -12,7 +12,7 @@ You act as a **VFX artist** in Studio through MCP. Effects are **data** (`VFXPre
 
 | File | What |
 |---|---|
-| `kit/VFXKit.luau` | Runtime module (ReplicatedStorage.VFXKit). `play / loop / build / emit / beam / hologram / waterfall / recolor / scale / tex / make / spin` |
+| `kit/VFXKit.luau` | Runtime module (ReplicatedStorage.VFXKit). `play / loop / build / emit / beam / hologram / waterfall / recolor / scale / tex / make / spin`. Items: emitters, beams, lights (`delay`, `life`), **Mesh FX** (`class = "Mesh"`: Sphere / Ring / Torus that grow, fade, spin, pulse) and `volume` emitters (Shape / Inward). Needs child folder `Meshes` with MeshParts Ring (13643728203) and Torus (13643727368) |
 | `kit/VFXPresets.luau` | Child of VFXKit. 58 presets: CashClaimed, Upgrade, Waterfall, Current, WaveSpot, 45 Effects Kit emitters, 63 `Beams`, 6 `Holograms`, and the composites GiftBurst, CoinSell, LayerClear, RebirthAura, PortalVortex |
 | `kit/VFXTextures.luau` | Child of VFXKit. Key → image id for all 1,082 textures |
 | `catalog/README.md` | Families, **best picks per job**, every texture described |
