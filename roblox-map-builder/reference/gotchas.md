@@ -58,3 +58,19 @@
   and give the snow layer the same ramp shape, offset up ~0.5.
 - Mountains from boulder meshes: grey Slate rock + the same mesh in white at ~70% size raised ~24% = snow cap.
 - Keep lights few and `Shadows = false`; a lobby with 13 PointLights and Future lighting is fine.
+- **Rounded-cube meshes (SQ219–SQ221) look like pillows at large sizes**: the bevel scales with the part.
+  For anything bigger than ~15 studs that should read as a crisp box (a giant present), use a plain Part.
+- **Ring meshes scale their band width with the ring**: SQ102/SQ103 at 100+ studs become ~10-stud-wide
+  bands. For thin stripes on a big rug, use a darker ring colour or many small parts; for train rails,
+  build the circle from short straight segments (72 per ring is smooth).
+- When you build window/trim parts with a helper CFrame whose X axis runs along the wall, don't add an
+  extra 90° turn: check `part.CFrame.RightVector` against the wall direction on the first part.
+
+## Indoor scenes (giant-room scale)
+
+- A night sky outside plus a warm interior reads cozy: ClockTime ~20.6, OutdoorAmbient bluish (120,130,175),
+  Ambient warm (150,118,98), ExposureCompensation +0.35. Main light is the fireplace (PointLight range 60,
+  brightness 3, the only one with shadows). Add 4–6 hidden warm fill PointLights (range 50–60, brightness ~1).
+- Log-cabin walls are cheap: full-length horizontal cylinder logs only below and above the window band,
+  vertical post logs every ~40 studs, glass + mullions between the posts. A 280×220 room took ~200 parts.
+- Leave one side low (a railing) so the default camera never fights a wall; close it with an invisible wall.
