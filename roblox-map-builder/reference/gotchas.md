@@ -93,3 +93,9 @@
 - **Moving a map into MapBackups keeps its CollectionService tags**: `GetTagged("StandZone")` returned 12 instead of 3.
   Strip tags from backups.
 - A SpawnLocation can be invisible and non-colliding: players still spawn on its top, spread over its area.
+- **Use the user's own VFX template when they give one** (e.g. a zone part + VFX part dropped in Workspace): keep it as
+  `ServerStorage.ZoneTemplates.<Name>`, clone, `Model:ScaleTo(k)` (scales emitters, beams and attachments too).
+- **`Model:PivotTo(cf)` replaces the rotation**: a flat disc whose pivot had Orientation (0, 170, -90) stood up on edge
+  after `PivotTo(groundCF)`. Pivot to `CFrame.new(pos) * <the template's original rotation>`.
+- `screen_capture` can return only black frames for a whole Studio session (viewport hidden). Verify by numbers
+  (positions, `CFrame.RightVector` of cylinders = their axis) and say the look is unchecked.
