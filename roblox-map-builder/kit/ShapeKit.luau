@@ -13,6 +13,11 @@
 --   K.wall(parent, "InvisibleWall_N", size, cf)
 --   K.label(part, Enum.NormalId.Front, { { Name = "Title", Text = "SHOP", Y = 0.05, H = 0.6 } })
 --   K.groundY(x, z)                             -> terrain surface height (raycast, terrain only)
+--   Round zones (cf = bottom centre):
+--   K.tube(parent, "Rim", cf, 7.2, 6.4, 1.4, { Color = c, Material = Enum.Material.Neon })   -> CSG neon ring
+--   K.cylZone(parent, "Hitbox", cf, 8.5, 8, "TeleportZone", { TeleportId = 1 })            -> round trigger
+--   K.wallTube(parent, cf, 6.4, 7.2, 24)        -> invisible ring wall hugging the tube (no way in or out)
+--   K.glowWall(parent, cf, 6.8, 7, 32, color, 0.45)  -> gradient light curtain of beams
 
 local CollectionService = game:GetService("CollectionService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -157,6 +162,74 @@ function K.wallBox(parent: Instance, c: Vector3, hx: number, hz: number, height:
 	K.wall(parent, "InvisibleWall_West", Vector3.new(t, height, hz * 2), CFrame.new(c + Vector3.new(-hx - t / 2, height / 2, 0)))
 	K.wall(parent, "InvisibleWall_East", Vector3.new(t, height, hz * 2), CFrame.new(c + Vector3.new(hx + t / 2, height / 2, 0)))
 	if ceiling then K.wall(parent, "InvisibleCeiling", Vector3.new(hx * 2 + 8, t, hz * 2 + 8), CFrame.new(c + Vector3.new(0, height + t / 2, 0))) end
+end
+
+-- -- round zones: teleport circles, shop circles (see recipes.md "Round teleport") ---------------------------
+-- Every cf below is the centre of the BOTTOM face (ground level), Y up.
+
+local UPRIGHT = CFrame.Angles(0, 0, math.rad(90)) -- Part cylinder: round axis X -> vertical
+
+-- Hollow neon tube by CSG: outer radius ro, inner radius ri, height h. Crisp band at any size
+-- (catalogue ring meshes SQ102/SQ103 scale their band width with the ring).
+function K.tube(parent: Instance, name: string, cf: CFrame, ro: number, ri: number, h: number, props: Props?): UnionOperation
+	local o = Instance.new("Part"); o.Shape = Enum.PartType.Cylinder; o.Anchored = true
+	o.Size = Vector3.new(h, ro * 2, ro * 2); o.CFrame = cf * CFrame.new(0, h / 2, 0) * UPRIGHT; o.Parent = workspace
+	local i = Instance.new("Part"); i.Shape = Enum.PartType.Cylinder; i.Anchored = true
+	i.Size = Vector3.new(h + 1, ri * 2, ri * 2); i.CFrame = o.CFrame; i.Parent = workspace
+	local ok, u = pcall(function()
+		return o:SubtractAsync({ i }, Enum.CollisionFidelity.PreciseConvexDecomposition, Enum.RenderFidelity.Precise)
+	end)
+	o:Destroy(); i:Destroy()
+	if not ok then error("K.tube: CSG failed: " .. tostring(u)) end
+	local union = u :: UnionOperation
+	union.Name = name; union.Anchored = true; union.UsePartColor = true
+	apply(union, props or {}, {})
+	union.Parent = parent
+	return union
+end
+
+-- Round trigger volume (Shape = Cylinder, axis turned vertical): radius r, height h. Round zones stay round.
+function K.cylZone(parent: Instance, name: string, cf: CFrame, r: number, h: number, tag: string?, attrs: { [string]: any }?): BasePart
+	return K.part({ Name = name, Shape = Enum.PartType.Cylinder, Size = Vector3.new(h, r * 2, r * 2), CFrame = cf * CFrame.new(0, h / 2, 0) * UPRIGHT,
+		Parent = parent, Transparency = 1, CanCollide = false, CanTouch = true, CanQuery = false, CastShadow = false,
+		Tags = tag and { tag } or nil, Attributes = attrs })
+end
+
+-- Invisible collision ring that hugs a tube (ri..ro): nobody walks in from outside or out from inside.
+-- 48 segments are round to ~0.02 studs at r = 7. Height 24 > jump height (7.2).
+function K.wallTube(parent: Instance, cf: CFrame, ri: number, ro: number, h: number, segments: number?): Model
+	local n = segments or 48
+	local m = Instance.new("Model"); m.Name = "InvisibleWalls"; m.Parent = parent
+	local rm, seg = (ri + ro) / 2, 2 * ro * math.tan(math.pi / n) + 0.05
+	for k = 1, n do
+		local a = (k - 0.5) * 2 * math.pi / n
+		local pos = cf * (Vector3.new(math.sin(a), 0, math.cos(a)) * rm + Vector3.new(0, h / 2, 0))
+		K.wall(m, string.format("Wall_%02d", k), Vector3.new(seg, h, ro - ri), CFrame.lookAt(pos, cf * Vector3.new(0, h / 2, 0)))
+	end
+	return m
+end
+
+-- Glowing gradient wall around a circle: n flat Beams (no texture), t0 transparency at the bottom -> 1 at the top.
+-- A FaceCamera = false beam's NORMAL is its attachments' SecondaryAxis (Y): Y = radial, X = tangent.
+-- LightEmission 0: additive beams vanish over white snow.
+function K.glowWall(parent: Instance, cf: CFrame, r: number, h: number, n: number, color: Color3, t0: number, props: Props?): BasePart
+	local holder = K.part({ Name = "GlowWall", Size = Vector3.new(1, 1, 1), CFrame = cf, Transparency = 1, CanCollide = false,
+		CanTouch = false, CanQuery = false, CastShadow = false, Parent = parent })
+	local w, rm = 2 * r * math.sin(math.pi / n), r * math.cos(math.pi / n) -- chord width, chord midpoints: no overlap
+	for k = 1, n do
+		local a = (k - 0.5) * 2 * math.pi / n
+		local radial = Vector3.new(math.sin(a), 0, math.cos(a))
+		local tangent = Vector3.new(radial.Z, 0, -radial.X)
+		local a0 = Instance.new("Attachment"); a0.Name = "A" .. k; a0.CFrame = CFrame.fromMatrix(radial * rm, tangent, radial); a0.Parent = holder
+		local a1 = Instance.new("Attachment"); a1.Name = "B" .. k; a1.CFrame = CFrame.fromMatrix(radial * rm + Vector3.new(0, h, 0), tangent, radial); a1.Parent = holder
+		local b = Instance.new("Beam"); b.Name = "Beam" .. k
+		b.Attachment0 = a0; b.Attachment1 = a1; b.Width0 = w; b.Width1 = w; b.FaceCamera = false; b.Segments = 1
+		b.Color = ColorSequence.new(color); b.LightEmission = 0; b.LightInfluence = 0
+		b.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, t0), NumberSequenceKeypoint.new(0.5, t0 + (1 - t0) * 0.55), NumberSequenceKeypoint.new(1, 1) })
+		if props then for kk, v in pairs(props) do (b :: any)[kk] = v end end
+		b.Parent = holder
+	end
+	return holder
 end
 
 -- SurfaceGui text on a part face. lines = { {Name, Text, Y, H, Color?, Stroke?, Font?, X?, W?, Align?} } (Y/H/X/W are 0..1)

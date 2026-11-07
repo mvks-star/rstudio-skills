@@ -34,3 +34,14 @@
 - Edit-mode test loops: spawn the loop in a task guarded by a run id (`_G.VTrun`) so a new run stops the old one.
 - `VFXKit.Meshes` (Ring = SQ102 13643728203, Torus = SQ105 13643727368): copy from ShapeLibrary or create with
   `AssetService:CreateMeshPartAsync`.
+
+## Learned on the Unwrap lobby round zones (2026-11-07)
+
+- **Beam orientation (FaceCamera = false)**: the beam's normal is the attachments' SecondaryAxis (Y). A vertical beam
+  between two default (Y-up) attachments is edge-on and renders nothing. Set `CFrame.fromMatrix(pos, tangent, normal)`.
+- **Additive over white = nothing**: LightEmission 1 beams/particles disappear over snow or any white floor. Use
+  LightEmission 0 there (or put a darker floor disc under the effect, as the teleport circles do).
+- **Light curtain around a circle** (zone walls): n untextured beams, width = chord, transparency t0 → 1 upwards
+  (0.45 for teleports, 0.5 for shop circles). `K.glowWall` in roblox-map-builder's ShapeKit builds it.
+- Flat RS209 magic circle + RS401 rising rings + RS140 motes + SH016 sparkles on a darker floor disc, with a PointLight
+  that lights the snow around it: the "teleport/shop circle" look. Static emitters need no script.

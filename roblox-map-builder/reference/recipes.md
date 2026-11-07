@@ -164,3 +164,75 @@ ColorShift_Top (255,232,205), EnvironmentDiffuse 0.6 / Specular 0.7; Atmosphere 
 Color (214,228,245) Decay (145,170,205); Bloom 0.6/24/threshold 1.5; SunRays 0.06; ColorCorrection
 +0.08 contrast, +0.12 saturation, tint (246,250,255); DepthOfField off. `Lighting.Technology` must be
 set by hand (Future).
+
+## Round teleport circle (party pad: walk-in blocked, a script moves players inside)
+
+Built for the Unwrap lobby v3 (2026-11-07), play-tested: from outside a player stops at r = 7.8, from inside at
+r = 5.8, jumping doesn't help, and the hitbox catches a player pressed against the wall.
+
+```lua
+local function tex(k) return "rbxassetid://" .. require(game.ReplicatedStorage.VFXKit.VFXTextures:Clone())[k] end -- or ids below
+local NS = function(t) local k = {} for _, p in ipairs(t) do k[#k+1] = NumberSequenceKeypoint.new(p[1], p[2]) end return NumberSequence.new(k) end
+local function teleport(parent, id, cf, attrs) -- cf = ground centre; LeavePoint goes on cf's -Z side
+	local RO, RI, RH = 7.2, 6.4, 1.4
+	local COL, GLOW = Color3.fromRGB(30, 200, 85), Color3.fromRGB(70, 235, 120)
+	local m = Instance.new("Model"); m.Name = "Teleport_" .. id; m.Parent = parent
+	K.tube(m, "Rim", cf * CFrame.new(0, -0.2, 0), RO, RI, RH, {Color = COL, Material = Enum.Material.Neon, CastShadow = false, CanCollide = false, CanQuery = false})
+	K.disc(RI * 2 + 0.1, 0.3, cf * CFrame.new(0, 0.05, 0), {Name = "Floor", Color = Color3.fromRGB(46, 150, 92), Parent = m})
+	K.glowWall(m, cf * CFrame.new(0, RH - 0.25, 0), (RI + RO) / 2, 7, 32, GLOW, 0.45)
+	local fx = K.part({Name = "FX", Size = Vector3.new(RI * 2 - 0.6, 0.2, RI * 2 - 0.6), CFrame = cf * CFrame.new(0, 0.35, 0), Transparency = 1, CanCollide = false, CanTouch = false, CanQuery = false, Parent = m})
+	-- emitters on fx (Shape = Cylinder, Volume, EmissionDirection Top): Motes RS140 rate 14 speed 3-6, Sparkles SH016 rate 5
+	-- on an Attachment in fx (flat: Orientation VelocityPerpendicular): RisingRings RS401 size 12.4->9 speed 3 rate 0.8,
+	--   Circle RS209 (black bg -> LightEmission 1) size 11.2, RotSpeed 30, rate 0.5, life 4
+	-- PointLight GLOW range 14 brightness 1.4
+	K.wallTube(m, cf * CFrame.new(0, -0.2, 0), RI, RO, 24, 48)              -- nobody in, nobody out
+	local hit = K.cylZone(m, "Hitbox", cf * CFrame.new(0, -0.2, 0), RO + 1.3, 8, "TeleportZone", attrs)
+	K.cylZone(m, "InsideZone", cf * CFrame.new(0, 0.2, 0), RI - 0.2, 10)     -- count who is inside (GetPartsInPart)
+	for name, off in pairs({InsidePoint = Vector3.new(0, 3, 0), LeavePoint = Vector3.new(0, 3, -(RO + 6)), StatusAnchor = Vector3.new(0, 11, 0)}) do
+		K.part({Name = name, Size = Vector3.one, CFrame = cf * CFrame.new(off), Transparency = 1, CanCollide = false, CanTouch = false, CanQuery = false, Parent = m})
+	end
+	m.PrimaryPart = hit
+	return m
+end
+```
+
+- 57 parts each (48 of them are the invisible wall segments). Ids: RS140 867619398, SH016 12363772445, RS401 1266170131, RS209 9533206120.
+- Script side (later): `Hitbox.Touched` from outside → `hrp.CFrame = InsidePoint.CFrame`; leaving the party → `LeavePoint`;
+  `StatusAnchor` holds the "0/6" BillboardGui. Ignore touches from players already inside (they overlap the hitbox too).
+
+## Shop interaction circle (walk-in, no walls)
+
+Same language, smaller and gold: `K.tube` ro 4.4 / ri 3.85 / h 0.75 (Neon 255,170,20), floor disc (150,104,30),
+`K.glowWall` r 4.1 h 4, 28 beams, t0 0.5, Motes rate 8, Sparkles rate 3, Circle RS209 RotSpeed -35, RisingRings speed 2.5,
+PointLight range 10. Trigger: `K.cylZone(m, "Zone", cf, 4.6, 7, "StandZone", {StandId = ..., Style = ...})`.
+Centre it `D/2 + 7` studs in front of the stall (D = stall depth).
+
+## Spawn area (one SpawnLocation, no marker)
+
+An invisible flat SpawnLocation is the whole spawn area: players appear anywhere on its top, facing its LookVector.
+
+```lua
+local sp = Instance.new("SpawnLocation"); sp.Size = Vector3.new(16, 1, 10)
+sp.CFrame = CFrame.new(0, GY - 0.5, 26) -- top flush with the ground, LookVector = -Z (north) = facing direction
+sp.Anchored = true; sp.Transparency = 1; sp.CanCollide = false; sp.CanTouch = false; sp.CanQuery = false
+sp.Duration = 0; sp.Neutral = true; sp.AllowTeamChangeOnTouch = false
+```
+
+## Leaderboard frames: 3 styles around one 16 x 12 `Screen`
+
+Every style: `Screen` part (16, 12, 0.4), colour (26,28,46), tag `Leaderboard`, attributes `Stat`, `Style`, `GuiFace = "Front"`,
+no SurfaceGui. A blank `TitlePlate` (SQ219, tag `SignPlate`) + slightly bigger `TitleTrim` behind it. Root faces the viewers.
+
+| Style | Parts | Build |
+|---|---|---|
+| **GiftBox** | 63 | Plain Part box 21x20x6 red (206,38,52) (not SQ219: big rounded cubes look like pillows), darker lid band, gold frame bars round the screen, gold ribbon over the top + down back and sides (not the front), white polka-dot discs on the front border, bow = 2 x SQ105 stood up (`Angles(90°,0,0)`) tilted ±28° + SQ126 knot, gift tag, 11 neon bulbs along the top edge, 5 small presents (SQ219 + 2 ribbon bands + SQ105 bow) at the base, SQ362 snow mound |
+| **Ice** | 58 | Ice-material slab 20x18x2.6 (184,224,248), neon cyan trim (70,190,255) round the screen, SQ137 ice pillars with SQ362 snow + EK083 glass crystals tilted out, snow cap, crown of 5 EK083 crystals (Glass, T 0.12) behind the title plate, neon snowflake emblem (3 arms + 12 twigs + SQ423 core), SQ266 cones turned 180° as icicles (Glass) along the top edge, SQ411 ice rocks, twinkle emitter SH016 + cyan PointLight |
+| **Cabin** | 87 | Plank backing 19.4x14.4, dark trim, SQ137 log posts on SQ219 slate bases, orange title plank, gable roof (2 x SQ189, Slate red) + snow ramps, wreath emblem on the ridge (SQ105 Grass + neon berries + SQ105 bow), pine garland swags (SQ126 beads on a sine) with neon bulbs under the eave, 2 lanterns on brackets (glass body, neon core, SQ061 cap, PointLight) |
+
+## Stall styles (15 x 9 footprint, counter top ~4.5, blank `Sign`, `NPCSpot`, `PromptAnchor`, interaction circle)
+
+| Style | Parts | Build |
+|---|---|---|
+| **Gifts** | 101 | Red/cream striped back wall, cream half side walls, shelves of small presents, front pillars = stacks of 4 presents (3.0/2.6/2.2/1.8), counter = long present with ribbon + front bow, roof = gift-box lid (Part, red) with gold ribbon cross, snow piles on the corners and a giant bow at the back, sign on the lid's front edge, neon bulbs under the lid |
+| **LogCabin** | 109 | Slate floor, counter of 3 horizontal Cylinder logs with light end caps, log back wall (8 logs), SQ137 corner posts, side rails, shelves with crates + glass jars with neon cores, blue Slate gable roof (SQ189) with snow only on the upper 58 % + 3 shingle strips (`Angles(-atan2(h, dd), 0, 0)`) + glass icicles on the eave, wooden sign on 2 posts above the ridge, lanterns, barrel |
+| **Candy** | 152 | Pink floor with icing rim, gingerbread walls with icing zigzag and peppermint discs, glass gumdrops (SQ118), candy-cane posts (14 red/white Cylinder rings + SQ096 hook), chocolate-bar counter (tiles) with pink frosting top and SQ268 drips, gingerbread roof with white frosting ramps, gumdrops on the ridge, candy dots on the eave, frosted pink sign, 2 giant lollipops (disc + SQ102 swirl rings) |

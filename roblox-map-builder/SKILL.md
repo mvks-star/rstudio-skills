@@ -13,14 +13,14 @@ and you prove it looks right with screenshots before you call it done.
 
 | File | What it is |
 |---|---|
-| `kit/ShapeKit.luau` | Builder library. Install as `ServerStorage.ShapeLibrary.ShapeKit` (edit-time only, never required by the game). `find / get / describe / mesh / part / disc / zone / wall / wallBox / wallRing / label / groundY / folder / around / budget` |
+| `kit/ShapeKit.luau` | Builder library. Install as `ServerStorage.ShapeLibrary.ShapeKit` (edit-time only, never required by the game). `find / get / describe / mesh / part / disc / zone / wall / wallBox / wallRing / label / groundY / folder / around / budget`, plus round zones `tube` (CSG neon ring) / `cylZone` (round trigger) / `wallTube` (invisible ring wall) / `glowWall` (beam light curtain) |
 | `kit/install-library.luau` | Builds `ServerStorage.ShapeLibrary/<Family>/<KEY name>`: clones from packs in the place (matched by **MeshId**), and creates any missing shape straight from its MeshId with `AssetService:CreateMeshPartAsync`, so **no packs are needed** |
 | `kit/ShapeProbe.luau` | Raycast geometry probe + classifier for unknown meshes (`_G.ShapeProbe`, `_G.ShapeClassify`) |
 | `catalog/shapes.tsv` | 561 shapes: key, name, family, shading, meshId, native size, display rotation, hole axis, top/front outline, top slope, taper |
 | `catalog/README.md` | Families, **best picks per job**, orientation rules, how keys map to the contact sheets |
 | `catalog/sheets/sheet-01..18.jpg` | Contact sheets: 32 shapes per sheet, read left→right, top→bottom, in key order |
 | `reference/workflow.md` | Photo → plan → blockout → dress → hooks → boundaries → verify, step by step |
-| `reference/recipes.md` | Copy-paste builders: rounded portal, market stall with gable roof, leaderboard, spawn pads, low-poly pine, Christmas tree, mountains, fence, snowfall |
+| `reference/recipes.md` | Copy-paste builders: rounded portal, **round teleport circle** (party pad with no-entry walls), **shop interaction circle**, market stall with gable roof, **3 stall styles** (gift stack, log cabin, candy), leaderboard, **3 board frames** (gift box, ice, cabin), spawn area, low-poly pine, Christmas tree, mountains, fence, snowfall |
 | `reference/identify-shapes.md` | How the catalogue was made and how to catalogue a new pack |
 | `reference/gotchas.md` | Studio/MCP traps that cost hours (terrain height, -Z front, capture timeouts, decal vs image ids, capabilities…) |
 
@@ -39,7 +39,10 @@ and you prove it looks right with screenshots before you call it done.
 - **Shapes from the catalogue, not guesses.** Pick by `K.find("words")` / `catalog/README.md`, then `K.describe(key)`. If orientation matters, check it once with a silhouette or screenshot before placing 50 copies.
 - **Arch-like catalogue shapes are flat profiles** (rounded end at local +Z, extruded along Y). Stand them up with `* CFrame.Angles(math.rad(-90), 0, 0)`; then Size = (width, depth, height).
 - **Everything interactive gets a tag + attributes** (PortalZone, StandZone, Leaderboard, VoidZone, AreaZone, InvisibleWall) so scripts find it without paths. Zones: invisible, CanCollide off, CanTouch on, CanQuery off.
+- **Round things get round zones.** A circle on the floor (teleport, shop pad) gets a `K.cylZone` trigger (Shape = Cylinder, axis vertical), never a box.
+- **Signs and boards are built blank** unless the user gives the text: a plate tagged `SignPlate` (attribute `Note`), and a leaderboard `Screen` part with no SurfaceGui. Many users write 3D text with a plugin and build UI later. No NPCs unless asked: leave an `NPCSpot` marker behind the counter.
 - **Close the play area**: fence (visual) + invisible walls (`K.wallBox` / `K.wallRing`) + ceiling + void zone under the map.
+- **Backups keep their tags**: strip tags from everything you move into `ServerStorage.MapBackups`, or `CollectionService:GetTagged` returns the old zones too.
 - **Verify like a player**: screenshot from spawn at eye height (y + 7..10), a top/three-quarter overview, and close-ups of anything with text. When captures time out, use ASCII silhouettes (`reference/gotchas.md`).
 - **Budget**: `K.budget(folder)` after each layer. Lobbies: ~2.5k parts is fine when most are repeated MeshParts; lights ≤ ~30 with `Shadows = false`.
 - **Report honestly**: what was built, what was checked by eye vs by measurement, what the user must do in Studio (Lighting.Technology, Publish).

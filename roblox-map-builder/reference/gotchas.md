@@ -74,3 +74,22 @@
 - Log-cabin walls are cheap: full-length horizontal cylinder logs only below and above the window band,
   vertical post logs every ~40 studs, glass + mullions between the posts. A 280×220 room took ~200 parts.
 - Leave one side low (a railing) so the default camera never fights a wall; close it with an invisible wall.
+
+## Round zones and beams (Unwrap lobby v3, 2026-11-07)
+
+- **CSG works from execute_luau**: `part:SubtractAsync({inner}, PreciseConvexDecomposition, Precise)` with both parts
+  parented to workspace for the call. `K.tube` uses it for crisp neon rings (`UsePartColor = true`).
+- **Beam with FaceCamera = false**: its surface NORMAL is the attachments' **SecondaryAxis (Y)**. Attachments with the
+  default Y-up on a vertical beam make it edge-on (invisible). For a wall around a circle: X = tangent, Y = radial
+  (`CFrame.fromMatrix(p, tangent, radial)`). On the ground (a conveyor), Y up = lies flat.
+- **Additive glow vanishes over snow**: LightEmission 1 adds colour, and white + green = white. Over snow or any light
+  floor use LightEmission 0 (plain alpha) for beams and big particles; keep additive for dark backgrounds.
+- Beams sized to the chord (`2r·sin(π/n)`) at chord midpoints (`r·cos(π/n)`) don't overlap; the far side still shows as
+  soft vertical strips through the near side, which reads as a light curtain.
+- **Invisible walls around a circle**: segments as thick as the rim (ri..ro), 48 per ring, 24 high. Players stop at the
+  rim from both sides and can't jump over. They carry tag `InvisibleWall`, CanQuery off, so the camera ignores them.
+- `Part.Shape = Cylinder` has its axis on X: a round trigger is `Size = (h, 2r, 2r)` and `CFrame * Angles(0, 0, 90°)`
+  (`K.cylZone`). `GetPartsInPart` respects the cylinder shape.
+- **Moving a map into MapBackups keeps its CollectionService tags**: `GetTagged("StandZone")` returned 12 instead of 3.
+  Strip tags from backups.
+- A SpawnLocation can be invisible and non-colliding: players still spawn on its top, spread over its area.
