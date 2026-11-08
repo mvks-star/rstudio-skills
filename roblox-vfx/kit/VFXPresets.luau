@@ -316,4 +316,28 @@ P.PortalVortex = { kind = "loop", note = "Faces the attachment's Front (-Z). Dar
 	{class="PointLight",name="Light",Color=C(130,130,255),Brightness=3,Range=20},
 } }
 
+-- 6) Cheese [Horror] test mode (2026-11-08). Floors there are bright yellow cheese: additive layers wash out over it,
+--    so ground layers use a Neon mesh ring and LightEmission <= 0.6.
+-- BoostPad: loop on a 7-stud floor pad. Chevrons rising, breathing neon ring, motes from the edge. Recolour via opts.color.
+P.BoostPad = { kind = "loop", note = "Speed pad on the floor (7 studs). Green by default; ground ring is a mesh so it reads on yellow floors.", items = {
+	{class="Mesh",name="GroundRing",shape="Ring",Material="Neon",Color=C(70,255,140),size0=V3(6.2,0.12,6.2),size1=V3(6.8,0.12,6.8),t0=0.1,t1=0.45,offset=V3(0,0.08,0),pulse=0.6,spin=40},
+	{class="ParticleEmitter",name="Chevrons",Texture="RS051",Color=CS{{0,C(150,255,190)},{1,C(40,220,110)}},LightEmission=0.6,Orientation="FacingCameraWorldUp",EmissionDirection="Top",Size=NS{{0,1.6},{1,1.2}},Transparency=NS{{0,1},{0.2,0.15},{1,1}},Lifetime=NR(0.7,0.7),Rate=3,Speed=NR(7,7),LockedToPart=true},
+	{class="ParticleEmitter",name="EdgeMotes",Texture="RS140",Color=CS{{0,C(200,255,220)},{1,C(60,230,120)}},LightEmission=0.5,Size=NS{{0,0},{0.2,0.4},{1,0}},Lifetime=NR(0.6,1),Rate=14,Speed=NR(5,9),EmissionDirection="Top",Shape="Cylinder",ShapeStyle="Surface",volume=V3(6,0.2,6)},
+	{class="PointLight",name="Light",Color=C(80,255,140),Brightness=1.2,Range=10},
+} }
+-- BoostBurst: one-shot on the player who stepped on a pad (short, spammy-safe: 0.5 s).
+P.BoostBurst = { kind = "burst", note = "Player got a speed boost. Ring wave on the ground + streaks + flash. 0.5 s. Play on the HumanoidRootPart.", items = {
+	{class="Mesh",name="Wave",shape="Ring",Material="ForceField",Color=C(90,255,150),size0=V3(3,0.3,3),size1=V3(14,0.1,14),t0=0,t1=1,life=0.4,ease="Quart",offset=V3(0,-2.6,0)},
+	{class="ParticleEmitter",name="Streaks",Texture="GB001",Color=CS{{0,C(220,255,230)},{1,C(60,230,120)}},LightEmission=1,Orientation="VelocityParallel",Size=NS{{0,0.7},{1,0}},Squash=NS{{0,2},{1,0.5}},Lifetime=NR(0.2,0.35),Speed=NR(30,50),SpreadAngle=V2(180,30),Drag=8,EmitCount=12},
+	{class="ParticleEmitter",name="Flash",Texture="RS140",Color=CS{{0,C(220,255,230)},{1,C(80,255,150)}},LightEmission=1,Size=NS{{0,3},{1,6}},Transparency=NS{{0,0.2},{1,1}},Lifetime=NR(0.18,0.18),Speed=NR(0,0),LockedToPart=true,EmitCount=1},
+	{class="PointLight",name="Light",Color=C(90,255,150),Brightness=4,Range=12,life=0.3},
+} }
+-- TrapSnap: a bear trap closes. Grey dust ring on the floor + metal sparks + small flash.
+P.TrapSnap = { kind = "burst", note = "Bear trap snaps shut on a player. Dust ring + sparks + flash, 0.6 s. Play at the trap position.", items = {
+	{class="ParticleEmitter",name="DustRing",Texture="RS102",Color=CS{{0,C(150,140,125)},{1,C(110,100,90)}},LightEmission=0,Size=NS{{0,2},{1,8}},Transparency=NS{{0,0.3},{1,1}},Lifetime=NR(0.5,0.6),RotSpeed=NR(-40,40),flat=true,EmitCount=1,KeepColor=true},
+	{class="ParticleEmitter",name="Sparks",Texture="GB001",Color=HOT_GOLD,LightEmission=1,Orientation="VelocityParallel",Size=NS{{0,0.5},{1,0}},Squash=NS{{0,1.5},{1,0.5}},Lifetime=NR(0.15,0.3),Speed=NR(20,35),SpreadAngle=V2(70,70),EmissionDirection="Top",Acceleration=V3(0,-40,0),Drag=6,EmitCount=10},
+	{class="ParticleEmitter",name="Flash",Texture="SH015",Color=WHITE,LightEmission=1,Size=NS{{0,0},{0.25,4},{1,0}},Lifetime=NR(0.14,0.14),Speed=NR(0,0),LockedToPart=true,EmitCount=1,KeepColor=true},
+	{class="PointLight",name="Light",Color=C(255,220,170),Brightness=3,Range=10,life=0.2},
+} }
+
 return P
