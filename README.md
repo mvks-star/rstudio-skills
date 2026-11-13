@@ -11,6 +11,7 @@ Claude Code skills for building, animating and growing Roblox Studio games.
 | [`roblox-game-growth`](roblox-game-growth/SKILL.md) | Acts as a producer/data analyst. Reads Creator Hub analytics exports and public Roblox APIs, audits the place for bugs that kill retention or revenue, checks ideas against masterclass rules (20% rule, tension, first 90 seconds, consumables, weekly live ops) and writes a prioritized task plan. Uses RoTerminal, RoWatcher, CCUCheck, RoMonitor Stats and RoLearn to analyse trends, score new game ideas and predict whether a fresh game will take off. |
 | [`roblox-map-builder`](roblox-map-builder/SKILL.md) | Level/map builder. Rebuilds a lobby, map or level from a reference photo or plan with the bundled **ShapeKit** and a **catalogue of 561 mesh shapes** (ProgramSquid Mesh Pack V2 + Effects Kit, identified by MeshId with names, families, measured geometry and contact sheets). Recipes for portals, round teleport circles (no-entry ring walls), shop interaction circles, stalls and leaderboards in 3 styles each, spawn areas, pines, Christmas tree, mountains, fences, invisible walls, round touch zones and snowfall; a raycast probe to catalogue new unnamed mesh packs. |
 | [`roblox-vfx`](roblox-vfx/SKILL.md) | VFX artist. Particles, beams, flat rings, magic circles, portals, auras, cash/upgrade/sell bursts, waterfalls and ForceField holograms from a **catalogue of 1,082 textures** (EffectTemplates, VFX, WaterFall, Effects Kit) with contact sheets, the **VFXKit** runtime module (play / loop / beam / hologram / recolor / scale) and 58 data presets, incl. 5 tested effects (GiftBurst, CoinSell, LayerClear, RebirthAura, PortalVortex). |
+| [`roblox-image-gen`](roblox-image-gen/SKILL.md) | Reference and concept images with Google Gemini (Nano Banana Pro first): GUI theme boards, icons, VFX textures and flipbooks, effect key frames, animation key-pose sheets, orthographic build views, skies, thumbnails. Claude writes the prompts. Routes: AI Studio API key (switch models by quota) → the user's Gemini account in a browser → ChatGPT. |
 
 ## Contents
 
@@ -61,6 +62,22 @@ roblox-map-builder/
   reference/recipes.md          portal, stall, pine, Christmas tree, mountains, fence, spawns, leaderboard, snowfall, lighting
   reference/identify-shapes.md  how the catalogue was made / cataloguing a new pack
   reference/gotchas.md          terrain height, -Z front, capture timeouts, decal vs image ids, capabilities
+roblox-vfx/
+  SKILL.md
+  kit/VFXKit.luau              runtime module (ReplicatedStorage.VFXKit): play / loop / beam / hologram / waterfall / recolor / scale
+  kit/VFXPresets.luau          child of VFXKit: 58 data presets incl. GiftBurst, CoinSell, LayerClear, RebirthAura, PortalVortex
+  kit/VFXTextures.luau         child of VFXKit: key -> image id for all 1,082 textures
+  catalog/textures.tsv         1,082 textures: key, category, image id
+  catalog/README.md            families, best picks per job, every texture described
+  catalog/sheets/              19 contact sheets (60 per sheet, key order)
+  reference/recipes.md         burst, ring, vortex, aura, beam, hologram, water + the 5 test effects
+  reference/gotchas.md         black backgrounds, tint multiplies, additive stacking, flat orientation
+  reference/catalogue-textures.md  how the catalogue was made; adding a new texture pack
+roblox-image-gen/
+  SKILL.md                     routes, prompt template, recipes per asset type, saving and logging
+claude-setup/                 NOT a skill: model/subagent setup, copy agents/ to ~/.claude/agents/
+  README.md                    setups (Fable / Opus / cheap mode), limit-saving rules, plan limits and resets
+  agents/                      Explore (Haiku), builder (Opus), reviewer (Opus)
 ```
 
 ## Install
@@ -69,6 +86,8 @@ Copy the folders into your Claude Code skills directory:
 
 - Windows: `%USERPROFILE%\.claude\skills\`
 - macOS / Linux: `~/.claude/skills/`
+
+Don't copy `claude-setup/`: it isn't a skill (see its README for the agents).
 
 Claude Code picks them up in the next session. The UI skills need the Roblox Studio MCP connection to build UI inside Studio; `roblox-game-growth` uses it to play-test and audit the place.
 
