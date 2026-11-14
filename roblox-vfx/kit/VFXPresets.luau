@@ -316,7 +316,7 @@ P.PortalVortex = { kind = "loop", note = "Faces the attachment's Front (-Z). Dar
 	{class="PointLight",name="Light",Color=C(130,130,255),Brightness=3,Range=20},
 } }
 
--- 6) Cheese [Horror] test mode (2026-11-08). Floors there are bright yellow cheese: additive layers wash out over it,
+-- 6) Bright-floor variants (tested 2026-11-08 on bright yellow floors): additive layers wash out over them,
 --    so ground layers use a Neon mesh ring and LightEmission <= 0.6.
 -- BoostPad: loop on a 7-stud floor pad. Chevrons rising, breathing neon ring, motes from the edge. Recolour via opts.color.
 P.BoostPad = { kind = "loop", note = "Speed pad on the floor (7 studs). Green by default; ground ring is a mesh so it reads on yellow floors.", items = {

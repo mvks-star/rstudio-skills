@@ -1,0 +1,1 @@
+Vendored from https://github.com/majidmanzarpour/blender-game-skills at commit f0ef29385a03de139957e6f700b801cdc00b7e29 (MIT). Audited: no network, subprocess or credential access; scripts only read/write files passed as arguments.

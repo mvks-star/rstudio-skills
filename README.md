@@ -12,6 +12,9 @@ Claude Code skills for building, animating and growing Roblox Studio games.
 | [`roblox-map-builder`](roblox-map-builder/SKILL.md) | Level/map builder. Rebuilds a lobby, map or level from a reference photo or plan with the bundled **ShapeKit** and a **catalogue of 561 mesh shapes** (ProgramSquid Mesh Pack V2 + Effects Kit, identified by MeshId with names, families, measured geometry and contact sheets). Recipes for portals, round teleport circles (no-entry ring walls), shop interaction circles, stalls and leaderboards in 3 styles each, spawn areas, pines, Christmas tree, mountains, fences, invisible walls, round touch zones and snowfall; a raycast probe to catalogue new unnamed mesh packs. |
 | [`roblox-vfx`](roblox-vfx/SKILL.md) | VFX artist. Particles, beams, flat rings, magic circles, portals, auras, cash/upgrade/sell bursts, waterfalls and ForceField holograms from a **catalogue of 1,082 textures** (EffectTemplates, VFX, WaterFall, Effects Kit) with contact sheets, the **VFXKit** runtime module (play / loop / beam / hologram / recolor / scale) and 58 data presets, incl. 5 tested effects (GiftBurst, CoinSell, LayerClear, RebirthAura, PortalVortex). |
 | [`roblox-image-gen`](roblox-image-gen/SKILL.md) | Reference and concept images with Google Gemini (Nano Banana Pro first): GUI theme boards, icons, VFX textures and flipbooks, effect key frames, animation key-pose sheets, orthographic build views, skies, thumbnails. Claude writes the prompts. Routes: AI Studio API key (switch models by quota) → the user's Gemini account in a browser → ChatGPT. |
+| [`blender-image-to-3d`](blender-image-to-3d/SKILL.md) | Vendored (MIT, see `SOURCE.md`). A game-ready 3D asset in Blender from reference images through gated phases with renders compared against the reference: calibration, blockout, measurement, validation, baking, GLB/FBX export. |
+| [`image-to-sculpt`](image-to-sculpt/SKILL.md) | Vendored (MIT, see `VENDORED.md`). One image → a watertight sculpt fitted against the image's maps. **Offline mode only: never set FAL_KEY (paid).** |
+| [`lowpoly-style`](lowpoly-style/SKILL.md) | Vendored (MIT, see `SOURCE.md`). Low-poly / PS1-PS2 art direction for Blender: readable silhouettes, few polygons, simple materials. Text only. |
 
 ## Contents
 
@@ -75,6 +78,9 @@ roblox-vfx/
   reference/catalogue-textures.md  how the catalogue was made; adding a new texture pack
 roblox-image-gen/
   SKILL.md                     routes, prompt template, recipes per asset type, saving and logging
+blender-image-to-3d/           vendored (MIT): SKILL.md, references/, scripts/ (bpy), assets/, evals/, SOURCE.md
+image-to-sculpt/               vendored (MIT): SKILL.md, references/, scripts/i2s, templates/, VENDORED.md (offline only)
+lowpoly-style/                 vendored (MIT): SKILL.md, references/, SOURCE.md
 claude-setup/                 NOT a skill: model/subagent setup, copy agents/ to ~/.claude/agents/
   README.md                    setups (Fable / Opus / cheap mode), limit-saving rules, plan limits and resets
   agents/                      Explore (Haiku), builder (Opus), reviewer (Opus)
