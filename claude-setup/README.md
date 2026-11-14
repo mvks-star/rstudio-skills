@@ -32,9 +32,9 @@ the list with `/agents`.
 
 ### A. Fable phase (hard thinking)
 - Main: **Fable 5.2**, `/effort medium` (high for architecture or a new skill; skip xhigh/max: more tokens, often no better).
-- Fable decides and writes the rules: SKILL.md files, module APIs, plans, rubrics, security review of server code.
+- Fable **plans and reviews** (owner's rule): plans, SKILL.md rules, module APIs, rubrics, the final check. The bulk work goes to `builder`.
 - `builder` (Opus) writes the bulk code, `Explore` (Haiku) searches, `reviewer` (Opus) checks.
-- No advisor: a Fable main session accepts only a Fable advisor, which doubles the Fable cost.
+- No advisor: a Fable main session accepts only a Fable advisor, which doubles the Fable cost. A Fable advisor on another main model only while Fable is included in the plan.
 
 ### B. Opus phase (default)
 - Main: **Opus 5.5**, `/effort medium`. `Explore` on Haiku, `reviewer` on Opus, `builder` on Opus (or `sonnet` per call for mechanical edits).
@@ -61,4 +61,5 @@ the list with `/agents`.
 
 - Resets are pressed by hand: Settings → Usage → Limit resets → "Reset for free". They don't raise the limits.
 - Press one when you're blocked and days (not hours) of the week are left. Never right before the natural weekly reset.
-- After the Fable window ends, `claude -p` and Agent SDK scripts on Fable bill usage credits **without asking**. Switch the default model back to Opus and keep usage credits off unless you mean to pay.
+- **Usage credits are forbidden on this account (owner's rule), even if some appear.** Keep them off. If Claude Code offers to continue Fable on usage credits, pick the default model instead.
+- After the Fable window ends, `claude -p` and Agent SDK scripts on Fable bill usage credits **without asking**: switch the default model back to Opus first.
