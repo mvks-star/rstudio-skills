@@ -3,6 +3,9 @@
 Model and subagent setup for working on these skills and the games. Copy `agents/` into
 `~/.claude/agents/` on every computer. Don't copy this folder into the skills directory.
 
+**Hard rule:** never upload or publish assets to Roblox through the owner's account (ban risk). Read
+[`NO-UPLOADS.md`](NO-UPLOADS.md).
+
 ## Install
 
 Windows (PowerShell, from the repo root):

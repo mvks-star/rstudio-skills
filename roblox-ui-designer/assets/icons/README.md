@@ -5,14 +5,14 @@
 Prefer these images over emoji everywhere (emoji render differently per device).
 
 ## Using an icon in Roblox
-Roblox only shows uploaded images. Upload with the Studio MCP `upload_image` tool (`imagePaths` array). It accepts
-http(s) URLs only, so serve the folder from localhost first (no Python here: PowerShell `System.Net.HttpListener` on 127.0.0.1 in the background, stopped after; ask the user before starting a
-server or uploading). Copy files to a short name first (e.g. `named/LockIcon.png`): the URL file
-name becomes the asset name. Uploads go to the account Studio is logged in as. The tool cannot
-choose a group. Identical images return the existing ID, and that asset keeps its old name.
-Check the owner with `MarketplaceService:GetProductInfo(id, Enum.InfoType.Asset).Creator`.
+Roblox only shows uploaded images, and **Claude never uploads** (`claude-setup/NO-UPLOADS.md`: the
+account Studio is logged in as is the owner's, and a moderated image can get it banned). Use an id
+from the table below. If an icon is missing: copy the PNG to a short name (e.g. `named/LockIcon.png`;
+the file name becomes the asset name), give the owner the list, the owner uploads it by hand and
+sends the id; use a placeholder id until then. Check an existing id's owner with
+`MarketplaceService:GetProductInfo(id, Enum.InfoType.Asset).Creator`.
 
-## Uploaded (account exotusizm, user 5150166103), reuse these IDs
+## Already uploaded by the owner (account exotusizm, user 5150166103), reuse these IDs
 The left column names come from the game they were first uploaded for — use the icon by what the
 picture shows (right columns), e.g. for templates: Golden Coin = coins, Clock = time, Target =
 win/goal, Dice = reroll, Blue Potion = potion, Golden Upgrade = level up, Wheel = spin.
@@ -52,4 +52,4 @@ win/goal, Dice = reroll, Blue Potion = potion, Golden Upgrade = level up, Wheel 
 | FreezeRayIcon | Blue Lighting 1st Outline | rbxassetid://128077488507342 |
 | BlinkIcon | Purple Magical Teleport 1st Outline | rbxassetid://107598191524069 |
 | CheeseMagnetIcon | Golden Magnet 1st Outline | rbxassetid://106217452184846 |
-Add new uploads to this table.
+Add ids the owner uploads to this table.

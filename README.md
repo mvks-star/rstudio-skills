@@ -101,3 +101,9 @@ Claude Code picks them up in the next session. The UI skills need the Roblox Stu
 
 - The icon asset IDs in `roblox-ui-designer/assets/icons/README.md` were uploaded to one Roblox account; in another game, upload the PNGs again and use your own IDs.
 - The icon pack is the Gvesster free pack; check its original license before reusing it elsewhere.
+
+## Hard rule: no uploads
+
+Claude never uploads images, decals, meshes, audio or any other asset to Roblox: uploads go to the
+owner's account and one moderated image (blood, gore, etc.) can get it banned. Files are prepared
+locally and the owner uploads them by hand. Details: [`claude-setup/NO-UPLOADS.md`](claude-setup/NO-UPLOADS.md).

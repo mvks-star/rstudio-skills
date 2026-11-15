@@ -14,8 +14,9 @@ Files in this skill:
 - `reference/design-system.md` — tokens: themes, palettes, rarity ladder, strokes, fonts, assets, sizes.
 - `reference/components.md` — every component's API + anatomy, colour-spec rules.
 - `reference/ux-patterns.md` — screen recipes (shop, inventory, crate/gacha, results, confirm, HUD) + UX rules.
-- `assets/icons/` — Gvesster icon pack (420 PNGs) + `README.md` with already-uploaded asset IDs and
-  how to upload more. Use these icons instead of emoji.
+- `assets/icons/` — Gvesster icon pack (420 PNGs) + `README.md` with already-uploaded asset IDs.
+  Use these icons instead of emoji. **Never upload assets yourself** (`claude-setup/NO-UPLOADS.md`):
+  a missing icon is prepared as a file and the owner uploads it.
 - `reference/reference-gallery.md` — 18 analysed reference screens (item shop, gamepass store, gift,
   stats, friend rewards, gift list, starter pack, season pass, free item, new-item toast, floating
   notifications, boosts, forever pack, OP deal, spin wheel, update board, overhead tag, HUD tiles)

@@ -5,7 +5,8 @@ description: Generate reference and concept images for Roblox work with Google G
 
 # Roblox Image Gen (references, concepts, textures)
 
-Generated images are **inputs**: references to build from, or flat textures and icons to upload.
+Generated images are **inputs**: references to build from, or flat textures and icons the **owner** uploads
+by hand after checking them. Claude never uploads them (`claude-setup/NO-UPLOADS.md`: ban risk on the owner's account).
 The real screen, effect or build is still made with the matching skill. Claude writes every prompt;
 the user never has to.
 
@@ -61,7 +62,7 @@ low-poly = "flat-shaded low-poly, few large faces"; voxel = "voxel art, small cu
 |---|---|---|
 | **GUI theme** | A **theme board**, not a full screen: panel, header, 3 button states, tab, pill, progress bar, close button, palette strip, 16:9, front view | Take colours, edges and shapes into UIKit tokens (`roblox-ui-designer`). Text inside generated UI is often wrong: build real text in Studio. Layout still comes from the skill's UX rules |
 | **GUI screen mock** | One screen, flat front view, no device frame, big readable labels | Use as a layout/look reference only, then mock in Figma or build with UIKit |
-| **Icon** | One object, centred, 1:1, 3/4 view, thick dark outline, solid #00FF00 background, no text. For a set keep the same prompt and change only the object | Remove the background, trim, export 256 px, add the 3 variants (dark outline, white outline, white for tinting) like the Gvesster pack, upload (`roblox-ui-designer/assets/icons/README.md`) |
+| **Icon** | One object, centred, 1:1, 3/4 view, thick dark outline, solid #00FF00 background, no text. For a set keep the same prompt and change only the object | Remove the background, trim, export 256 px, add the 3 variants (dark outline, white outline, white for tinting) like the Gvesster pack, hand the files to the owner to upload (`roblox-ui-designer/assets/icons/README.md`) |
 | **VFX texture** | White/greyscale shape on pure black, centred, soft edges, no perspective, 1:1 | Check the edges fade to black, then use it in a ParticleEmitter/Beam (`roblox-vfx`) |
 | **VFX flipbook** | "4x4 grid of frames, same size, evenly spaced, <effect> from start to end", black background | Check that frames line up on the grid, then set the emitter's flipbook layout |
 | **Effect or event concept** | 3 key frames (start, peak, end), 16:9 | Turn into emitters, beams, lighting and sky with `roblox-vfx`; time it with `roblox-cutscenes` |
