@@ -8,6 +8,7 @@ Inspiration only: never ship these images in a game.
 |---|---|---|
 | C-15-1..4 | post C-15 | rewards, offer, confirm, shop list → `theme-brickpop.md` |
 | C-10-1 | @jackdoesui 2116836032230641758 | Christmas shop (static frame; the post is a video) |
-| C-28-1 | @Stuxfian 2070545780054917291 | Cartoony store + HUD |
+| C-28-1 | post C-28 | Cartoony store + HUD → `theme-candybox.md` |
+| C-06-1 | post C-06 | 5 reward-card states (normal, notification, claimed, locked, secret) |
 
-Video-only posts (C-11, C-20, C-23, E-25) and C-05 / C-06 (images not returned by the mirror) are not saved yet.
+Video-only posts (C-11, C-20, C-23, E-25) are not saved yet. C-05 is deleted on X (404 on fxtwitter and vxtwitter, 2026-11-16).
