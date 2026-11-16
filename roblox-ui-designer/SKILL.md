@@ -173,4 +173,11 @@ by server and UI.
 
 Rules from the owner's reviews, format "wrong → right". Add one line per correction.
 
-- (none yet)
+- Highlights as extra strip frames (top/bottom bars) or several stroke layers with transparency cuts → ONE UIStroke with a vertical UIGradient (white → light tint of the surface), `BorderStrokePosition` Outer + negative `BorderOffset`, `ScaledSize`; tune only colours. Roblox draws one UIStroke per element: if the element already has its black border stroke, the bevel stroke goes on one child frame.
+- Stud texture large or clearly visible, on every surface → tiny (~1.2% of screen height), barely visible (ImageTransparency ~0.93), only on headers and buttons.
+- Text outline that reads as a 3D drop (thin on top, thick below) → nearly even dark outline, only 1–2px heavier at the bottom (small drop on the shadow copy).
+- Close X in a "nice" softer red → the reference red exactly (`#D61216` body, `B.C.Close`), same in every frame.
+- Adding things the reference does not have (HUD buttons, tabs, currency counter, progress bar, "next reward" timer) or renaming the screen (Daily instead of Playtime) → copy the reference screen: same title, same content, same layout. Practice frames are single frames, not a whole game UI.
+- Timer text plus a lock icon on locked cards → timer text only ("Unlock In 15m:12s").
+- A "secret ?" card added by habit → no secret card unless the reference or owner asks for one.
+- Claimed state as a green veil over the card → (open: try a faded card + check; owner reviews).
