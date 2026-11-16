@@ -3,7 +3,7 @@
 ## Themes (nothing deleted)
 | Theme | Where it lives | What it looks like | Proof it works |
 |---|---|---|---|
-| **Studs** (the ORIGINAL, default) | `kit/UIKit.luau` → `UIKit.Themes.Studs`; `reference/design-system.md` | chunky gradients (light top → saturated → dark), pure black edges, white inner highlight, stud texture, black body @0.5, square, Gotham SSm Heavy | Figma file `CcfzG6M0K4cgZ06QySZLcO` (Season Pass v2, Quests, Offer popups, Ad rewards, Badge library); screenshots in `reference/refs/studs-theme/` |
+| **Studs** (the ORIGINAL, default) | `kit/UIKit.luau` → `UIKit.Themes.Studs`; `reference/design-system.md` | chunky gradients (light top → saturated → dark), pure black edges, white inner highlight, stud texture, black body @0.5, square, Gotham SSm Heavy | Figma file `CcfzG6M0K4cgZ06QySZLcO` (Season Pass v2, Quests, Offer popups, Ad rewards, Badge library); screenshots in `reference/refs/studs-theme/`; Studio test 2026-11-16: `studs-vs-bright-studio.png` (assets load) |
 | **Bright** | `kit/UIKit.luau` → `UIKit.Themes.Bright` | glossy navy body, tinted (dark-shade) edges, rounded corners | `reference/reference-gallery.md` (18 analysed screens) |
 | **Brickpop** (new, from post C-15) | `kit/Brickpop.luau` (separate module), `reference/theme-brickpop.md` | square, black borders, inner UIStroke bevel, pale-top gradients, faint tiny studs, Montserrat | Studio test frames + `reference/refs/compare/*` |
 

@@ -9,10 +9,14 @@ using System; using System.Runtime.InteropServices;
 public class StudioWin {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
+  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   public struct RECT { public int L, T, R, B; }
 }
 '@
 $p = Get-Process RobloxStudioBeta | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+# a minimized window renders as a tiny title bar: restore it without stealing focus (4 = SW_SHOWNOACTIVATE)
+if ([StudioWin]::IsIconic($p.MainWindowHandle)) { [StudioWin]::ShowWindow($p.MainWindowHandle, 4) | Out-Null; Start-Sleep -Milliseconds 1500 }
 $r = New-Object StudioWin+RECT
 [StudioWin]::GetWindowRect($p.MainWindowHandle, [ref]$r) | Out-Null
 $w = $r.R - $r.L; $h = $r.B - $r.T
