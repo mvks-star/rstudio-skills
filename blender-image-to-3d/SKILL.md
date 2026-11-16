@@ -14,6 +14,7 @@ license: MIT
 > 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
 > 4. Never write API keys or tokens to files or chat.
 > 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
+
 Turn one or more reference images into a delivered game asset by moving through gated phases.
 Every gate is passed with rendered evidence compared to the reference from the same camera and
 at gameplay pixel size, never by looking at the viewport and deciding it seems fine. Most wasted

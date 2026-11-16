@@ -34,6 +34,7 @@ metadata:
 > 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
 > 4. Never write API keys or tokens to files or chat.
 > 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
+
 One image in, a sculpt out that you can prove: every surface the image shows is fitted to that image's own
 normals, outline and depth in its own camera, every hidden surface comes from generated views that had to agree
 with each other first, and every step of the build is recorded and replayed in Blender.

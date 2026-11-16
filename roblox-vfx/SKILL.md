@@ -13,6 +13,7 @@ description: Roblox visual effects (VFX) builder - particle emitters, beams, fli
 > 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
 > 4. Never write API keys or tokens to files or chat.
 > 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
+
 You act as a **VFX artist** in Studio through MCP. Effects are **data** (`VFXPresets`) built by one module
 (`VFXKit`), so they are recolourable, rescalable, versioned in git and don't need the source folders.
 

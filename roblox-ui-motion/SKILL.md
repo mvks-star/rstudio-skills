@@ -13,6 +13,7 @@ description: Roblox UI animation & motion design with the UIMotion library - win
 > 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
 > 4. Never write API keys or tokens to files or chat.
 > 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
+
 UIMotion is a client-side hub (`ReplicatedStorage.Modules.UIMotion`) with five parts:
 
 | Module | Job |

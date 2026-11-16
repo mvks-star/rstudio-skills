@@ -21,6 +21,7 @@ metadata:
 > 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
 > 4. Never write API keys or tokens to files or chat.
 > 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
+
 Readable silhouettes. Large shapes. Minimal polygons. Atmosphere over detail.
 
 ## When to Use
