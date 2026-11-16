@@ -68,21 +68,20 @@ end
 -- so: element without its own black border (window header) -> stroke goes on the element itself;
 -- element with a black border stroke (buttons, cards) -> the bevel stroke goes on ONE child frame "Bevel".
 function B.Bevel(parent: GuiObject, c: { Color3 }, thick: number?)
+	-- Owner's v4 recipe: the bevel UIStroke sits DIRECTLY on the element next to its black border stroke
+	-- (Roblox renders both), BorderStrokePosition Inner, BorderOffset 0, Transparency 0.5. No helper frames.
 	local t = thick or 0.07
-	local host: Instance = parent
-	if parent:FindFirstChildOfClass("UIStroke") then
-		host = new("Frame", { Name = "Bevel", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = parent.ZIndex }, parent)
-	end
 	local st = new("UIStroke", {
 		Name = "BevelStroke",
 		Thickness = t,
+		Transparency = 0.5,
 		StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		BorderStrokePosition = Enum.BorderStrokePosition.Outer,
-		BorderOffset = UDim.new(-(t + 0.01), 0),
+		BorderStrokePosition = Enum.BorderStrokePosition.Inner,
+		BorderOffset = UDim.new(0, 0),
 		LineJoinMode = Enum.LineJoinMode.Miter,
 		Color = Color3.new(1, 1, 1),
-	}, host)
+	}, parent)
 	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), c[2]:Lerp(Color3.new(1, 1, 1), 0.35)) }, st)
 	return st
 end
@@ -268,8 +267,32 @@ function B.Close(parent: Instance, opts: { [string]: any }): GuiObject
 		Studs = false,
 		Z = opts.Z or 6,
 	})
+	-- owner's X recipe: inner bevel dark top -> light bottom, thinner, smaller glyph
+	local bs = x:FindFirstChild("BevelStroke") :: UIStroke
+	bs.Thickness = 0.05
+	;(bs:FindFirstChildOfClass("UIGradient") :: UIGradient).Color = ColorSequence.new(hex("#D00D0D"), hex("#C66062"))
+	;(x:FindFirstChild("Label") :: Frame).Size = UDim2.fromScale(0.55, 0.55)
 	new("UIAspectRatioConstraint", { AspectRatio = 1 }, x)
 	return x
+end
+
+-- Price corner (owner's template): a rotated green frame with a black stroke, clipped by the row
+-- (the row needs ClipsDescendants = true). Only the diagonal edge and the triangle tip show.
+function B.PriceWedge(row: GuiObject): Frame
+	row.ClipsDescendants = true
+	local w = new("Frame", {
+		Name = "PriceWedge",
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.fromScale(1.0974, 1.6162),
+		Size = UDim2.fromScale(0.2355, 0.9927),
+		Rotation = 55,
+		ZIndex = row.ZIndex + 1,
+	}, row)
+	new("UIGradient", { Rotation = -55, Color = ColorSequence.new(B.C.Price[1], B.C.Price[2]) }, w)
+	new("UIStroke", { Color = B.Black, Thickness = 0.04, StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, w)
+	return w
 end
 
 -- Window: see-through dark body with a black border, coloured header (title left, X right).

@@ -173,7 +173,9 @@ by server and UI.
 
 Rules from the owner's reviews, format "wrong → right". Add one line per correction.
 
-- Highlights as extra strip frames (top/bottom bars) or several stroke layers with transparency cuts → ONE UIStroke with a vertical UIGradient (white → light tint of the surface), `BorderStrokePosition` Outer + negative `BorderOffset`, `ScaledSize`; tune only colours. Roblox draws one UIStroke per element: if the element already has its black border stroke, the bevel stroke goes on one child frame.
+- Highlights as extra strip frames, helper "Bevel" frames or stroke layers with transparency cuts → ONE bevel UIStroke DIRECTLY on the element (next to its black border stroke; Roblox draws both): `BorderStrokePosition` Inner, `BorderOffset` 0, `Transparency` 0.5, `ScaledSize`, vertical UIGradient tuned to the surface colour. No extra frames.
+- Close X: gradient `#F2403F` → `#A80A0E`, inner bevel stroke `#D00D0D` → `#C66062` (dark top, light bottom), thickness 0.05, glyph 55% of the button.
+- Price corner as a hard-edged gradient trapezoid → a rotated (55°) green frame with a thin black stroke, clipped by the row (`ClipsDescendants`), `B.PriceWedge`.
 - Stud texture large or clearly visible, on every surface → tiny (~1.2% of screen height), barely visible (ImageTransparency ~0.93), only on headers and buttons.
 - Text outline that reads as a 3D drop (thin on top, thick below) → nearly even dark outline, only 1–2px heavier at the bottom (small drop on the shadow copy).
 - Close X in a "nice" softer red → the reference red exactly (`#D61216` body, `B.C.Close`), same in every frame.
