@@ -126,7 +126,7 @@ Use `BorderStrokePosition.Outer` for black and `.Inner` for white. Square corner
 ## Assets
 | Key | Asset | Notes |
 |---|---|---|
-| Studs | rbxassetid://82443028083298 | On every coloured surface. Sized to the WINDOW (FinalizeStuds) so density is uniform. |
+| Studs | rbxassetid://82443028083298 (the owner's texture — reuse it anywhere studs are needed: UIKit, Brickpop, other kits) | On every coloured surface. Sized to the WINDOW (FinalizeStuds) so density is uniform. |
 | Slash | rbxassetid://112589768271794 | Gloss slash in header top-left. |
 | Shine | rbxassetid://118158003530604 | Sparkle burst behind item icons, transparency 0.1. |
 | Sunray | rbxassetid://116499879226954 | Rays behind rewards; tint with rarity colour, spin slowly. |

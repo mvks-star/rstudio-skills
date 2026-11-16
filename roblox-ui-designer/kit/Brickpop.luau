@@ -9,7 +9,7 @@ local B = {}
 B.Font = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 B.FontTitle = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold) -- v6: narrower window titles
 B.FontBody = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
-B.Studs = "rbxassetid://14905298636" -- public "Studs Texture" image (decal 14905298664)
+B.Studs = "rbxassetid://82443028083298" -- the owner's stud texture (same as UIKit.Assets.Studs); always use this one
 
 -- Free Creator Store icons that load in any place (image ids, not decal ids).
 B.Icons = {
