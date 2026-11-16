@@ -17,6 +17,7 @@ Note: UIKit asset ids (studs texture, slash, shine, icons in `assets/icons/READM
 - Runtime setters: SetColor, SetEnabled, SetTabSelected, ApplyRarity, SetProgress.
 - Approved master templates: Season/Battle pass v2, Quests, Offer popup, Revive, Ad rewards, crossed-out Robux price; drafts: Starter pack, Free gift.
 - Screen recipes: shop, inventory, crate/gacha, rewards/daily/playtime, confirm, HUD (`ux-patterns.md`).
+- Animate them: hover/press + window Pop via UIMotion (`kit/examples/BrickpopTestController.luau`, verified in playtest).
 - Build Brickpop frames (Window, Button, Close, Label with offset-shadow text, Surface + inner bevel stroke, PriceWedge, Progress, Icon) — test frames: Confirm, Troll Players list, Playtime Rewards (12 cards: claim / claimed / locked timer).
 - Reference workflow: download post images (fxtwitter), measure with `kit/measure.ps1` (no Python), write `theme-<name>.md`, build, capture Studio with `kit/capture-studio.ps1` (PrintWindow), make reference|result composites, check overlaps / out-of-parent / TextFits / stroke+shadow numerically.
 - Animation (roblox-ui-motion / UIMotion): windows open/close (Pop/Rise/Fade), button hover/press/click styles, Pop/Punch/Shake/Shine/Flash/Ring/Confetti/Stagger, ambient Spin/Pulse/Wobble/Turntable, number counters + floating text + progress, gradient Scroll/Spin/Sweep (rainbow), Layout.AutoFit.
@@ -27,7 +28,7 @@ Note: UIKit asset ids (studs texture, slash, shine, icons in `assets/icons/READM
 |---|---|---|
 | Library of independent themes (U1, U2, U4: tokens in kit + own images, U5 hybrid decor images) | C-05 grunge/street, C-10 Christmas shop, C-20 Halloween pixel shop, C-28 cartoony store+HUD, C-23 UI pack | only Brickpop done; C-05 images and video posts not downloaded yet |
 | Reward card states incl. Notification/Secret, two locked styles (U7), no "!" badge (U8) | C-06 | partly (Playtime Rewards); C-06 image not downloaded |
-| Animations: hover/press + window open via UIMotion for the test frames | original task | not done |
+| Animations: hover/press + window open via UIMotion for the test frames | original task | done 2026-11-16 |
 | Optional modular animation presets (U9), `MOTION.md` with duration/easing tokens (U13) | C-10, C-11, C-20, C-23, B-13 | not done |
 | Text-per-character engine: number/text change, `.`/`,` formats, timers, wave, shake, gradient, pauses (M1, M2) | E-01, E-27 | not done |
 | `roblox-dialogue` skill on that engine: branches, portraits, letter beep, skip (M3, M4) | E-27 | not done |

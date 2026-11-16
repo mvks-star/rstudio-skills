@@ -102,7 +102,8 @@ layers. So a card can pop in while hovered while pulsing — no tween fights, no
 3. Mark ambient things with attributes in Studio (`Spin` on sunrays, `Turntable` on 3D previews,
    `Wobble` on stickers, `Pulse` on attention badges) — they run only while visible.
 4. Wire the moments in the controller with `Windows.Opened`, `Effects.*`, `Numbers.*`.
-5. Playtest. Check console, capture mid-animation, and verify invisible things numerically
+5. Before a playtest check that the ScreenGui itself is `Enabled` (a disabled ScreenGui shows nothing and takes no input, so hover tests silently fail).
+6. Playtest. Check console, capture mid-animation, and verify invisible things numerically
    (e.g. read a sunray's Rotation twice 0.5 s apart). Drive real buttons with `user_mouse_input`:
    `execute_luau` on the Client has its own module cache, so calling UIMotion from it does not
    touch the game's registry.
