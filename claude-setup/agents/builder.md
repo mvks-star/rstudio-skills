@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Implements a fully specified change handed over by the main session (exact files, behaviour, done-criteria) - Luau kits and modules, refactors, file moves, branch merges, docs edits. Use for bulk execution after the plan is decided. Not for design decisions.
+description: OPT-IN ONLY (owner asks, or a very big bulk change). Implements a fully specified change handed over by the main session (exact files, behaviour, done-criteria) - Luau kits and modules, refactors, file moves, branch merges, docs edits. Use for bulk execution after the plan is decided. Not for design decisions.
 model: opus
 effort: medium
 ---

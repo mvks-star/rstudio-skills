@@ -1,6 +1,6 @@
 ---
-name: Explore
-description: Fast read-only agent for searching and analyzing codebases - file discovery, code search, codebase exploration. Use for any "where is / how does / find all" question before editing.
+name: explore-haiku
+description: OPT-IN ONLY (owner asks, or a huge multi-repo search). Haiku read-only agent for searching and analyzing codebases - file discovery, code search, codebase exploration. Use for any "where is / how does / find all" question before editing.
 model: haiku
 disallowedTools: Write, Edit, NotebookEdit
 ---

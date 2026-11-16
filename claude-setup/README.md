@@ -24,9 +24,10 @@ the list with `/agents`.
 
 | File | Model | Job |
 |---|---|---|
-| `Explore.md` | Haiku | Replaces the built-in Explore. On a subscription the built-in Explore runs on Opus even in a Fable session; a user agent named `Explore` with its own `model` overrides it ([docs](https://code.claude.com/docs/en/sub-agents)). Read-only. |
+| `explore-haiku.md` | Haiku | Read-only search, called by name only (`explore-haiku`). It no longer overrides the built-in Explore (owner: no agents by default). |
 | `builder.md` | Opus, effort medium | Executes a decided spec: Luau kits, refactors, file moves, merges. Stops and asks when the spec is unclear. |
-| `reviewer.md` | Opus, effort medium | Fresh-eyes check of a result against the reference and a rubric (visual and RemoteEvent security). Read-only. |
+| `reviewer.md` | Opus, effort medium | Fresh-eyes check. Visual work goes to **Gemini** (`tools/gemini_critic.py` in the cloud, the owner's web Gemini locally); Opus reviews code and merges Gemini with numeric checks. |
+| `tools/gemini_critic.py` | Gemini 4 Hydrogen → Flash chain | Script (Python, key injected by the cloud proxy). `--kind ui` for screens, `character` for 3D. From video-skills branch `ccr-db1559b0-uq9a9a`. |
 
 - The main session can pass a model per call ("use builder with sonnet" for mechanical edits). A per-call model beats the file's `model`.
 - A subagent without a `model:` line inherits the main model. With Fable as the main model that is the most expensive option, so every file here sets one.
@@ -36,11 +37,11 @@ the list with `/agents`.
 ### A. Fable phase (hard thinking)
 - Main: **Fable 5.2**, `/effort medium` (high for architecture or a new skill; skip xhigh/max: more tokens, often no better).
 - Fable **plans and reviews** (owner's rule): plans, SKILL.md rules, module APIs, rubrics, the final check. The bulk work goes to `builder`.
-- `builder` (Opus) writes the bulk code, `Explore` (Haiku) searches, `reviewer` (Opus) checks.
+- Only for very complex tasks: `builder` (Opus) writes bulk code, `explore-haiku` searches, `reviewer` checks (visuals via Gemini).
 - No advisor: a Fable main session accepts only a Fable advisor, which doubles the Fable cost. A Fable advisor on another main model only while Fable is included in the plan.
 
 ### B. Opus phase (default)
-- Main: **Opus 5.5**, `/effort medium`. `Explore` on Haiku, `reviewer` on Opus, `builder` on Opus (or `sonnet` per call for mechanical edits).
+- Main: **Opus 5.5**, `/effort medium`, no subagents by default. On very complex tasks: `explore-haiku`, `builder` (Opus or `sonnet` per call), `reviewer` (Gemini for visuals).
 
 ### C. Cheap mode (notes, small fixes, git, docs, reading X posts)
 - Main: `/model sonnet` + `/advisor opus`. Claude consults Opus before a plan locks, after the same error twice and before calling it done ([docs](https://code.claude.com/docs/en/advisor)). Advisor calls count toward the plan's limits.
