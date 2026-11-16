@@ -29,15 +29,15 @@ end
 -- Colours: { top, bottom, shade (text outline on this surface) }
 B.C = {
 	Red = { hex("#FF8A8E"), hex("#E51C15"), hex("#3A0003") },
-	Close = { hex("#F0393C"), hex("#C80E14"), hex("#2B0000") }, -- measured X button (reference #D61216 body)
+	Close = { hex("#F2403F"), hex("#A80A0E"), hex("#2B0000") }, -- reference X: #D61216 body, darker bottom
 	Gold = { hex("#FFE96A"), hex("#FDB02A"), hex("#4A2600") },
 	Green = { hex("#F7F65D"), hex("#22F216"), hex("#003D00") },
-	Pink = { hex("#E68BF6"), hex("#FF09FF"), hex("#3D0040") },
+	Pink = { hex("#D070EE"), hex("#E80CEB"), hex("#3D0040") }, -- measured rows: #D84CF3 → #FF09FF, softened
 	Magenta = { hex("#F77BFF"), hex("#FD13FE"), hex("#3D0040") },
 	Blue = { hex("#8FE3FF"), hex("#1696E8"), hex("#00203D") },
 	Grey = { hex("#5A5A5E"), hex("#2E2E32"), hex("#000000") },
 	Dark = { hex("#3A3A3E"), hex("#232326"), hex("#000000") },
-	Price = { hex("#C8FF3A"), hex("#46F711"), hex("#003000") },
+	Price = { hex("#D4FF1A"), hex("#8CF500"), hex("#003000") }, -- warm lime
 	Was = { hex("#FF5A5A"), hex("#E00000"), hex("#000000") },
 }
 B.Black = hex("#050001")
