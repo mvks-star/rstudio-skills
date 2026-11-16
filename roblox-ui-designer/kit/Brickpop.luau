@@ -61,13 +61,58 @@ local function gradient(parent: Instance, top: Color3, bottom: Color3)
 	}, parent)
 end
 
+-- Bevel made of INNER UIStrokes with gradients (no extra strip frames).
+-- Light: pale stroke, opaque at the top edge, fading on the sides, a lighter line at the bottom.
+-- Dark (optional): dark stroke only along the bottom edge; the light line then sits just above it
+-- (BorderOffset pushes it inward). Thickness = fraction of the element's smaller side (ScaledSize).
+-- Each stroke lives on its own transparent full-size child, so the element itself keeps one UIStroke.
+function B.Bevel(parent: GuiObject, c: { Color3 }, opts: { [string]: any }?)
+	local o = opts or {}
+	local light, dark = o.Light or 0.07, o.Dark or 0
+	local function layer(name: string, thick: number, offset: number, color: ColorSequence, tr: NumberSequence)
+		local f = new("Frame", {
+			Name = name,
+			BackgroundTransparency = 1,
+			Size = UDim2.fromScale(1, 1),
+			ZIndex = parent.ZIndex,
+		}, parent)
+		local st = new("UIStroke", {
+			Thickness = thick,
+			StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			BorderStrokePosition = Enum.BorderStrokePosition.Inner,
+			BorderOffset = UDim.new(-offset, 0),
+			LineJoinMode = Enum.LineJoinMode.Miter,
+			Color = Color3.new(1, 1, 1),
+		}, f)
+		new("UIGradient", { Rotation = 90, Color = color, Transparency = tr }, st)
+		return f
+	end
+	if dark > 0 then
+		local d = c[2]:Lerp(Color3.new(0, 0, 0), 0.6)
+		layer("BevelDark", dark, 0, ColorSequence.new(d),
+			NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.8, 1), NumberSequenceKeypoint.new(0.86, 0), NumberSequenceKeypoint.new(1, 0) }))
+	end
+	local top = c[1]:Lerp(Color3.new(1, 1, 1), 0.75)
+	local bottom = c[2]:Lerp(Color3.new(1, 1, 1), 0.35)
+	layer("BevelLight", light, dark, ColorSequence.new(top, bottom),
+		NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.12, 0.15),
+			NumberSequenceKeypoint.new(0.22, 1),
+			NumberSequenceKeypoint.new(0.8, 1),
+			NumberSequenceKeypoint.new(0.9, 0.35),
+			NumberSequenceKeypoint.new(1, 0.3),
+		}))
+end
+
 -- Stud overlay. tile = stud size as a fraction of the SCREEN height, set once the surface has a size.
 function B.StudsOn(surface: GuiObject, transparency: number?)
 	local img = new("ImageLabel", {
 		Name = "Studs",
 		BackgroundTransparency = 1,
 		Image = B.Studs,
-		ImageTransparency = transparency or 0.82,
+		ImageTransparency = transparency or 0.93,
 		ScaleType = Enum.ScaleType.Tile,
 		Size = UDim2.fromScale(1, 1),
 		ZIndex = surface.ZIndex,
@@ -76,7 +121,7 @@ function B.StudsOn(surface: GuiObject, transparency: number?)
 		local a = surface.AbsoluteSize
 		local cam = workspace.CurrentCamera
 		local screenH = cam and cam.ViewportSize.Y or 1080
-		local s = screenH * 0.03
+		local s = screenH * 0.012
 		if a.X > 0 and a.Y > 0 then
 			img.TileSize = UDim2.fromScale(s / a.X, s / a.Y)
 		end
@@ -112,19 +157,13 @@ function B.Surface(parent: Instance, opts: { [string]: any }): GuiObject
 		Thickness = opts.Border or 0.04,
 		StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		BorderStrokePosition = Enum.BorderStrokePosition.Outer,
 		LineJoinMode = Enum.LineJoinMode.Miter,
 	}, s)
-	local hi = opts.Highlight or 0.06
-	if hi > 0 then
-		new("Frame", {
-			Name = "Highlight",
-			BackgroundColor3 = c[1]:Lerp(Color3.new(1, 1, 1), 0.7),
-			BorderSizePixel = 0,
-			Size = UDim2.fromScale(1, hi),
-			ZIndex = s.ZIndex,
-		}, s)
+	if (opts.Highlight or 0.06) > 0 then
+		B.Bevel(s, c, { Light = opts.Bevel or 0.07, Dark = opts.BevelDark or 0 })
 	end
-	if opts.Studs ~= false then
+	if opts.Studs == true then
 		B.StudsOn(s)
 	end
 	return s
@@ -163,10 +202,10 @@ function B.Label(parent: Instance, opts: { [string]: any }): Frame
 		return l
 	end
 	local shade = opts.Shade or B.Black
-	local shadow = label("Shadow", shade, UDim2.fromScale(0, opts.Drop or 0.08), holder.ZIndex)
+	local shadow = label("Shadow", shade, UDim2.fromScale(0, opts.Drop or 0.05), holder.ZIndex)
 	new("UIStroke", {
 		Color = shade,
-		Thickness = opts.Stroke or 0.12,
+		Thickness = opts.Stroke or 0.14,
 		StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
 		LineJoinMode = Enum.LineJoinMode.Round,
 	}, shadow)
@@ -216,7 +255,7 @@ function B.Button(parent: Instance, opts: { [string]: any }): GuiObject
 		Color = opts.Color or B.C.Green,
 		Border = opts.Border or 0.06,
 		Highlight = opts.Highlight or 0.08,
-		Studs = opts.Studs,
+		Studs = opts.Studs ~= false,
 		Z = opts.Z or 3,
 	})
 	if opts.Text then
@@ -226,7 +265,7 @@ function B.Button(parent: Instance, opts: { [string]: any }): GuiObject
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Size = opts.LabelSize or UDim2.fromScale(0.86, 0.62),
 			Shade = (opts.Color or B.C.Green)[3],
-			Drop = 0.07,
+			Drop = 0.045,
 			Max = opts.Max,
 			Z = b.ZIndex + 2,
 		})
@@ -273,6 +312,7 @@ function B.Window(parent: Instance, opts: { [string]: any })
 		Thickness = opts.Border or 0.012,
 		StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		BorderStrokePosition = Enum.BorderStrokePosition.Outer,
 		LineJoinMode = Enum.LineJoinMode.Miter,
 	}, w)
 	local hs = opts.HeaderShare or 0.13
@@ -286,22 +326,7 @@ function B.Window(parent: Instance, opts: { [string]: any })
 		ZIndex = 2,
 	}, w)
 	gradient(header, c[1], c[2])
-	new("Frame", { -- pale top highlight
-		Name = "Highlight",
-		BackgroundColor3 = c[1]:Lerp(Color3.new(1, 1, 1), 0.75),
-		BorderSizePixel = 0,
-		Size = UDim2.fromScale(1, 0.05),
-		ZIndex = 2,
-	}, header)
-	new("Frame", { -- dark shade above the divider
-		Name = "Shade",
-		BackgroundColor3 = c[2]:Lerp(Color3.new(0, 0, 0), 0.65),
-		BorderSizePixel = 0,
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.fromScale(1, 0.08),
-		ZIndex = 2,
-	}, header)
+	B.Bevel(header, c, { Light = 0.07, Dark = 0.08 })
 	new("Frame", { -- black divider
 		Name = "Divider",
 		BackgroundColor3 = B.Black,
@@ -319,7 +344,7 @@ function B.Window(parent: Instance, opts: { [string]: any })
 		Size = UDim2.fromScale(0.6, 0.58),
 		XAlign = Enum.TextXAlignment.Left,
 		Shade = c[3],
-		Drop = 0.09,
+		Drop = 0.05,
 		Z = 4,
 	})
 	local close = B.Close(header, {
