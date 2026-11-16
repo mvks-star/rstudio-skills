@@ -26,6 +26,6 @@ Owner's priorities: reference first, every review becomes a rule. Severity: 🔴
 | **lowpoly-style** | 🟢 Third-party art direction (PS1/Lethal Company), no Roblox budgets | Fold into the owner's model skill at stage 7 | 7 |
 
 ## Order
-1. Quick fixes now: game-growth tool names; move `tools.md` to `claude-setup/`.
+1. ~~Quick fixes~~ done: game-growth/cutscenes tool names, `tools.md` moved to `claude-setup/`.
 2. Stage 2 (UI): wait for the owner's references.
 3. Then motion → build-fx/map → VFX → Blender, each ending with test tasks + rubric.

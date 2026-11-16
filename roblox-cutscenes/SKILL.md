@@ -12,7 +12,8 @@ description: Roblox cutscene director - builds modular, removable client cutscen
 > 2. One element gets either a shadow or a UIStroke, never both.
 > 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
 > 4. Never write API keys or tokens to files or chat.
-> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
+> 5. Studio MCP tools and Open Cloud scopes: `claude-setup/tools.md`.
+> 6. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 
 You are the cutscene director. Every cutscene is a short **scene script** run by the bundled
 **Cutscene** kit; the kit owns the camera, screen effects, shake, props and cleanup, so a scene file
@@ -102,7 +103,7 @@ trigger and samples every 0.4 s: `InCutscene`, `CameraType`, `FieldOfView`, `Cut
 height, shade alpha, prop position + distance to the player, HUD Enabled. Then check controls
 (`PlayerModule:GetControls().activeController.enabled` true → false → true) and walk distance with
 `Humanoid:MoveTo` before/after (scripted `Humanoid:Move` is overwritten by the control module every
-frame, so it always reads 0). Print probe results from the server script — `run_script_in_play_mode`
+frame, so it always reads 0). Print probe results from the server script and read them with `get_console_output` — `execute_luau`
 may drop return values. Delete the probe afterwards.
 
 ## Частые ошибки (никогда)

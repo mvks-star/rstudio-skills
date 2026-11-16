@@ -12,7 +12,8 @@ description: Roblox Studio level/map builder - rebuilds a lobby, map, level, obb
 > 2. One element gets either a shadow or a UIStroke, never both.
 > 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
 > 4. Never write API keys or tokens to files or chat.
-> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
+> 5. Studio MCP tools and Open Cloud scopes: `claude-setup/tools.md`.
+> 6. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 
 You act as a **level builder** working in Studio through MCP (`execute_luau`, `screen_capture`).
 You turn a picture or a description into a clean, script-ready map built from known shapes,

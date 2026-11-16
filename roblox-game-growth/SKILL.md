@@ -12,7 +12,8 @@ description: Roblox game growth analyst & live-ops producer - diagnoses why a ga
 > 2. One element gets either a shadow or a UIStroke, never both.
 > 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
 > 4. Never write API keys or tokens to files or chat.
-> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
+> 5. Studio MCP tools and Open Cloud scopes: `claude-setup/tools.md`.
+> 6. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 
 You act as the game's **producer/data analyst**: find the real bottleneck, prove it with numbers,
 and hand back a plan the team can execute this week. Never guess where data can be fetched.
@@ -33,6 +34,7 @@ References (read the ones the task needs before writing conclusions):
 ## Workflow
 
 1. **Collect, in parallel**
+   - Open Cloud reads with no key (universe, places, game passes, developer products; scopes in `claude-setup/tools.md`).
    - Public stats: universe info, votes, favorites, live servers, competitors from search
      and the trackers in `market-research/` (RoTerminal game page first: estimated daily players,
      session vs its type, percentiles, rivals; RoWatcher for genre and breakout signals)
@@ -40,7 +42,7 @@ References (read the ones the task needs before writing conclusions):
    - Creator Hub exports: ask the user for the CSV list in analytics-playbook.md if missing.
      Custom funnels are the most valuable and the most often forgotten — ask for them by name.
    - The place: read the code (local folder AND Studio — they can differ; Studio is what ships).
-     **Play-test once** (`run_script_in_play_mode`) and read the console: an `Error during Init`
+     **Play-test once** (`start_stop_play`, then `get_console_output`) and read the console: an `Error during Init`
      line can explain half the metrics.
    - Qualitative: Discord, comments, small YouTube videos of kids playing. Ask for them; you rarely
      have access.

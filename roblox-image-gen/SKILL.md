@@ -12,7 +12,8 @@ description: Generate reference and concept images for Roblox work with Google G
 > 2. One element gets either a shadow or a UIStroke, never both.
 > 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
 > 4. Never write API keys or tokens to files or chat.
-> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
+> 5. Studio MCP tools and Open Cloud scopes: `claude-setup/tools.md`.
+> 6. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 
 Generated images are **inputs**: references to build from, or flat textures and icons the **owner** uploads
 by hand after checking them. Claude never uploads them (`claude-setup/NO-UPLOADS.md`: ban risk on the owner's account).
