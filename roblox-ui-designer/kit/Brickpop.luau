@@ -7,6 +7,7 @@
 local B = {}
 
 B.Font = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
+B.FontTitle = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold) -- v6: narrower window titles
 B.FontBody = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
 B.Studs = "rbxassetid://14905298636" -- public "Studs Texture" image (decal 14905298664)
 
@@ -29,10 +30,10 @@ end
 -- Colours: { top, bottom, shade (text outline on this surface) }
 B.C = {
 	Red = { hex("#FF8A8E"), hex("#E51C15"), hex("#3A0003") },
-	Close = { hex("#F2403F"), hex("#A80A0E"), hex("#2B0000") }, -- reference X: #D61216 body, darker bottom
+	Close = { hex("#FF2424"), hex("#B00004"), hex("#2B0000") }, -- v6: saturated reference red
 	Gold = { hex("#FFE96A"), hex("#FDB02A"), hex("#4A2600") },
 	Green = { hex("#F7F65D"), hex("#22F216"), hex("#003D00") },
-	Pink = { hex("#D070EE"), hex("#E80CEB"), hex("#3D0040") }, -- measured rows: #D84CF3 → #FF09FF, softened
+	Pink = { hex("#F3B2F8"), hex("#E300DE"), hex("#5E0E70"), hex("#DA55F0") }, -- v6: pale top band (0) -> #DA55F0 (0.22) -> #E300DE; shade = title outline
 	Magenta = { hex("#F77BFF"), hex("#FD13FE"), hex("#3D0040") },
 	Blue = { hex("#8FE3FF"), hex("#1696E8"), hex("#00203D") },
 	Grey = { hex("#5A5A5E"), hex("#2E2E32"), hex("#000000") },
@@ -55,18 +56,15 @@ local function new(class: string, props: { [string]: any }, parent: Instance?): 
 end
 B.new = new
 
-local function gradient(parent: Instance, top: Color3, bottom: Color3)
-	return new("UIGradient", {
-		Rotation = 90,
-		Color = ColorSequence.new(top, bottom),
-	}, parent)
+local function gradient(parent: Instance, top: Color3, bottom: Color3, mid: Color3?)
+	-- optional mid stop at 0.22 = the pale top band of the reference (v6)
+	local seq = if mid
+		then ColorSequence.new({ ColorSequenceKeypoint.new(0, top), ColorSequenceKeypoint.new(0.22, mid), ColorSequenceKeypoint.new(1, bottom) })
+		else ColorSequence.new(top, bottom)
+	return new("UIGradient", { Rotation = 90, Color = seq }, parent)
 end
 
--- Bevel = ONE UIStroke with a vertical gradient (white top -> light tint of the surface bottom).
--- Owner's recipe (Nov 2026): Outer position pulled inside with a negative BorderOffset, ScaledSize,
--- no transparency keys, only colours tuned to the surface. Roblox draws only one UIStroke per element,
--- so: element without its own black border (window header) -> stroke goes on the element itself;
--- element with a black border stroke (buttons, cards) -> the bevel stroke goes on ONE child frame "Bevel".
+-- Bevel = ONE extra UIStroke with a vertical gradient (white top -> light tint of the surface bottom).
 function B.Bevel(parent: GuiObject, c: { Color3 }, thick: number?)
 	-- Owner's v4 recipe: the bevel UIStroke sits DIRECTLY on the element next to its black border stroke
 	-- (Roblox renders both), BorderStrokePosition Inner, BorderOffset 0, Transparency 0.5. No helper frames.
@@ -130,7 +128,7 @@ function B.Surface(parent: Instance, opts: { [string]: any }): GuiObject
 		s.Text = ""
 		s.AutoButtonColor = false
 	end
-	gradient(s, c[1], c[2])
+	gradient(s, c[1], c[2], c[4])
 	new("UIStroke", {
 		Name = "Border",
 		Color = B.Black,
@@ -176,6 +174,7 @@ function B.Label(parent: Instance, opts: { [string]: any }): Frame
 			TextWrapped = true,
 			TextXAlignment = opts.XAlign or Enum.TextXAlignment.Center,
 			TextYAlignment = Enum.TextYAlignment.Center,
+			LineHeight = opts.LineHeight or 1,
 			ZIndex = z,
 		}, holder)
 		new("UITextSizeConstraint", { MaxTextSize = opts.Max or 100, MinTextSize = 1 }, l)
@@ -271,7 +270,7 @@ function B.Close(parent: Instance, opts: { [string]: any }): GuiObject
 	local bs = x:FindFirstChild("BevelStroke") :: UIStroke
 	bs.Thickness = 0.05
 	;(bs:FindFirstChildOfClass("UIGradient") :: UIGradient).Color = ColorSequence.new(hex("#D00D0D"), hex("#C66062"))
-	;(x:FindFirstChild("Label") :: Frame).Size = UDim2.fromScale(0.55, 0.55)
+	;(x:FindFirstChild("Label") :: Frame).Size = UDim2.fromScale(0.74, 0.74)
 	new("UIAspectRatioConstraint", { AspectRatio = 1 }, x)
 	return x
 end
@@ -329,11 +328,12 @@ function B.Window(parent: Instance, opts: { [string]: any })
 		Size = UDim2.fromScale(1, hs),
 		ZIndex = 2,
 	}, w)
-	gradient(header, c[1], c[2])
+	gradient(header, c[1], c[2], c[4])
 	B.Bevel(header, c)
 	B.StudsOn(header)
 	B.Label(header, {
 		Name = "Title",
+		Font = B.FontTitle,
 		Text = opts.Title or "Title",
 		Position = UDim2.fromScale(opts.TitleX or 0.03, 0.47),
 		AnchorPoint = Vector2.new(0, 0.5),
