@@ -6,7 +6,7 @@ Inspiration only: never ship these images in a game.
 
 | File | Post | What |
 |---|---|---|
-| C-15-1..4 | @CfxZidan 2118063074230120674 | "Stud UIs": playtime rewards, limited offer, confirm, shop list → `theme-cfx-studs.md` |
+| C-15-1..4 | post C-15 | rewards, offer, confirm, shop list → `theme-brickpop.md` |
 | C-10-1 | @jackdoesui 2116836032230641758 | Christmas shop (static frame; the post is a video) |
 | C-28-1 | @Stuxfian 2070545780054917291 | Cartoony store + HUD |
 

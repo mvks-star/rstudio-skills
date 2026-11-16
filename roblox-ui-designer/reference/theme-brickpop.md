@@ -1,4 +1,4 @@
-# Theme: CFX Studs (reference: @CfxZidan "Stud UIs", post C-15)
+# Theme: Brickpop (measured from reference post C-15)
 
 Source images: `refs/C-15-1.jpg` (Playtime Rewards), `C-15-2.jpg` (Limited Offer), `C-15-3.jpg`
 (Are you sure?), `C-15-4.jpg` (Troll Players shop list). 1920×1080 screenshots.
