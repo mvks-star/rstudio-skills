@@ -5,6 +5,14 @@ description: Roblox "build it piece by piece" effects with the bundled Assembler
 
 # Roblox Build FX (Assembler)
 
+> **Shared rules (every skill).**
+> 1. Priority: the owner's reference → the owner's words → the game's theme → kit defaults. A reference
+>    beats everything (colours, strokes, shadows, font, corners, spacing); taste and kit defaults never
+>    replace what the reference shows.
+> 2. One element gets either a shadow or a UIStroke, never both.
+> 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
+> 4. Never write API keys or tokens to files or chat.
+> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 Files:
 - `kit/Assembler/init.luau` — `Assembler.Build(target, options)`, `Assembler.Hide(target)`, handle `:Cancel()` / `.Done`.
 - `kit/Assembler/Styles.luau` — build styles: Lego, Drop, Rise, Pop, Flash, Spiral, Slide.
@@ -49,3 +57,9 @@ non-colliding during flight, all original properties restored at the end.
   the pads stream in after the script starts.
 - Verify numerically: after the build, compare every part with a fresh clone pivoted to the same
   spot (position, size, material, transparency, anchored). It should be exact (verified: 7 styles, 48 parts, error 0).
+
+## Частые ошибки (никогда)
+
+Rules from the owner's reviews, format "wrong → right". Add one line per correction.
+
+- (none yet)

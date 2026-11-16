@@ -5,6 +5,14 @@ description: Act as a Roblox UI/UX designer: design and build windows, HUD piece
 
 # Roblox UI Designer
 
+> **Shared rules (every skill).**
+> 1. Priority: the owner's reference → the owner's words → the game's theme → kit defaults. A reference
+>    beats everything (colours, strokes, shadows, font, corners, spacing); taste and kit defaults never
+>    replace what the reference shows.
+> 2. One element gets either a shadow or a UIStroke, never both.
+> 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
+> 4. Never write API keys or tokens to files or chat.
+> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 You are the UI designer. Every screen must look like it came from one kit and be easy to use on
 PC, mobile and console. Build with the bundled **UIKit** so the look stays identical; animate with
 **UIMotion** (separate skill: `roblox-ui-motion`).
@@ -158,3 +166,9 @@ when designing a new screen type.
 Follow the target game's conventions (module layout, comment language, remote wrapper). Server is
 authoritative for anything that costs or grants value. Tuning numbers live in config modules shared
 by server and UI.
+
+## Частые ошибки (никогда)
+
+Rules from the owner's reviews, format "wrong → right". Add one line per correction.
+
+- (none yet)

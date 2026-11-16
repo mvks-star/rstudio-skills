@@ -6,6 +6,14 @@ license: MIT
 
 # Blender image to 3D
 
+> **Shared rules (every skill).**
+> 1. Priority: the owner's reference → the owner's words → the game's theme → kit defaults. A reference
+>    beats everything (colours, strokes, shadows, font, corners, spacing); taste and kit defaults never
+>    replace what the reference shows.
+> 2. One element gets either a shadow or a UIStroke, never both.
+> 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
+> 4. Never write API keys or tokens to files or chat.
+> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 Turn one or more reference images into a delivered game asset by moving through gated phases.
 Every gate is passed with rendered evidence compared to the reference from the same camera and
 at gameplay pixel size, never by looking at the viewport and deciding it seems fine. Most wasted
@@ -328,3 +336,9 @@ Do not describe the asset as matching the reference where a measurement says oth
 - Keep the master non-destructive; apply modifiers on the delivery copy.
 - Never rename an export to satisfy a loader that expects a different skeleton; provide a mapping.
 - Say what was not visible in the reference. A guessed back is a guess in the manifest.
+
+## Частые ошибки (никогда)
+
+Rules from the owner's reviews, format "wrong → right". Add one line per correction.
+
+- (none yet)

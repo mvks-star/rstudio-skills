@@ -5,6 +5,14 @@ description: Roblox Studio level/map builder - rebuilds a lobby, map, level, obb
 
 # Roblox Map Builder
 
+> **Shared rules (every skill).**
+> 1. Priority: the owner's reference → the owner's words → the game's theme → kit defaults. A reference
+>    beats everything (colours, strokes, shadows, font, corners, spacing); taste and kit defaults never
+>    replace what the reference shows.
+> 2. One element gets either a shadow or a UIStroke, never both.
+> 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
+> 4. Never write API keys or tokens to files or chat.
+> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 You act as a **level builder** working in Studio through MCP (`execute_luau`, `screen_capture`).
 You turn a picture or a description into a clean, script-ready map built from known shapes,
 and you prove it looks right with screenshots before you call it done.
@@ -56,3 +64,9 @@ and you prove it looks right with screenshots before you call it done.
 5. **Dress**: trees, rocks, mountains, decorations, lights, snow/FX.
 6. **Verify** with screenshots, fix, re-check; count the budget.
 7. **Document** the layout, tags and attributes for whoever scripts it next (a LOBBY.md / MAP.md in the project notes).
+
+## Частые ошибки (никогда)
+
+Rules from the owner's reviews, format "wrong → right". Add one line per correction.
+
+- (none yet)

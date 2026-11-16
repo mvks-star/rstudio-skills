@@ -5,6 +5,14 @@ description: Roblox visual effects (VFX) builder - particle emitters, beams, fli
 
 # Roblox VFX
 
+> **Shared rules (every skill).**
+> 1. Priority: the owner's reference → the owner's words → the game's theme → kit defaults. A reference
+>    beats everything (colours, strokes, shadows, font, corners, spacing); taste and kit defaults never
+>    replace what the reference shows.
+> 2. One element gets either a shadow or a UIStroke, never both.
+> 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
+> 4. Never write API keys or tokens to files or chat.
+> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 You act as a **VFX artist** in Studio through MCP. Effects are **data** (`VFXPresets`) built by one module
 (`VFXKit`), so they are recolourable, rescalable, versioned in git and don't need the source folders.
 
@@ -64,3 +72,9 @@ VFX.hologram(pad, "HexGrid", Color3.fromRGB(80, 200, 255), Enum.MeshType.Cylinde
 
 Play effects on the **client** for one player's own feedback (sell, hit); on the server only for things
 everyone must see. A RemoteEvent "PlayVFX(name, where, opts)" from server → clients is the usual bridge.
+
+## Частые ошибки (никогда)
+
+Rules from the owner's reviews, format "wrong → right". Add one line per correction.
+
+- (none yet)

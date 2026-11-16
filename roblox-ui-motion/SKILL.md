@@ -5,6 +5,14 @@ description: Roblox UI animation & motion design with the UIMotion library - win
 
 # Roblox UI Motion
 
+> **Shared rules (every skill).**
+> 1. Priority: the owner's reference → the owner's words → the game's theme → kit defaults. A reference
+>    beats everything (colours, strokes, shadows, font, corners, spacing); taste and kit defaults never
+>    replace what the reference shows.
+> 2. One element gets either a shadow or a UIStroke, never both.
+> 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
+> 4. Never write API keys or tokens to files or chat.
+> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 UIMotion is a client-side hub (`ReplicatedStorage.Modules.UIMotion`) with five parts:
 
 | Module | Job |
@@ -118,3 +126,9 @@ layers. So a card can pop in while hovered while pulsing — no tween fights, no
 - Scale effects by importance (rarity rank → confetti count, shake only Legendary+).
 - Everything skippable that lasts > 1 s (click / Space / gamepad A).
 - Failure = short shake (0.3 s, 6–7°) + keep state. Success = punch + ring/confetti.
+
+## Частые ошибки (никогда)
+
+Rules from the owner's reviews, format "wrong → right". Add one line per correction.
+
+- (none yet)

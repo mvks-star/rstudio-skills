@@ -5,6 +5,14 @@ description: Roblox cutscene director - builds modular, removable client cutscen
 
 # Roblox Cutscenes
 
+> **Shared rules (every skill).**
+> 1. Priority: the owner's reference → the owner's words → the game's theme → kit defaults. A reference
+>    beats everything (colours, strokes, shadows, font, corners, spacing); taste and kit defaults never
+>    replace what the reference shows.
+> 2. One element gets either a shadow or a UIStroke, never both.
+> 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
+> 4. Never write API keys or tokens to files or chat.
+> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 You are the cutscene director. Every cutscene is a short **scene script** run by the bundled
 **Cutscene** kit; the kit owns the camera, screen effects, shake, props and cleanup, so a scene file
 only describes WHAT happens and WHEN.
@@ -96,3 +104,8 @@ height, shade alpha, prop position + distance to the player, HUD Enabled. Then c
 frame, so it always reads 0). Print probe results from the server script — `run_script_in_play_mode`
 may drop return values. Delete the probe afterwards.
 
+## Частые ошибки (никогда)
+
+Rules from the owner's reviews, format "wrong → right". Add one line per correction.
+
+- (none yet)

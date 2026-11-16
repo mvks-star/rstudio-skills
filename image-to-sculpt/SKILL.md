@@ -26,6 +26,14 @@ metadata:
 
 # Image 2 Sculpt
 
+> **Shared rules (every skill).**
+> 1. Priority: the owner's reference → the owner's words → the game's theme → kit defaults. A reference
+>    beats everything (colours, strokes, shadows, font, corners, spacing); taste and kit defaults never
+>    replace what the reference shows.
+> 2. One element gets either a shadow or a UIStroke, never both.
+> 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
+> 4. Never write API keys or tokens to files or chat.
+> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 One image in, a sculpt out that you can prove: every surface the image shows is fitted to that image's own
 normals, outline and depth in its own camera, every hidden surface comes from generated views that had to agree
 with each other first, and every step of the build is recorded and replayed in Blender.
@@ -113,3 +121,9 @@ first, numbers second. Fix rounds add steps; nothing recorded is ever edited.
 | `references/lessons.md` | what went wrong on the first cases and why the rules above exist |
 
 Templates: `templates/CONTRACT.md` (copied into every case), `templates/acceptance.json` (targets).
+
+## Частые ошибки (никогда)
+
+Rules from the owner's reviews, format "wrong → right". Add one line per correction.
+
+- (none yet)

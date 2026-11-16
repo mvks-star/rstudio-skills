@@ -5,6 +5,14 @@ description: Generate reference and concept images for Roblox work with Google G
 
 # Roblox Image Gen (references, concepts, textures)
 
+> **Shared rules (every skill).**
+> 1. Priority: the owner's reference → the owner's words → the game's theme → kit defaults. A reference
+>    beats everything (colours, strokes, shadows, font, corners, spacing); taste and kit defaults never
+>    replace what the reference shows.
+> 2. One element gets either a shadow or a UIStroke, never both.
+> 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
+> 4. Never write API keys or tokens to files or chat.
+> 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 Generated images are **inputs**: references to build from, or flat textures and icons the **owner** uploads
 by hand after checking them. Claude never uploads them (`claude-setup/NO-UPLOADS.md`: ban risk on the owner's account).
 The real screen, effect or build is still made with the matching skill. Claude writes every prompt;
@@ -81,3 +89,9 @@ low-poly = "flat-shaded low-poly, few large faces"; voxel = "voxel art, small cu
 - Files go to `<repo>/<skill or game>/refs/gen/<YYYY-MM-DD>-<slug>.png`.
 - Every image gets a line in `refs/gen/gen-log.md`: date, route, model, prompt, chosen variant, where it was used.
 - Commercial use of generated images: the user checks the current Google (or OpenAI) terms; Claude can only point to them.
+
+## Частые ошибки (никогда)
+
+Rules from the owner's reviews, format "wrong → right". Add one line per correction.
+
+- (none yet)
