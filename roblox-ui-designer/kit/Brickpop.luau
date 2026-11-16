@@ -29,6 +29,7 @@ end
 -- Colours: { top, bottom, shade (text outline on this surface) }
 B.C = {
 	Red = { hex("#FF8A8E"), hex("#E51C15"), hex("#3A0003") },
+	Close = { hex("#F0393C"), hex("#C80E14"), hex("#2B0000") }, -- measured X button (reference #D61216 body)
 	Gold = { hex("#FFE96A"), hex("#FDB02A"), hex("#4A2600") },
 	Green = { hex("#F7F65D"), hex("#22F216"), hex("#003D00") },
 	Pink = { hex("#E68BF6"), hex("#FF09FF"), hex("#3D0040") },
@@ -61,49 +62,29 @@ local function gradient(parent: Instance, top: Color3, bottom: Color3)
 	}, parent)
 end
 
--- Bevel made of INNER UIStrokes with gradients (no extra strip frames).
--- Light: pale stroke, opaque at the top edge, fading on the sides, a lighter line at the bottom.
--- Dark (optional): dark stroke only along the bottom edge; the light line then sits just above it
--- (BorderOffset pushes it inward). Thickness = fraction of the element's smaller side (ScaledSize).
--- Each stroke lives on its own transparent full-size child, so the element itself keeps one UIStroke.
-function B.Bevel(parent: GuiObject, c: { Color3 }, opts: { [string]: any }?)
-	local o = opts or {}
-	local light, dark = o.Light or 0.07, o.Dark or 0
-	local function layer(name: string, thick: number, offset: number, color: ColorSequence, tr: NumberSequence)
-		local f = new("Frame", {
-			Name = name,
-			BackgroundTransparency = 1,
-			Size = UDim2.fromScale(1, 1),
-			ZIndex = parent.ZIndex,
-		}, parent)
-		local st = new("UIStroke", {
-			Thickness = thick,
-			StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-			BorderStrokePosition = Enum.BorderStrokePosition.Inner,
-			BorderOffset = UDim.new(-offset, 0),
-			LineJoinMode = Enum.LineJoinMode.Miter,
-			Color = Color3.new(1, 1, 1),
-		}, f)
-		new("UIGradient", { Rotation = 90, Color = color, Transparency = tr }, st)
-		return f
+-- Bevel = ONE UIStroke with a vertical gradient (white top -> light tint of the surface bottom).
+-- Owner's recipe (Nov 2026): Outer position pulled inside with a negative BorderOffset, ScaledSize,
+-- no transparency keys, only colours tuned to the surface. Roblox draws only one UIStroke per element,
+-- so: element without its own black border (window header) -> stroke goes on the element itself;
+-- element with a black border stroke (buttons, cards) -> the bevel stroke goes on ONE child frame "Bevel".
+function B.Bevel(parent: GuiObject, c: { Color3 }, thick: number?)
+	local t = thick or 0.07
+	local host: Instance = parent
+	if parent:FindFirstChildOfClass("UIStroke") then
+		host = new("Frame", { Name = "Bevel", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = parent.ZIndex }, parent)
 	end
-	if dark > 0 then
-		local d = c[2]:Lerp(Color3.new(0, 0, 0), 0.6)
-		layer("BevelDark", dark, 0, ColorSequence.new(d),
-			NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.8, 1), NumberSequenceKeypoint.new(0.86, 0), NumberSequenceKeypoint.new(1, 0) }))
-	end
-	local top = c[1]:Lerp(Color3.new(1, 1, 1), 0.75)
-	local bottom = c[2]:Lerp(Color3.new(1, 1, 1), 0.35)
-	layer("BevelLight", light, dark, ColorSequence.new(top, bottom),
-		NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0),
-			NumberSequenceKeypoint.new(0.12, 0.15),
-			NumberSequenceKeypoint.new(0.22, 1),
-			NumberSequenceKeypoint.new(0.8, 1),
-			NumberSequenceKeypoint.new(0.9, 0.35),
-			NumberSequenceKeypoint.new(1, 0.3),
-		}))
+	local st = new("UIStroke", {
+		Name = "BevelStroke",
+		Thickness = t,
+		StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		BorderStrokePosition = Enum.BorderStrokePosition.Outer,
+		BorderOffset = UDim.new(-(t + 0.01), 0),
+		LineJoinMode = Enum.LineJoinMode.Miter,
+		Color = Color3.new(1, 1, 1),
+	}, host)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), c[2]:Lerp(Color3.new(1, 1, 1), 0.35)) }, st)
+	return st
 end
 
 -- Stud overlay. tile = stud size as a fraction of the SCREEN height, set once the surface has a size.
@@ -161,7 +142,7 @@ function B.Surface(parent: Instance, opts: { [string]: any }): GuiObject
 		LineJoinMode = Enum.LineJoinMode.Miter,
 	}, s)
 	if (opts.Highlight or 0.06) > 0 then
-		B.Bevel(s, c, { Light = opts.Bevel or 0.07, Dark = opts.BevelDark or 0 })
+		B.Bevel(s, c, opts.Bevel)
 	end
 	if opts.Studs == true then
 		B.StudsOn(s)
@@ -277,7 +258,7 @@ end
 function B.Close(parent: Instance, opts: { [string]: any }): GuiObject
 	local x = B.Button(parent, {
 		Name = "Close",
-		Color = B.C.Red,
+		Color = B.C.Close,
 		Position = opts.Position,
 		Size = opts.Size,
 		AnchorPoint = opts.AnchorPoint or Vector2.new(1, 0.5),
@@ -326,15 +307,7 @@ function B.Window(parent: Instance, opts: { [string]: any })
 		ZIndex = 2,
 	}, w)
 	gradient(header, c[1], c[2])
-	B.Bevel(header, c, { Light = 0.07, Dark = 0.08 })
-	new("Frame", { -- black divider
-		Name = "Divider",
-		BackgroundColor3 = B.Black,
-		BorderSizePixel = 0,
-		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.fromScale(1, 0.08),
-		ZIndex = 2,
-	}, header)
+	B.Bevel(header, c)
 	B.StudsOn(header)
 	B.Label(header, {
 		Name = "Title",
