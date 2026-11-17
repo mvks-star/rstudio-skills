@@ -1,7 +1,7 @@
 # Theme: Candybox (measured from reference post C-28)
 
 Source: `refs/C-28-1.jpg` (Store window + tabs + HUD + hotbar + XP bar), 3840×2160. Measured with
-`kit/measure.ps1`; px below are converted to **1080p** (4K ÷ 2). Status: **DRAFT, waiting for the owner's OK.**
+`kit/measure.ps1`; px below are converted to **1080p** (4K ÷ 2). Status: **first build 17.11** (Figma mock "Scene / Candybox Store" + Studio Store and HUD frames). No checker texture yet.
 
 ## Look in one line
 Bright cartoony surfaces with a **checkerboard texture**, **rounded corners**, a **double edge** on everything
@@ -53,12 +53,13 @@ Rounded everywhere: window radius ≈ 20px at 1080p (≈ 0.03 of the window heig
 ## Proportions (1080p, screen 1920×1080)
 | Item | Size | % of screen |
 |---|---|---|
-| Store window | ~520 × 620 | 27% × 57%, centred |
-| Header | ~90 | 15% of window height |
-| Cards (2×2) | ~245 × 115 | gap 8px |
-| Buy button | ~105 × 30 | bottom-right of the card |
-| Tabs under the window | 3 × ~165 × 30 | outside the window, under it |
-| X | ~30 × 30 square, rounded | right of the coin counter |
+| Store window | ~964 × 640 (corrected 17.11, was misread as 520) | 50% × 59%, centred, top at y 100 |
+| Header | ~100 | 16% of window height |
+| Cards (2×2) | ~460 × 236 | gap 8–10px, fill the whole body |
+| Buy button | ~200 × 58 | bottom-right of the card |
+| Tabs under the window | 3 × ~310 × 58 | outside the window, 16px under it |
+| X | ~58 × 58 square, rounded | right of the coin counter |
+| HUD | top buttons 286–332 × 84; side tiles 110 × 111; hotbar slots 106 × 108 (step 123); XP bar 966 × 28 at y 1040 | positions in `kit/examples` build notes |
 
 ## Patterns in the reference
 - Coin counter + green "+" button in the header, left of the X.
