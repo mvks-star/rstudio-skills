@@ -71,43 +71,43 @@ function Effects.Shake(object: GuiObject, time: number?, strength: number?)
 	end)
 end
 
--- Блик: белая полоса пробегает по элементу. Рисуется внутри ребёнка BG (есть у всех кнопок/плашек
--- UIKit), иначе ничего не делает. Обрезка не нужна: полоса — это градиент на рамке размером с
--- элемент, поэтому при повороте (Tilt/Shake) ничего не вылезает; углы берутся из UICorner.
+-- Блик (owner 17.11): ImageLabel с глянцевым слэшем (Effects.ShineImage) пролетает слева направо и
+-- гаснет. Работает на любой кнопке: картинка лежит в прозрачном клипе ShineClip размером с элемент.
+-- Углы клипа берутся из UICorner элемента. Поворот (Tilt/Shake) Roblox не клипует: блик короткий,
+-- поэтому вылет за край на 1-2 кадра не заметен.
+Effects.ShineImage = "rbxassetid://112589768271794"
 function Effects.Shine(object: GuiObject, time: number?)
-	local holder = object:FindFirstChild("BG")
-	if not holder then
-		return nil
-	end
-	local overlay = holder:FindFirstChild("ShineOverlay")
-	local gradient
-	if not overlay then
-		overlay = Instance.new("Frame")
-		overlay.Name = "ShineOverlay"
-		overlay.BackgroundColor3 = WHITE
-		overlay.BorderSizePixel = 0
-		overlay.Size = UDim2.fromScale(1, 1)
-		overlay.ZIndex = 2
-		gradient = Instance.new("UIGradient")
-		gradient.Rotation = 20
-		gradient.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.42, 1),
-			NumberSequenceKeypoint.new(0.5, 0.45),
-			NumberSequenceKeypoint.new(0.58, 1),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		gradient.Parent = overlay
-		local corner = holder:FindFirstChildOfClass("UICorner") or object:FindFirstChildOfClass("UICorner")
+	local clip = object:FindFirstChild("ShineClip")
+	local image
+	if not clip then
+		clip = Instance.new("Frame")
+		clip.Name = "ShineClip"
+		clip.BackgroundTransparency = 1
+		clip.Size = UDim2.fromScale(1, 1)
+		clip.ClipsDescendants = true
+		clip.ZIndex = object.ZIndex + 1
+		local corner = object:FindFirstChildOfClass("UICorner")
 		if corner then
-			corner:Clone().Parent = overlay
+			corner:Clone().Parent = clip
 		end
-		overlay.Parent = holder
+		image = Instance.new("ImageLabel")
+		image.Name = "Slash"
+		image.BackgroundTransparency = 1
+		image.Image = Effects.ShineImage
+		image.ScaleType = Enum.ScaleType.Stretch
+		image.AnchorPoint = Vector2.new(0.5, 0.5)
+		image.Size = UDim2.fromScale(0.45, 1.6)
+		image.ZIndex = clip.ZIndex
+		image.Parent = clip
+		clip.Parent = object
 	else
-		gradient = overlay:FindFirstChildOfClass("UIGradient")
+		image = clip:FindFirstChild("Slash")
 	end
-	gradient.Offset = Vector2.new(-1, 0)
-	return Tween.Play(gradient, { Offset = Vector2.new(1, 0) }, { Time = time or 0.45, Style = Enum.EasingStyle.Quad, Direction = Enum.EasingDirection.Out })
+	local duration = time or 0.45
+	image.Position = UDim2.fromScale(-0.3, 0.5)
+	image.ImageTransparency = 0.1
+	Tween.Play(image, { ImageTransparency = 1 }, { Time = duration, Style = Enum.EasingStyle.Quad, Direction = Enum.EasingDirection.In })
+	return Tween.Play(image, { Position = UDim2.fromScale(1.3, 0.5) }, { Time = duration, Style = Enum.EasingStyle.Quad, Direction = Enum.EasingDirection.Out })
 end
 
 -- Позиция внутри container в пикселях (от его левого верхнего угла).

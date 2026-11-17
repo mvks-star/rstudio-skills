@@ -17,7 +17,7 @@ metadata:
 > 1. Priority: the owner's reference → the owner's words → the game's theme → kit defaults. A reference
 >    beats everything (colours, strokes, shadows, font, corners, spacing); taste and kit defaults never
 >    replace what the reference shows.
-> 2. One element gets either a shadow or a UIStroke, never both.
+> 2. Text: a label gets either a shadow or a UIStroke, never both. Surfaces (buttons, cards, windows) may add a UIShadow for depth.
 > 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
 > 4. Never write API keys or tokens to files or chat.
 > 5. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.

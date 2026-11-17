@@ -43,7 +43,7 @@ UIKit buttons without HoverStyle get `Default,Shine,Punch`.
 | Bounce | size | elastic hover 1.10, press 0.86 |
 | Pulse | size | breathes while hovered |
 | NoScale | size | no size change |
-| Shine | extra | gloss sweep across BG on hover |
+| Shine | extra | gloss ImageLabel (`rbxassetid://112589768271794`) sweeps left → right on hover and fades; works on any button |
 | Glow | extra | inner highlight brightens |
 | Tilt | extra | −4° on hover |
 | Punch | extra | springy bump after click |
@@ -63,7 +63,7 @@ Hit-box pattern: invisible full-size `Hit` button with `Scale=false`; animate th
 
 ## Effects
 One-shots: `Pop(obj, delay?, from=0)` · `Punch(obj, amount=.15, time=.28)` · `Shake(obj, time=.4, deg=8)` ·
-`Shine(obj)` (needs a `BG` child — UIKit surfaces have one) · `Flash(container, color, time)` ·
+`Shine(obj)` (ImageLabel slash in a ShineClip child, any element) · `Flash(container, color, time)` ·
 `Ring(container, position, {Color, Size=.8, Time=.55, Thickness})` ·
 `Confetti(container, position, {Count=40, Colors, Speed={.6,1.4}, Spread=360, Direction=-90, Gravity=1.6, Life={1.1,1.9}, Size={.012,.022}, Drag=.985})` ·
 `Stagger(list, interval, fn(item, index))`.
@@ -123,9 +123,9 @@ label, .12)`; never hide or move the button.
 - Roblox ignores `ClipsDescendants` on rotated UI. Anything rotated by a layer (Tilt, Shake, Swap,
   Wobble, Charge) must not rely on a clipping Frame: UIKit studs are tiled (no clip needed) and
   oversized decor lives in a CanvasGroup BG (`UIKit.FinalizeStuds` / `UIKit.FitClip` set this up).
-  Shine is a gradient on an element-sized overlay (rotation-safe); Ripple shrinks when BG isn't a
+  Shine is an ImageLabel slash inside an element-sized clip; Ripple shrinks when BG isn't a
   CanvasGroup.
-- `Effects.Shine` needs a child named `BG` (UIKit surfaces/buttons); otherwise it no-ops.
+- `Effects.Shine` adds a `ShineClip` child (clipped, corners copied) with the slash image `Effects.ShineImage`.
 - Ambient attributes are read when an object is first seen; changing the attribute later updates
   it, but adding a brand-new attribute to an already-tracked-free object needs `Effects.Spin(...)`.
 - Don't put rotation layers on objects with ambient `Spin`.

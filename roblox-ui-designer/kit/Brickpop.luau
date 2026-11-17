@@ -10,6 +10,7 @@ B.Font = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.H
 B.FontTitle = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold) -- v6: narrower window titles
 B.FontBody = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
 B.Studs = "rbxassetid://82443028083298" -- the owner's stud texture (same as UIKit.Assets.Studs); always use this one
+B.Placeholder = "rbxassetid://121789793513013" -- owner: every icon uses this until the final-polish pass
 
 -- Free Creator Store icons that load in any place (image ids, not decal ids).
 B.Icons = {
@@ -181,13 +182,18 @@ function B.Label(parent: Instance, opts: { [string]: any }): Frame
 		return l
 	end
 	local shade = opts.Shade or B.Black
-	local shadow = label("Shadow", shade, UDim2.fromScale(0, opts.Drop or 0.05), holder.ZIndex)
-	new("UIStroke", {
-		Color = shade,
-		Thickness = opts.Stroke or 0.14,
-		StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
-		LineJoinMode = Enum.LineJoinMode.Round,
-	}, shadow)
+	local function outline(l: TextLabel)
+		new("UIStroke", {
+			Color = shade,
+			Thickness = opts.Stroke or 0.12,
+			StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize,
+			LineJoinMode = Enum.LineJoinMode.Round,
+		}, l)
+	end
+	-- Global rule (17.11): plain UIStroke on the text by default; the offset dark copy only with opts.Shadow = true.
+	if opts.Shadow then
+		outline(label("Shadow", shade, UDim2.fromScale(0, opts.Drop or 0.05), holder.ZIndex))
+	end
 	local fill = opts.Color
 	local main
 	if typeof(fill) == "table" then
@@ -195,6 +201,9 @@ function B.Label(parent: Instance, opts: { [string]: any }): Frame
 		gradient(main, fill[1], fill[2])
 	else
 		main = label("Text", fill or Color3.new(1, 1, 1), UDim2.new(), holder.ZIndex + 1)
+	end
+	if not opts.Shadow then
+		outline(main)
 	end
 	return holder
 end
@@ -244,6 +253,7 @@ function B.Button(parent: Instance, opts: { [string]: any }): GuiObject
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Size = opts.LabelSize or UDim2.fromScale(0.86, 0.62),
 			Shade = (opts.Color or B.C.Green)[3],
+			Shadow = true, -- Brickpop reference (C-15) shows the offset outline
 			Drop = 0.045,
 			Max = opts.Max,
 			Z = b.ZIndex + 2,
@@ -341,6 +351,7 @@ function B.Window(parent: Instance, opts: { [string]: any })
 		XAlign = Enum.TextXAlignment.Left,
 		Shade = c[3],
 		Drop = 0.05,
+		Shadow = true,
 		Z = 4,
 	})
 	local close = B.Close(header, {

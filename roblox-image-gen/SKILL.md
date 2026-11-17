@@ -9,11 +9,13 @@ description: Generate reference and concept images for Roblox work with Google G
 > 1. Priority: the owner's reference → the owner's words → the game's theme → kit defaults. A reference
 >    beats everything (colours, strokes, shadows, font, corners, spacing); taste and kit defaults never
 >    replace what the reference shows.
-> 2. One element gets either a shadow or a UIStroke, never both.
+> 2. Text: a label gets either a shadow or a UIStroke, never both. Surfaces (buttons, cards, windows) may add a UIShadow for depth.
 > 3. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
 > 4. Never write API keys or tokens to files or chat.
 > 5. Studio MCP tools and Open Cloud scopes: `claude-setup/tools.md`.
-> 6. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
+> 6. Shared asset ids (`claude-setup/ASSETS.md`): every icon = placeholder `rbxassetid://121789793513013` until the final-polish pass;
+>    text outline = plain UIStroke by default, text shadow only when asked.
+> 7. Before finishing, check the "Частые ошибки (никогда)" section at the end of this file.
 
 Generated images are **inputs**: references to build from, or flat textures and icons the **owner** uploads
 by hand after checking them. Claude never uploads them (`claude-setup/NO-UPLOADS.md`: ban risk on the owner's account).

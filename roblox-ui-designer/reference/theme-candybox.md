@@ -37,7 +37,7 @@ stroke with BorderOffset (or the parent's padding); inner light rim = UIStroke *
 ## Texture
 Checkerboard on every coloured surface: squares ≈ 32px at 1080p (≈ 3% of screen height), lighter squares
 ~+8–10% brightness, very subtle. Same kind of overlay as studs (tile image, high transparency).
-Note: we have no checker texture id yet → prepare a PNG for the owner to upload, or build it from a public asset.
+v2 (17.11): halftone pattern #1 from `halftones.md` (`rbxassetid://139216152517035`, Tile 60px, ImageTransparency 0.82) on the header, the 4 cards and the Sell/Base/Buy buttons. A true checker texture still needs an upload.
 
 ## Corners
 Rounded everywhere: window radius ≈ 20px at 1080p (≈ 0.03 of the window height); cards, buttons, tabs ≈ 0.08–0.12 of their height.
@@ -71,3 +71,10 @@ Rounded everywhere: window radius ≈ 20px at 1080p (≈ 0.03 of the window heig
 1. Checker texture: prepare a PNG for you to upload, or try a public one from the Creator Store?
 2. Font: Fredoka One (Roblox has it) — OK?
 3. Which frames to build in this theme: the Store window only, or Store + tabs + HUD pieces?
+
+## v2 changes (owner + Gemini review, 17.11)
+- Every icon = placeholder `rbxassetid://121789793513013` (global rule, `claude-setup/ASSETS.md`).
+- Text: plain UIStroke (ScaledSize 0.13 of font size), no offset copy.
+- Depth: `UIShadow` on every bordered surface (colour = border colour 35% darker, BlurRadius 0, offset down 9% of height; window 1.8%).
+- HUD: two round "2x" boosts bottom-right; Settings no longer shows a lock (placeholder icon).
+- Hierarchy in Studio: `StarterGui.CandyboxTest.Stage` (16:9) → `StoreFrame` (Store window + tabs) and `HUD`.
