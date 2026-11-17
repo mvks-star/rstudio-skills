@@ -185,3 +185,14 @@ Rules from the owner's reviews, format "wrong → right". Add one line per corre
 - Timer text plus a lock icon on locked cards → timer text only ("Unlock In 15m:12s").
 - A "secret ?" card added by habit → no secret card unless the reference or owner asks for one.
 - Claimed state as a green veil over the card → (open: try a faded card + check; owner reviews).
+- Text UIStroke with the default join → `LineJoinMode = Bevel` on EVERY text stroke (gold standard for game text).
+- TextLabel wrapped in a holder Frame of the same size → the TextLabel goes DIRECTLY into its parent (button, card, header, row). No extra hierarchy.
+- Hand-placed groups (buttons side by side, tiles, hotbar, tabs, stat rows) → ONE container Frame (or ScrollingFrame if it can overflow) with `UIListLayout` / `UIGridLayout`, `SortOrder = LayoutOrder`, Padding / CellPadding in **scale only**, alignment set so the rest re-centres when one item is hidden (`HorizontalAlignment` / `VerticalAlignment`, `HorizontalFlex` / `VerticalFlex` = SpaceBetween/SpaceEvenly when needed, `UIFlexItem` for a stretching bar). Equal spacing everywhere.
+- Bars with labels (XP / level / timers) placed by hand → a row with `UIListLayout` Horizontal, centred: `56%` text → padding → bar → `lv. 25` text.
+- One halftone for every style → the pattern that matches the reference; checker styles (Candybox) use the white checker `rbxassetid://4503678079` (Tile) + `UIGradient` Transparency top 1 → bottom 0.
+- Icons without rays → almost every icon gets a Sunray (`rbxassetid://72235498269874` or `rbxassetid://134150243579504`) about 1.8× the icon, centred, ZIndex 1–2 BELOW the icon (ScreenGui `ZIndexBehavior = Global` so a child can sit under its parent).
+- Header icon built as a button → plain ImageLabel icon + its Sunray.
+- One or two strokes on a surface → THREE UIStrokes on every button / card / window / tab: (1) dark border Outer, (2) white rim Outer with `BorderOffset` = border thickness, (3) white Inner, no gradient, ~0.5 transparency (soft, not bright).
+- Surfaces without gloss → static gloss ImageLabel `rbxassetid://112589768271794` on every button and header (clipped to the element).
+- Square tile buttons (Rebirth, Stats, Index, Backpack, Teleport, Settings): label TextLabel directly in the button, `Size = {1,0},{0.25,0}`, `Position = {0,0},{0.825,0}` (overlaps the bottom edge like the reference).
+- Card depth `UIShadow`: `Offset = {0,0},{0.06,0}`, `Spread = {0.03,0},{0,0}`, BlurRadius 0, colour = dark border tint (other elements: tune per element).

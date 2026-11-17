@@ -78,3 +78,10 @@ Rounded everywhere: window radius ≈ 20px at 1080p (≈ 0.03 of the window heig
 - Depth: `UIShadow` on every bordered surface (colour = border colour 35% darker, BlurRadius 0, offset down 9% of height; window 1.8%).
 - HUD: two round "2x" boosts bottom-right; Settings no longer shows a lock (placeholder icon).
 - Hierarchy in Studio: `StarterGui.CandyboxTest.Stage` (16:9) → `StoreFrame` (Store window + tabs) and `HUD`.
+
+## v3 (17.11): built with `kit/Candybox.luau`
+- `C.Surface`: gradient + UICorner + 3 UIStrokes (Border Outer dark, Rim Outer white offset by the border, Inner white 0.5 no gradient) + UIShadow (cards: Offset {0,0},{0.06,0}, Spread {0.03,0},{0,0}) + static gloss (`112589768271794`, clipped) + optional white checker (`4503678079`, gradient transparency top 1 → bottom 0).
+- `C.Text`: TextLabel straight into the parent, UIStroke LineJoinMode Bevel. `C.Icon`: placeholder + Sunray child, ZIndex 1 below (ScreenGui ZIndexBehavior = Global).
+- `C.Group`: container + UIListLayout/UIGridLayout, scale padding only. `C.Tile`: square button, label {1,0},{0.25,0} at {0,0},{0.825,0}.
+- Verified numerically: 45/45 text strokes Bevel, 0 text holder frames, 34/34 surfaces with 3 strokes, 26/26 icons placeholder + sunray below, 17 layouts, 0 offset paddings.
+- Hierarchy: `CandyboxTest.Stage` → `StoreFrame` (list: `Window` [Header (Left/Right groups), Cards grid], `Tabs`) and `HUD` (TopBar, LeftMenu [Tiles grid, Store], RightMenu, Hotbar, XPRow, Coins, Boosts).
