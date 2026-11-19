@@ -48,6 +48,10 @@ when designing a new screen type.
    edit-mode scripts always `require(UIKit:Clone())` — Studio caches required modules.
 3. **Ask before you build** when anything is ambiguous (missing data, entry point, replace vs add,
    theme). **Never delete UI without asking**; back replaced frames up to `ServerStorage.UIBackups`.
+3b. **References before building (mandatory).** No reference from the user → first look on
+   **https://ui-resources.com/** (the owner's go-to library of Roblox UI resources) for a matching
+   screen/kit/style, then the local `reference/` gallery, then `roblox-image-gen` for a theme board.
+   Don't hunt random sites. Show the user the 1-3 picks and build from the chosen one.
 4. **Pick the theme and colours**: `K.SetTheme("Studs" | "Bright" | customTable)` BEFORE building.
    Every colour slot takes a colour spec — role (`"Primary"`), palette name, ONE base colour
    (`"#3BA7FF"` → auto 3-stop ramp), explicit / positioned stops, `{Base=..., Light=, Dark=}`,
