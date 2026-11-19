@@ -168,6 +168,11 @@ when designing a new screen type.
   skippable animation, multi-open on one screen.
 - Locked items stay visible (veil + "?") with a path to their source.
 - Close windows when gameplay starts. Mobile tap targets ≥ ~8% of window height.
+- **Mobile first** (80% of daily players, 46% of spend are on mobile): size with Scale, not Offset;
+  ~4 buttons on the HUD, ONE big main action bottom-right, secondary buttons inside a menu; keep clear
+  of the notch and Roblox's own buttons; giant readable fonts; check in the device emulator.
+- **Juice every action**: sound, `+1` floating numbers, small camera shake, fast-fading debris; rising
+  pitch on repeated pickups; delay reward reveals (shake ×3 → crack → reveal) instead of instant pop.
 
 ## Code conventions when wiring
 

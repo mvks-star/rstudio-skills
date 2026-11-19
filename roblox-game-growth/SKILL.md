@@ -28,6 +28,7 @@ References (read the ones the task needs before writing conclusions):
 | `reference/analytics-playbook.md` | Which CSVs to ask for, formulas, benchmarks, metric → hypothesis map, public APIs |
 | `reference/code-audit.md` | Studio/code checklist of bugs that silently kill retention or revenue |
 | `reference/plan-template.md` | The output format for the task list |
+| `reference/creator-playbook-2026.md` | 2026 YouTube synthesis (rasdev > Tap > MoseyTube): algorithm facts, first-minute stopwatch, V1 build order, two monetization models, D1/D7/CTR/ad benchmarks |
 | `reference/case-study-cheese.md` | A full worked example (Cheese Escape-style horror game, Oct 2026) |
 | `market-research/README.md` | Third-party trackers (RoTerminal, RoWatcher, CCUCheck, RoMonitor Stats, RoLearn): which to open, APIs, accuracy, badges funnel |
 | `market-research/idea-validation.md` | Idea scorecard before building, and launch prediction for a fresh game (days 1–30) |
