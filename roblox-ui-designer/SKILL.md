@@ -49,7 +49,8 @@ when designing a new screen type.
 3. **Ask before you build** when anything is ambiguous (missing data, entry point, replace vs add,
    theme). **Never delete UI without asking**; back replaced frames up to `ServerStorage.UIBackups`.
 3b. **References before building (mandatory).** No reference from the user → first look on
-   **https://ui-resources.com/** (the owner's go-to library of Roblox UI resources) for a matching
+   **https://ui-resources.com/** (the owner's go-to library of Roblox UI resources; its Tips/Docs are
+   condensed in `reference/ui-resources-tips.md` — read it before choosing colours) for a matching
    screen/kit/style, then the local `reference/` gallery, then `roblox-image-gen` for a theme board.
    Don't hunt random sites. Show the user the 1-3 picks and build from the chosen one.
 4. **Pick the theme and colours**: `K.SetTheme("Studs" | "Bright" | customTable)` BEFORE building.
@@ -141,7 +142,8 @@ when designing a new screen type.
 
 ## Non-negotiable style rules
 
-- Scale-only sizing (`UDim2.fromScale`) + `UIAspectRatioConstraint` on every window and row.
+- Scale-only sizing (`UDim2.fromScale`) + `UIAspectRatioConstraint` on every window and on rows sized by width in a UIListLayout — nowhere else (no ARC on grid cells or nested plain frames; see `reference/ui-resources-tips.md` §5).
+- Colour: contrast first, one accent for the primary action, dark themes on near-black (never `#000` surfaces), text colours from the contrast grid — `reference/ui-resources-tips.md` §1–4.
   Every `UIStroke` uses `StrokeSizingMode.ScaledSize`.
 - Coloured surfaces = white background + vertical `UIGradient` (light → saturated → dark) + bevel
   (outer outline + inner 65%-transparent white highlight); stud overlay only on big surfaces (see
