@@ -144,6 +144,7 @@ when designing a new screen type.
 
 - Scale-only sizing (`UDim2.fromScale`) + `UIAspectRatioConstraint` on every window and on rows sized by width in a UIListLayout — nowhere else (no ARC on grid cells or nested plain frames; see `reference/ui-resources-tips.md` §5).
 - Colour: contrast first, one accent for the primary action, dark themes on near-black (never `#000` surfaces), text colours from the contrast grid — `reference/ui-resources-tips.md` §1–4.
+- Geometry: AnchorPoint = the corner/centre the element is placed at; nested corners `inner radius = outer − gap`; equal padding on all sides; px→Scale formulas, AutomaticSize SizeConstraint rule, ScrollingFrame `CanvasSize 0 + AutomaticCanvasSize` — `reference/ui-resources-tips.md` §6–13.
   Every `UIStroke` uses `StrokeSizingMode.ScaledSize`.
 - Coloured surfaces = white background + vertical `UIGradient` (light → saturated → dark) + bevel
   (outer outline + inner 65%-transparent white highlight); stud overlay only on big surfaces (see

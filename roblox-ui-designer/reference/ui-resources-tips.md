@@ -59,3 +59,69 @@ Our default **UIStroke on text** raises legibility, but don't rely on it to resc
   ScrollingFrame > UIGridLayout > cells (no ARC each)`, `Left(ARC) + UIListLayout`, `Right(ARC) + UIListLayout`.
 - Kit note: UIKit adds ARC to windows and to **rows sized by width inside a UIListLayout** — that's a valid
   layout reason, keep it. Don't add extra ARCs to cells of a UIGridLayout or to nested plain frames.
+
+## 6. AnchorPoint (`anchor-point.png`)
+AnchorPoint is the point of the object that `Position` refers to: `(0,0)` top-left, `(1,0)` top-right,
+`(0.5,0.5)` centre, `(0,1)` bottom-left, `(1,1)` bottom-right (X grows right, Y grows down).
+- Centred window: `AnchorPoint (0.5,0.5)` + `Position (0.5,0,0.5,0)`.
+- Corner HUD: anchor to the same corner you place it in (bottom-right button → `AnchorPoint (1,1)`,
+  `Position (1,-pad,1,-pad)` or the scale equivalent) so it never leaves the screen on any resolution.
+
+## 7. UI vs UX (`ui-vs-ux.png`)
+- **UI** = how it looks: layouts, colours, buttons, icons; everything visible, readable, accessible.
+- **UX** = how it works: research, usability testing, prototyping; efficient and meets the player's need.
+Check both: a beautiful window that takes 4 taps to buy fails UX (see `ux-patterns.md`).
+
+## 8. Nested corners and even padding (`corner-radius-and-padding.webp`)
+- Two strokes / a frame inside a frame: **inner CornerRadius = outer CornerRadius − gap between them**
+  (outer 15 px, gap 5 px → inner 10). Same radius on both leaves an ugly empty wedge in the corner.
+  In Scale: compute both in px on the target viewport, then convert (§10 CornerRadius formula).
+- Padding must be **equal on all four sides** (e.g. 17 px each). Check by placing equal squares on every
+  side; with Scale padding remember X uses width and Y uses height, so equal px ≠ equal scale numbers.
+
+## 9. UI objects (Docs)
+- Holders: **ScreenGui** (screen), **BillboardGui** (faces the camera, above heads/items),
+  **SurfaceGui** (on a part's face).
+- Layout/constraints: UIAspectRatioConstraint (keep W÷H), UISizeConstraint (min/max size),
+  UITextSizeConstraint (min/max text size — use with TextScaled), UIListLayout, UIGridLayout,
+  UIPageLayout (swipe pages/tabs), UITableLayout, UIPadding, UICorner, UIStroke, UIGradient,
+  UIFlexItem + flex on UIListLayout (flexible rows).
+- Elements: Frame, **CanvasGroup** (fade/transparency of a whole group at once — use for window
+  open/close fades), TextLabel, ImageLabel, ViewportFrame (3D preview), VideoFrame, TextButton,
+  ImageButton, TextBox, ScrollingFrame.
+
+## 10. Scale vs Offset (Docs)
+- `Size/Position = {ScaleX, OffsetX}, {ScaleY, OffsetY}`; Scale = fraction of the **parent**, Offset = px.
+- Use **Scale** for layout and sizing (responsive), **Offset** only for tiny precise tweaks. Final px =
+  `Scale × ParentSize + Offset`.
+- Px → Scale: `scale = px ÷ parentPx` (480 of 1920 → 0.25). Design reference viewport: 1920×1080.
+
+**Px → Scale formulas (then set Offset to 0):**
+| Property | Formula |
+|---|---|
+| Position X / Y | `px ÷ viewportWidth` / `px ÷ viewportHeight` |
+| UIPadding Left/Right · Top/Bottom | `px ÷ viewportWidth` · `px ÷ viewportHeight` |
+| UIListLayout / UIPageLayout Padding | vertical list `px ÷ viewportHeight`, horizontal `px ÷ viewportWidth` |
+| UIGridLayout CellPadding | `UDim2.fromScale(pxX ÷ vpW, pxY ÷ vpH)` |
+| UIGridLayout CellSize | `UDim2.fromScale(cellW ÷ vpW, cellH ÷ vpH)` + **UIAspectRatioConstraint in the grid** with `AspectRatio = cellW ÷ cellH` |
+| ScrollingFrame CanvasSize | `pxX ÷ vpW`, `pxY ÷ vpH` (but prefer AutomaticCanvasSize, §13) |
+| UICorner CornerRadius | `px ÷ min(vpW, vpH)` |
+Reverse (bake to Offset for a fixed screenshot/export only): `px = scale × viewportAxis + offset`, set Scale 0.
+Never ship baked Offset UI as the responsive layout.
+
+## 11. UIAspectRatioConstraint maths (Docs)
+- `AspectRatio = width ÷ height` in px (200×100 → 2; square → 1). From Scale: px = `Scale × ParentPx + Offset` first.
+- `DominantAxis = Width` → width stays, height follows; `Height` → the opposite.
+- Children sized in Scale follow their constrained parent's box, so they usually need no ARC of their own (§5).
+
+## 12. AutomaticSize (Docs)
+- Children of an AutomaticSize container must use the matching **SizeConstraint**:
+  AutomaticSize **Y** → children `SizeConstraint = RelativeXX`; **X** → `RelativeYY`; **XY** → `RelativeXY`.
+- UIListLayout Padding inside AutomaticSize can break → use thin invisible spacer frames (or add dividers from code).
+- With AutomaticSize Y, UIPadding Top/Bottom may not apply → invisible spacer frames at top/bottom
+  (AutomaticSize X → spacers left/right).
+
+## 13. ScrollingFrame (Docs)
+- Empty space / cut-off items come from a fixed CanvasSize like `{0,0},{2,0}`.
+- Fix: `CanvasSize = {0,0},{0,0}` + `AutomaticCanvasSize = Y` (X for horizontal lists), items laid out by a
+  UIListLayout/UIGridLayout with Scale sizes + ARC per the grid rule (§10).
