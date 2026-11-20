@@ -240,6 +240,9 @@ local function buildCodes()
 end
 
 function Hud:Start()
+	if not Config.KitHud then
+		return
+	end
 	local modules = ReplicatedStorage:WaitForChild("Modules", 10)
 	local module = modules and modules:WaitForChild("UIKit", 10)
 	if not module then

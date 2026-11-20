@@ -37,8 +37,14 @@ local function buildTemplate()
 	for id, info in Config.Currencies do
 		currencies[id] = info.Start or 0
 	end
+	local settings = {}
+	for _, setting in Config.Settings do
+		settings[setting.Id] = setting.Default
+	end
 	local template = {
 		Currencies = currencies,
+		Settings = settings,
+		Tutorial = 1,
 		Owned = {},
 		Passes = {},
 		Daily = { Day = 1, LastClaimDay = 0 },

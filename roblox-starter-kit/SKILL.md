@@ -82,6 +82,29 @@ Codes live server-only in `Services.Codes.CodesConfig`: `CODE = { Coins = 100, E
   returning `{ Success, Message }`.
 - `Analytics:Funnel / FunnelOnce / ResetFunnel / Onboarding / Custom / Economy`.
 
+## Settings, SFX, UIShine, Tutorial, Windows (v1)
+Config: `Settings` (toggles `{ Id, Name, Default }`, saved in `Data.Settings`), `SettingsWindow`
+(frame name), `Sounds` (`Name = { Id, Volume }`, empty Id = silent), `Music` (playlist), `Combo`,
+`Shine` + `ShinePresets` (Soft / Sharp / Double), `Tutorial` (`UiFolder`, `AssetsFolder`, `Steps`, `Reward`).
+- **Windows**: any GuiButton with attribute `OpenWindow = "FrameName"` toggles that frame (one open
+  at a time, small pop). A button named `CloseBtn` closes the window it sits in. `Windows:Open/Close/
+  Toggle/IsOpen/Get`, `Windows.Changed(name, open)`.
+- **Settings**: fills the game's settings frame from its `ScrollingFrame.ToggleTemplate`
+  (`SettingName`, `OnBtn`/`OffBtn`), hides the other demo rows. Built-ins: `Music`, `Sounds` mute the
+  `Music`/`SFX` SoundGroups; `Shine` hides shines. `Settings:Get/Set/OnChanged`. Server validates (bool only).
+- **Sfx**: `Sfx:Play(name, pitch?)`, `Sfx:Combo(name)` (+1 semitone per call inside `Combo.Window`,
+  capped at `Combo.Max`), click sound on every GuiButton (attribute `NoClick` to skip), coin combo
+  on every currency gain. Sounds go through `SoundService.SFX` / `Music` groups.
+- **UIShine**: tag a GuiObject `Shine` (attributes `ShinePreset`, `ShineAngle`, `ShineWidth`,
+  `ShineTransparency`, `ShineLoopDuration`, `ShineDelay`, `ShineColor`) or call `UIShine.Apply(obj, opts)`.
+  A white frame with a moving UIGradient band; copies the target's UICorner. Replaces the UIKit shine.
+- **Tutorial**: step index lives in `Data.Tutorial` (resumes after rejoin); the server moves it only
+  forward, one step at a time, and checks `Zone` steps by distance. Step types: `Text` (Duration),
+  `Button` (GuiObject with attribute `TutorialTarget = Target`), `Window` (frame opened), `Zone`
+  (`workspace.<Part>`, Radius). Visuals reuse the owner's TutorialSystem UI (Information typewriter,
+  Highlight, Arrow) and assets (TutorialBeam, Arrow mesh) when `UiFolder`/`AssetsFolder` exist, with
+  simple fallbacks otherwise. Reward granted once at the end; each step logs an onboarding funnel step.
+
 ## Client API
 - `PlayerData:Get(path, fallback)`, `:Watch(path, fn(value))` (fires now and on every change of that
   path or anything inside it), `:Wait()`, `:IsReady()`.
@@ -110,8 +133,8 @@ Codes live server-only in `Services.Codes.CodesConfig`: `CODE = { Coins = 100, E
   `ReplicaServer.NewReadyPlayer` — keep that.
 
 ## Not in v0 (planned v1)
-Rebirth, spin (1 h), 3-of-10 challenges, invite reward, SFX with rising pitch, onboarding/tutorial,
-UIShine, settings, generic QA prepublish check, UIMotion hover/open animations on the HUD.
+Rebirth, spin (1 h), daily challenges (3 random of 10), invite reward, UIMotion hover/open animations
+on the HUD. Settings, SFX, UIShine and Tutorial are done and tested (2026-11-20).
 
 ## Частые ошибки (никогда)
 - Writing to `profile.Data` instead of `DataService:Set` (client never sees it).

@@ -58,6 +58,49 @@ Config.Playtime = {
 	{ Id = "5", Time = 900, Reward = { Gems = 3 } },
 }
 
+Config.KitHud = true
+
+Config.Settings = {
+	{ Id = "Music", Name = "Music", Default = true },
+	{ Id = "Sounds", Name = "Sounds", Default = true },
+	{ Id = "Shine", Name = "Shine Effects", Default = true },
+}
+
+Config.SettingsWindow = "SettingsUI"
+
+Config.Sounds = {
+	Click = { Id = "", Volume = 0.4 },
+	Coin = { Id = "", Volume = 0.5 },
+	Purchase = { Id = "", Volume = 0.6 },
+	Error = { Id = "", Volume = 0.5 },
+	Step = { Id = "", Volume = 0.5 },
+	Complete = { Id = "", Volume = 0.7 },
+}
+
+Config.Music = {}
+
+Config.Combo = { Window = 0.8, Step = 1, Max = 12 }
+
+Config.Shine = { Preset = "Soft", Angle = 25, LoopDuration = 0.8, Delay = 2.5, Color = Color3.new(1, 1, 1) }
+
+Config.ShinePresets = {
+	Soft = { Width = 0.25, Transparency = 0.3 },
+	Sharp = { Width = 0.12, Transparency = 0.1 },
+	Double = { Width = 0.08, Transparency = 0.15, Double = true },
+}
+
+Config.Tutorial = {
+	UiFolder = "Modules.Tutorial.UI",
+	AssetsFolder = "Modules.Tutorial.ReplicatedStorage.Assets",
+	StartDelay = 2,
+	Reward = { Coins = 100 },
+	Steps = {
+		{ Id = "Welcome", Type = "Text", Text = "Welcome! Let's get started.", Duration = 3 },
+		{ Id = "OpenShop", Type = "Button", Target = "Shop", Text = "Open the shop" },
+		{ Id = "Walk", Type = "Zone", Part = "TutorialPad", Radius = 8, Text = "Walk to the arrow" },
+	},
+}
+
 function Config.GetPlaytime(id: string)
 	for _, entry in Config.Playtime do
 		if entry.Id == id then
