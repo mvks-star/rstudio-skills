@@ -1,6 +1,6 @@
 local Players = game:GetService("Players")
 
-local ORDER = { "PlayerData", "Windows", "Sfx", "Settings", "UIShine", "Tutorial", "Hud" }
+local ORDER = { "PlayerData", "Windows", "Sfx", "Settings", "UIShine", "Tutorial", "Hud", "Spin" }
 
 local function collect(folder: Instance?, order: { string }?)
 	local list = {}

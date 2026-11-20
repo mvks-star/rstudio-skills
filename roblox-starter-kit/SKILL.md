@@ -105,6 +105,25 @@ Config: `Settings` (toggles `{ Id, Name, Default }`, saved in `Data.Settings`), 
   Highlight, Arrow) and assets (TutorialBeam, Arrow mesh) when `UiFolder`/`AssetsFolder` exist, with
   simple fallbacks otherwise. Reward granted once at the end; each step logs an onboarding funnel step.
 
+## Spin wheel
+- Spins are a currency (`Config.Currencies.Spins`, `Start = 1` = first spin free), so products,
+  codes, daily days and rewards can give `{ Spins = 3 }`. Packs: `Config.Products.Spins3/Spins9`.
+- One free spin every `Config.Spin.FreeEvery` seconds (`Data.Spin.NextFree`, checked on join and
+  every 15 s; offline time gives at most one).
+- Server picks the slice by `Weight`, spends 1 spin and grants the reward in the same call
+  (`RemoteBank.Spin` → `{ Success, Index, Message }`). Never let the client "claim" a reward.
+- Client fills the game's wheel frame by names in `Config.Spin` (`Window`, `Wheel` with slices named
+  `1..N` holding `Amount` / `Percentage` / `Icon`, `Arrow`, `Dim`, `SpinButton` with `Title` / `Info`,
+  `Products` = button path → product key). Animation: quint spin to the server's slice, tick SFX
+  and arrow wobble per slice, FOV punch, dim. `RewardScreen` (optional module in PlayerGui with
+  `.Show({ icon, display })`) or a notification after 2 s. GuiObjects with attribute
+  `BadgeFor = "Spins"` show while the player has spins. Keep slice names short (they are small).
+
+## Buttons from bought UI packs
+Many packs set `Active = false` on buttons: then `Activated` never fires. Kit code binds through
+`Path.OnPress(button, fn)` (Activated, or MouseButton1Click when not Active). Use it for any button
+the kit did not create.
+
 ## Client API
 - `PlayerData:Get(path, fallback)`, `:Watch(path, fn(value))` (fires now and on every change of that
   path or anything inside it), `:Wait()`, `:IsReady()`.

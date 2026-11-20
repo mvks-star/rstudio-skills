@@ -1,6 +1,6 @@
 local ServerScriptService = game:GetService("ServerScriptService")
 
-local ORDER = { "Analytics", "DataService", "Economy", "Marketplace", "Shop", "Daily", "Playtime", "Codes", "Settings", "Tutorial" }
+local ORDER = { "Analytics", "DataService", "Economy", "Marketplace", "Shop", "Daily", "Playtime", "Codes", "Settings", "Tutorial", "Spin" }
 
 local function collect(folder: Instance?, order: { string }?)
 	local list = {}

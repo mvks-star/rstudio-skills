@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Kit"):WaitForChild("Config"))
+local Path = require(ReplicatedStorage:WaitForChild("Kit"):WaitForChild("Path"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 
 local Sfx = {}
@@ -94,7 +95,7 @@ local function bindClick(button: Instance)
 		return
 	end
 	button:SetAttribute("KitClickBound", true)
-	button.Activated:Connect(function()
+	Path.OnPress(button, function()
 		Sfx:Play("Click")
 	end)
 end

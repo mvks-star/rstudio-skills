@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Kit = ReplicatedStorage:WaitForChild("Kit")
 local Config = require(Kit:WaitForChild("Config"))
+local Path = require(Kit:WaitForChild("Path"))
 local RemoteBank = require(Kit:WaitForChild("RemoteBank"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
@@ -98,7 +99,7 @@ local function build(window: GuiObject)
 		for _, name in { "OnBtn", "OffBtn" } do
 			local button = row:FindFirstChild(name, true)
 			if button and button:IsA("GuiButton") then
-				button.Activated:Connect(function()
+				Path.OnPress(button, function()
 					Settings:Set(setting.Id, not Settings:Get(setting.Id))
 				end)
 			end

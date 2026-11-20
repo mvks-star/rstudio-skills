@@ -1,5 +1,8 @@
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+
+local Path = require(ReplicatedStorage:WaitForChild("Kit"):WaitForChild("Path"))
 
 local Windows = {}
 
@@ -78,12 +81,12 @@ local function bind(button: Instance)
 	local target = button:GetAttribute("OpenWindow")
 	if target then
 		button:SetAttribute("KitWindowBound", true)
-		button.Activated:Connect(function()
+		Path.OnPress(button, function()
 			Windows:Toggle(target)
 		end)
-	elseif button.Name == "CloseBtn" then
+	elseif button.Name == "CloseBtn" or button.Name == "CloseButton" then
 		button:SetAttribute("KitWindowBound", true)
-		button.Activated:Connect(function()
+		Path.OnPress(button, function()
 			local node = button.Parent
 			while node and not opened[node] do
 				node = node.Parent

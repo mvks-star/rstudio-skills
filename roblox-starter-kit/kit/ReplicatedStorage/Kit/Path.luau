@@ -31,4 +31,11 @@ function Path.FindTagged(root: Instance, attribute: string, value: any): GuiObje
 	return nil
 end
 
+function Path.OnPress(button: GuiButton, callback: () -> ()): RBXScriptConnection
+	if button.Active then
+		return button.Activated:Connect(callback)
+	end
+	return button.MouseButton1Click:Connect(callback)
+end
+
 return Path

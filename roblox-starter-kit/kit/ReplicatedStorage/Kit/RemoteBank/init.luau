@@ -7,5 +7,6 @@ return {
 	RedeemCode = TypedRemote.func("RedeemCode"),
 	SetSetting = TypedRemote.func("SetSetting"),
 	TutorialStep = TypedRemote.func("TutorialStep"),
+	Spin = TypedRemote.func("Spin"),
 	Notify = TypedRemote.event("Notify"),
 }

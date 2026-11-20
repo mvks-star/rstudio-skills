@@ -278,7 +278,7 @@ local function run(index: number)
 		end
 		pointAt(target)
 		if target:IsA("GuiButton") then
-			local connection = target.Activated:Connect(done)
+			local connection = Path.OnPress(target, done)
 			table.insert(cleanup, function()
 				connection:Disconnect()
 			end)

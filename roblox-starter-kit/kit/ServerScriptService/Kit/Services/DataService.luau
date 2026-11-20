@@ -45,6 +45,7 @@ local function buildTemplate()
 		Currencies = currencies,
 		Settings = settings,
 		Tutorial = 1,
+		Spin = { NextFree = 0 },
 		Owned = {},
 		Passes = {},
 		Daily = { Day = 1, LastClaimDay = 0 },

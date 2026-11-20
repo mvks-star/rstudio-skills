@@ -7,6 +7,7 @@ Config.DataStore = "PlayerData_v1"
 Config.Currencies = {
 	Coins = { Name = "Coins", Icon = PLACEHOLDER, Start = 0, Color = Color3.fromRGB(255, 214, 64) },
 	Gems = { Name = "Gems", Icon = PLACEHOLDER, Start = 0, Color = Color3.fromRGB(120, 200, 255) },
+	Spins = { Name = "Spins", Icon = PLACEHOLDER, Start = 1, Color = Color3.fromRGB(255, 120, 200) },
 }
 
 Config.CurrencyOrder = { "Coins", "Gems" }
@@ -36,6 +37,31 @@ Config.Products = {
 	Coins2 = { Id = 0, Name = "1,500 Coins", Reward = { Coins = 1500 }, Tag = "POPULAR" },
 	Gems1 = { Id = 0, Name = "10 Gems", Reward = { Gems = 10 } },
 	Donate = { Id = 0, Name = "Donate", Donation = true },
+	Spins3 = { Id = 0, Name = "3 Spins", Reward = { Spins = 3 } },
+	Spins9 = { Id = 0, Name = "9 Spins", Reward = { Spins = 9 } },
+}
+
+Config.Spin = {
+	Currency = "Spins",
+	FreeEvery = 3600,
+	Duration = 5,
+	Window = "SpinWheel",
+	Wheel = "Spin",
+	Arrow = "Arrow",
+	Dim = "Black",
+	SpinButton = "Buttons.Spin",
+	Products = { ["Buttons.3Spins"] = "Spins3", ["Buttons.9Spins"] = "Spins9" },
+	RewardScreen = "RewardScreen",
+	Rewards = {
+		{ Name = "100 Coins", Reward = { Coins = 100 }, Weight = 30 },
+		{ Name = "250 Coins", Reward = { Coins = 250 }, Weight = 20 },
+		{ Name = "2 Gems", Reward = { Gems = 2 }, Weight = 15 },
+		{ Name = "500 Coins", Reward = { Coins = 500 }, Weight = 12 },
+		{ Name = "5 Gems", Reward = { Gems = 5 }, Weight = 10 },
+		{ Name = "+1 Spin", Reward = { Spins = 1 }, Weight = 8 },
+		{ Name = "Crown", Reward = { Item = "Crown" }, Weight = 4 },
+		{ Name = "2,500 Coins", Reward = { Coins = 2500 }, Weight = 1 },
+	},
 }
 
 Config.Daily = {
@@ -75,6 +101,8 @@ Config.Sounds = {
 	Error = { Id = "", Volume = 0.5 },
 	Step = { Id = "", Volume = 0.5 },
 	Complete = { Id = "", Volume = 0.7 },
+	Tick = { Id = "", Volume = 0.4 },
+	Chosen = { Id = "", Volume = 0.7 },
 }
 
 Config.Music = {}
