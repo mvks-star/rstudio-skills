@@ -1,0 +1,70 @@
+local PLACEHOLDER = "rbxassetid://121789793513013"
+
+local Config = {}
+
+Config.DataStore = "PlayerData_v1"
+
+Config.Currencies = {
+	Coins = { Name = "Coins", Icon = PLACEHOLDER, Start = 0, Color = Color3.fromRGB(255, 214, 64) },
+	Gems = { Name = "Gems", Icon = PLACEHOLDER, Start = 0, Color = Color3.fromRGB(120, 200, 255) },
+}
+
+Config.CurrencyOrder = { "Coins", "Gems" }
+
+Config.Leaderstats = { "Coins" }
+
+Config.Data = {
+	Wins = 0,
+}
+
+Config.FriendBonus = { PerFriend = 0.1, Max = 0.2 }
+
+Config.Shop = {
+	Sword = { Name = "Sword", Currency = "Coins", Price = 100, Icon = PLACEHOLDER, Order = 1 },
+	Shield = { Name = "Shield", Currency = "Coins", Price = 250, Icon = PLACEHOLDER, Order = 2 },
+	Crown = { Name = "Crown", Currency = "Gems", Price = 10, Icon = PLACEHOLDER, Order = 3 },
+}
+
+Config.Migrations = {}
+
+Config.Gamepasses = {
+	VIP = { 0 },
+}
+
+Config.Products = {
+	Coins1 = { Id = 0, Name = "500 Coins", Reward = { Coins = 500 } },
+	Coins2 = { Id = 0, Name = "1,500 Coins", Reward = { Coins = 1500 }, Tag = "POPULAR" },
+	Gems1 = { Id = 0, Name = "10 Gems", Reward = { Gems = 10 } },
+	Donate = { Id = 0, Name = "Donate", Donation = true },
+}
+
+Config.Daily = {
+	Days = {
+		{ Coins = 50 },
+		{ Coins = 100 },
+		{ Gems = 2 },
+		{ Coins = 250 },
+		{ Gems = 5 },
+		{ Coins = 500 },
+		{ Gems = 10, Coins = 1000 },
+	},
+}
+
+Config.Playtime = {
+	{ Id = "1", Time = 60, Reward = { Coins = 25 } },
+	{ Id = "2", Time = 180, Reward = { Coins = 75 } },
+	{ Id = "3", Time = 360, Reward = { Gems = 1 } },
+	{ Id = "4", Time = 600, Reward = { Coins = 250 } },
+	{ Id = "5", Time = 900, Reward = { Gems = 3 } },
+}
+
+function Config.GetPlaytime(id: string)
+	for _, entry in Config.Playtime do
+		if entry.Id == id then
+			return entry
+		end
+	end
+	return nil
+end
+
+return Config
