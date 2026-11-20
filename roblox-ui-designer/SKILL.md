@@ -51,7 +51,7 @@ when designing a new screen type.
 3b. **References before building (mandatory).** No reference from the user → first look on
    **https://ui-resources.com/** (the owner's go-to library of Roblox UI resources; its Tips/Docs are
    condensed in `reference/ui-resources-tips.md` — read it before choosing colours) for a matching
-   screen/kit/style, then the local `reference/` gallery, then `roblox-image-gen` for a theme board.
+   screen/kit/style, then YouTube UI showcases / X posts of similar top games (grab frames), then the local `reference/` gallery, then `roblox-image-gen` for a theme board.
    Don't hunt random sites. Show the user the 1-3 picks and build from the chosen one.
 4. **Pick the theme and colours**: `K.SetTheme("Studs" | "Bright" | customTable)` BEFORE building.
    Every colour slot takes a colour spec — role (`"Primary"`), palette name, ONE base colour
