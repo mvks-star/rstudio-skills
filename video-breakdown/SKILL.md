@@ -47,7 +47,27 @@ Output in `outdir` (default `breakdown-<name>`):
 2. `breakdown.pl` → read `sheet.jpg` + `events.json` (open `window-N.jpg` only for windows that matter).
 3. Write the beat sheet: phase → time range → what happens → colours → which Roblox tools
    (ParticleEmitter, Beam, Trail, MeshPart flipbook, Highlight, TweenService, camera shake).
-4. Build with the matching skill; compare side by side; note what worked as a rule in that skill.
+4. Build with the matching skill; compare side by side (below); note what worked as a rule in that skill.
+
+## Compare loop (video, not screenshots)
+The effect must be driven by one clock: `fx:Render(t)` sets everything from `t` (see `examples/IceSlam.luau`).
+1. Reference frames at the key moments: `refdir/<ms>.png` + `refdir/bg.png` (frame 0, no effect).
+2. Studio: put `examples/IceRecorder.luau` in ReplicatedStorage, start Play, then in the Client:
+   `require(ReplicatedStorage.__IceRecorder)("prepare")` → `video_capture` start →
+   `require(...)()` → `video_capture` stop. It pins the camera every frame (`BindToRenderStep`, the player
+   camera resets a plain Scriptable camera), shows black between segments: background, each moment held 0.4 s,
+   then the effect once in real time.
+3. `perl scripts/vcompare.pl <video> <outdir> <refdir> [ms,...]` (ffmpeg from `$FFMPEG` or PATH) finds the lit
+   segments, crops to the reference aspect and prints per moment: added light, coverage, centre, spread,
+   average colour and saturation for ref / ours / live, plus one `sheet.jpg` (ref | ours pairs).
+4. Read the numbers first, the sheet only when a number is off. Fix the 3 biggest gaps, patch the module in Edit
+   (`multi_edit`, only the diff), Play, record again. Stop when every moment is within ~30 %.
+5. Only then the click test.
+
+Pitfalls seen on IceSlam: the scene can render empty for a few seconds (brightness ~38) — `vcompare` treats it
+as dark, re-record if segments are missing. `PreloadAsync` with string ids reports Failure from MCP code while
+the images do load. A BillboardGui glow is cut by the ground: push it to the camera with `StudsOffset`
+(Z = half its size); `AlwaysOnTop` hid it instead. Check each texture once (3 boards, 1 frame) before tuning.
 
 ## Known limits (v0)
 - No camera-shake (K) or size-change (T) detection yet; motion is approximated by frame difference.

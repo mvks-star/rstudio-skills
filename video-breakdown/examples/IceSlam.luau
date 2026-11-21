@@ -1,51 +1,97 @@
-local Debris = game:GetService("Debris")
+local ContentProvider = game:GetService("ContentProvider")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 
 local IceSlam = {}
+IceSlam.__index = IceSlam
 
 local TEX = {
-	Ring = "rbxassetid://126034245450101",
-	FrostMist = "rbxassetid://125731804949428",
-	CrystalMist = "rbxassetid://18451844545",
-	Shard = "rbxassetid://73183723808058",
-	Star = "rbxassetid://90431684950883",
-	Frost = "rbxassetid://133177921955501",
+	Glow = "rbxassetid://867619398",
+	Haze = "rbxassetid://14248735103",
+	Crack = "rbxassetid://93520831389146",
+	Star = "rbxassetid://8120666025",
 }
 
-local COLOR = {
-	Deep = Color3.fromRGB(52, 112, 196),
-	Body = Color3.fromRGB(128, 186, 228),
-	Tip = Color3.fromRGB(236, 247, 255),
-	Frost = Color3.fromRGB(205, 228, 240),
-	Glow = Color3.fromRGB(210, 238, 255),
+task.spawn(function()
+	local list = {}
+	for _, id in TEX do
+		table.insert(list, id)
+	end
+	local ok, err = pcall(ContentProvider.PreloadAsync, ContentProvider, list)
+	if not ok then
+		warn("[IceSlam] preload failed: " .. tostring(err))
+	end
+end)
+
+local C = {
+	White = Color3.fromRGB(240, 250, 255),
+	Ice = Color3.fromRGB(25, 85, 255),
+	IceLight = Color3.fromRGB(95, 160, 255),
+	Core = Color3.fromRGB(215, 240, 255),
+	Glow = Color3.fromRGB(150, 205, 255),
+	Frost = Color3.fromRGB(225, 242, 255),
 }
 
-IceSlam.Settings = {
-	Spikes = 10,
-	Radius = 3.4,
-	MinHeight = 2.6,
-	MaxHeight = 5,
-	WindUp = 0.45,
-	Hold = 0.6,
-	BreakSpread = 0.16,
-	Linger = 1.1,
-	FadeOut = 0.6,
-	Shake = 0.2,
-	ShardGravity = 62,
+IceSlam.Timing = {
+	Length = 3,
+	Hit = 0.566,
+	Grow = 0.09,
+	Cool = 0.72,
+	Shatter = 1.3,
+	ShatterSpread = 0.08,
+	FrostEnd = 2.7,
+	ShardGravity = 30,
+}
+
+IceSlam.Shape = {
+	Spikes = 14,
+	Inner = 0.9,
+	Outer = 3.2,
+	MinHeight = 2.4,
+	MaxHeight = 3.8,
+	CenterHeight = 4.4,
+	Shards = 40,
+	PreRing = 3.4,
+	ImpactRing = { 1.6, 6.4 },
+	Frost = 7.5,
+	Debris = 28,
 }
 
 local PEAK = Vector3.new(1, 0, -1)
+local PPS = 40
 
-local function seq(points)
-	local keys = {}
-	for _, point in points do
-		table.insert(keys, NumberSequenceKeypoint.new(point[1], point[2]))
-	end
-	return NumberSequence.new(keys)
+local function clamp01(x)
+	return math.clamp(x, 0, 1)
 end
 
-local function noPhysics(part: BasePart)
+local function lerp(a, b, x)
+	return a + (b - a) * x
+end
+
+local function k(t, a, b)
+	return clamp01((t - a) / (b - a))
+end
+
+local function outCubic(x)
+	return 1 - (1 - x) ^ 3
+end
+
+local function outBack(x)
+	local c1 = 1.7
+	local c3 = c1 + 1
+	return 1 + c3 * (x - 1) ^ 3 + c1 * (x - 1) ^ 2
+end
+
+local function bump(t, a, peak, b)
+	if t <= a or t >= b then
+		return 0
+	end
+	if t < peak then
+		return (t - a) / (peak - a)
+	end
+	return 1 - (t - peak) / (b - peak)
+end
+
+local function anchored(part: BasePart)
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanQuery = false
@@ -53,338 +99,340 @@ local function noPhysics(part: BasePart)
 	part.CastShadow = false
 end
 
-local function emitter(parent: Instance, props)
-	local e = Instance.new("ParticleEmitter")
-	e.Enabled = false
-	e.Rate = 0
-	e.LightInfluence = 0
-	for key, value in props do
-		e[key] = value
-	end
-	e.Parent = parent
-	return e
+local function flat(folder: Instance, name: string)
+	local part = Instance.new("Part")
+	part.Name = name
+	anchored(part)
+	part.Transparency = 1
+	part.Size = Vector3.new(1, 0.05, 1)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Top
+	gui.LightInfluence = 0
+	gui.Brightness = 2
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = PPS
+	gui.Parent = part
+	part.Parent = folder
+	return part, gui
 end
 
-local function folder(): Folder
-	local found = workspace:FindFirstChild("IceSlamFX")
-	if found then
-		return found
+local function ringElement(folder: Instance, name: string)
+	local part, gui = flat(folder, name)
+	local strokes = {}
+	for i = 1, 2 do
+		local frame = Instance.new("Frame")
+		frame.BackgroundTransparency = 1
+		frame.AnchorPoint = Vector2.new(0.5, 0.5)
+		frame.Position = UDim2.fromScale(0.5, 0.5)
+		frame.Size = UDim2.fromScale(0.8, 0.8)
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(1, 0)
+		corner.Parent = frame
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = if i == 1 then C.White else C.Glow
+		stroke.Parent = frame
+		frame.Parent = gui
+		strokes[i] = stroke
 	end
-	local f = Instance.new("Folder")
-	f.Name = "IceSlamFX"
-	f.Parent = workspace
-	return f
+	return { Part = part, Stroke = strokes[1], Halo = strokes[2] }
 end
 
-local function pyramid(model: Model, base: CFrame, height: number, width: number, colorA: Color3, colorB: Color3)
-	local half = width / 2
-	for i = 0, 3 do
-		local wedge = Instance.new("CornerWedgePart")
-		noPhysics(wedge)
-		wedge.Material = Enum.Material.SmoothPlastic
-		wedge.Size = Vector3.new(half, height, half)
-		wedge.Color = if i % 2 == 0 then colorA else colorB
-		local offset = -Vector3.new(PEAK.X * half / 2, -height / 2, PEAK.Z * half / 2)
-		wedge.CFrame = base * CFrame.Angles(0, math.rad(90 * i), 0) * CFrame.new(offset)
-		wedge.Parent = model
-	end
-end
-
-local function crystal(height: number, width: number, simple: boolean?): Model
-	local model = Instance.new("Model")
-	model.Name = "Crystal"
-	pyramid(model, CFrame.new(), height, width, COLOR.Deep, COLOR.Body)
-	if simple then
-		model.WorldPivot = CFrame.new()
-		return model
-	end
-	local tipHeight = height * 0.24
-	pyramid(model, CFrame.new(0, height - tipHeight - 0.02, 0), tipHeight + 0.02, width * 0.24 + 0.02, COLOR.Tip, COLOR.Body)
-	model.WorldPivot = CFrame.new()
-	return model
-end
-
-local function shake(strength: number, duration: number)
-	local camera = workspace.CurrentCamera
-	if not camera or strength <= 0 then
+local function setRing(r, origin: Vector3, radius: number, thickness: number, transparency: number)
+	if transparency >= 1 or radius <= 0.01 then
+		r.Stroke.Transparency = 1
+		r.Halo.Transparency = 1
 		return
 	end
-	local started = os.clock()
-	local connection
-	connection = RunService.RenderStepped:Connect(function()
-		local alpha = (os.clock() - started) / duration
-		if alpha >= 1 then
-			connection:Disconnect()
-			return
-		end
-		local power = strength * (1 - alpha)
-		camera.CFrame *= CFrame.new((math.random() - 0.5) * power, (math.random() - 0.5) * power, 0)
-	end)
+	local size = (radius / 0.4) + thickness * 4
+	r.Part.Size = Vector3.new(size, 0.05, size)
+	r.Part.CFrame = CFrame.new(origin + Vector3.new(0, 0.06, 0))
+	r.Stroke.Thickness = math.max(thickness * PPS, 1)
+	r.Stroke.Transparency = transparency
+	r.Halo.Thickness = math.max(thickness * 1.8 * PPS, 2)
+	r.Halo.Transparency = 0.85 + 0.15 * transparency
 end
 
-function IceSlam.Play(position: Vector3, opts)
-	opts = opts or {}
-	local s = IceSlam.Settings
-	local speed = math.clamp(opts.speed or 1, 0.05, 4)
-	local scale = opts.scale or 1
-	local timeScale = math.min(speed, 1)
-	local hitTime = s.WindUp
-	local breakTime = s.WindUp + s.Hold
-	local endTime = breakTime + s.BreakSpread + s.Linger
-	local fxFolder = folder()
+local function imageElement(folder: Instance, name: string, image: string)
+	local part, gui = flat(folder, name)
+	local label = Instance.new("ImageLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Image = image
+	label.Parent = gui
+	return { Part = part, Image = label }
+end
 
-	local function at(t: number, fn)
-		task.delay(t / speed, fn)
+local function setImage(e, origin: Vector3, size: number, transparency: number, color: Color3, rotation: number)
+	e.Image.ImageTransparency = transparency
+	if transparency >= 1 then
+		return
 	end
-	local function tween(object: Instance, time: number, style, direction, props)
-		local t = TweenService:Create(object, TweenInfo.new(time / speed, style, direction), props)
-		t:Play()
-		return t
+	e.Part.Size = Vector3.new(math.max(size, 0.05), 0.05, math.max(size, 0.05))
+	e.Part.CFrame = CFrame.new(origin + Vector3.new(0, 0.04, 0)) * CFrame.Angles(0, rotation, 0)
+	e.Image.ImageColor3 = color
+end
+
+local function spriteElement(folder: Instance, adornee: BasePart, image: string)
+	local gui = Instance.new("BillboardGui")
+	gui.Adornee = adornee
+	gui.LightInfluence = 0
+	gui.Brightness = 2
+	gui.Size = UDim2.fromScale(1, 1)
+	local label = Instance.new("ImageLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Image = image
+	label.Parent = gui
+	gui.Parent = folder
+	return { Gui = gui, Image = label }
+end
+
+local function setSprite(s, offset: Vector3, size: number, transparency: number, color: Color3, rotation: number?)
+	s.Gui.Enabled = transparency < 1 and size > 0.01
+	if not s.Gui.Enabled then
+		return
 	end
+	s.Gui.StudsOffsetWorldSpace = offset
+	s.Gui.StudsOffset = Vector3.new(0, 0, size * 0.5)
+	s.Gui.Size = UDim2.fromScale(size, size)
+	s.Image.ImageTransparency = transparency
+	s.Image.ImageColor3 = color
+	s.Image.Rotation = rotation or 0
+end
+
+local function pyramidParts(list, base: CFrame, height: number, width: number, toneA: string, toneB: string)
+	local half = width / 2
+	for i = 0, 3 do
+		local offset = -Vector3.new(PEAK.X * half / 2, -height / 2, PEAK.Z * half / 2)
+		local rel = base * CFrame.Angles(0, math.rad(90 * i), 0) * CFrame.new(offset)
+		table.insert(list, { Size = Vector3.new(half, height, half), Rel = rel, Tone = if i % 2 == 0 then toneA else toneB })
+	end
+end
+
+function IceSlam.new(origin: Vector3, opts)
+	opts = opts or {}
+	local self = setmetatable({}, IceSlam)
+	local rng = Random.new(opts.seed or 7)
+	local shape = IceSlam.Shape
+	self.Origin = origin
+	self.Scale = opts.scale or 1
+
+	local folder = Instance.new("Folder")
+	folder.Name = "IceSlam"
+	self.Folder = folder
 
 	local root = Instance.new("Part")
-	root.Name = "IceSlam"
-	noPhysics(root)
+	root.Name = "Root"
+	anchored(root)
 	root.Transparency = 1
-	root.Size = Vector3.one
-	root.CFrame = CFrame.new(position)
-	local ground = Instance.new("Attachment")
-	ground.Position = Vector3.new(0, 0.05, 0)
-	ground.Parent = root
-	local center = Instance.new("Attachment")
-	center.Position = Vector3.new(0, 0.8 * scale, 0)
-	center.Parent = root
-	local light = Instance.new("PointLight")
-	light.Color = COLOR.Glow
-	light.Range = 12 * scale
-	light.Brightness = 0
-	light.Shadows = false
-	light.Parent = center
+	root.Size = Vector3.one * 0.2
+	root.CFrame = CFrame.new(origin)
+	root.Parent = folder
+	self.Root = root
 
-	local function flatEmitter(props)
-		props.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
-		props.EmissionDirection = Enum.NormalId.Top
-		props.Speed = NumberRange.new(0.01)
-		props.TimeScale = timeScale
-		return emitter(ground, props)
-	end
+	self.PreRing = ringElement(folder, "PreRing")
+	self.ImpactRing = ringElement(folder, "ImpactRing")
+	self.Crack = imageElement(folder, "Crack", TEX.Crack)
+	self.Snow = imageElement(folder, "Snow", TEX.Glow)
+	self.Orb = spriteElement(folder, root, TEX.Glow)
+	self.Bloom = spriteElement(folder, root, TEX.Glow)
+	self.Haze = spriteElement(folder, root, TEX.Haze)
+	self.Flash = spriteElement(folder, root, TEX.Glow)
 
-	local closing = flatEmitter({ Texture = TEX.Ring, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, Color = ColorSequence.new(COLOR.Body), LightEmission = 1, Lifetime = NumberRange.new(s.WindUp), Size = seq({ { 0, 9 * scale }, { 1, 1.5 * scale } }), Transparency = seq({ { 0, 1 }, { 0.25, 0.35 }, { 1, 0.1 } }) })
-	local ring = flatEmitter({ Texture = TEX.Ring, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, Color = ColorSequence.new(COLOR.Tip), LightEmission = 1, Lifetime = NumberRange.new(0.55), Size = seq({ { 0, 3 * scale }, { 1, 16 * scale } }), Transparency = seq({ { 0, 0 }, { 0.7, 0.2 }, { 1, 1 } }) })
-	local frost = flatEmitter({ Texture = TEX.Frost, Color = ColorSequence.new(COLOR.Frost), LightEmission = 0.2, Lifetime = NumberRange.new(endTime - hitTime + s.FadeOut), Size = seq({ { 0, 6 * scale }, { 0.04, 10 * scale }, { 1, 10 * scale } }), Transparency = seq({ { 0, 0.05 }, { 0.75, 0.05 }, { 1, 1 } }), Rotation = NumberRange.new(0, 360) })
-	local star = emitter(center, { Texture = TEX.Star, Color = ColorSequence.new(COLOR.Tip), LightEmission = 1, Lifetime = NumberRange.new(0.15), Speed = NumberRange.new(0), Size = seq({ { 0, 14 * scale }, { 1, 4 * scale } }), Transparency = seq({ { 0, 0 }, { 1, 1 } }), Rotation = NumberRange.new(0, 90), TimeScale = timeScale })
-	local mist = emitter(ground, { Texture = TEX.FrostMist, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, Color = ColorSequence.new(COLOR.Tip), LightEmission = 0.15, Lifetime = NumberRange.new(0.9, 1.3), Speed = NumberRange.new(4 * scale, 7 * scale), SpreadAngle = Vector2.new(80, 80), EmissionDirection = Enum.NormalId.Top, Drag = 4, Size = seq({ { 0, 2 * scale }, { 1, 4.5 * scale } }), Transparency = seq({ { 0, 0.35 }, { 1, 1 } }), Rotation = NumberRange.new(0, 360), TimeScale = timeScale })
-	local dust = emitter(center, { Texture = TEX.CrystalMist, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid8x8, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, Color = ColorSequence.new(COLOR.Glow), LightEmission = 0.6, Lifetime = NumberRange.new(0.8), Speed = NumberRange.new(1 * scale, 3 * scale), SpreadAngle = Vector2.new(180, 180), Size = seq({ { 0, 3 * scale }, { 1, 5 * scale } }), Transparency = seq({ { 0, 0.3 }, { 1, 1 } }), TimeScale = timeScale })
-
-	local function burstAt(worldPos: Vector3)
-		local a = Instance.new("Attachment")
-		a.WorldPosition = worldPos
-		a.Parent = root
-		local shards = emitter(a, { Texture = TEX.Shard, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, Color = ColorSequence.new(COLOR.Tip, COLOR.Body), LightEmission = 0.4, Lifetime = NumberRange.new(0.4, 0.7), Speed = NumberRange.new(5 * scale, 10 * scale), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -s.ShardGravity * scale, 0), Size = seq({ { 0, 0.9 * scale }, { 1, 0.3 * scale } }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-200, 200), TimeScale = timeScale })
-		local glint = emitter(a, { Texture = TEX.Star, Color = ColorSequence.new(COLOR.Tip), LightEmission = 1, Lifetime = NumberRange.new(0.12), Speed = NumberRange.new(0), Size = seq({ { 0, 2.6 * scale }, { 1, 0 } }), Rotation = NumberRange.new(0, 90), TimeScale = timeScale })
-		local puff = emitter(a, { Texture = TEX.FrostMist, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, Color = ColorSequence.new(COLOR.Tip), LightEmission = 0.1, Lifetime = NumberRange.new(0.6), Speed = NumberRange.new(1 * scale, 2 * scale), SpreadAngle = Vector2.new(180, 180), Size = seq({ { 0, 1.2 * scale }, { 1, 2.4 * scale } }), Transparency = seq({ { 0, 0.45 }, { 1, 1 } }), TimeScale = timeScale })
-		shards:Emit(6)
-		glint:Emit(1)
-		puff:Emit(1)
-	end
-
-	local leftovers = {}
-	local function keep(part: BasePart)
-		table.insert(leftovers, part)
-	end
-
-	local spikes = {}
-	for i = 0, s.Spikes do
+	self.Spikes = {}
+	local count = shape.Spikes
+	for i = 0, count do
 		local isCenter = i == 0
-		local angle = (i / s.Spikes) * math.pi * 2 + (math.random() - 0.5) * 0.4
+		local angle = (i / count) * math.pi * 2 + rng:NextNumber(-0.3, 0.3)
 		local dir = Vector3.new(math.cos(angle), 0, math.sin(angle))
-		local radius = if isCenter then 0 else s.Radius * (0.45 + math.random() * 0.55) * scale
-		local height = (if isCenter then s.MaxHeight * 1.25 else s.MinHeight + math.random() * (s.MaxHeight - s.MinHeight)) * scale
-		local width = height * (0.28 + math.random() * 0.08)
-		local tilt = if isCenter then math.rad(4) else math.rad(18 + math.random() * 22)
-		local base = position + dir * radius - Vector3.new(0, 0.25 * scale, 0)
-		local pose = CFrame.lookAt(base, base + dir) * CFrame.Angles(-tilt, 0, 0) * CFrame.Angles(0, math.random() * math.pi * 2, 0)
-		table.insert(spikes, { Pose = pose, Height = height, Width = width, Radius = radius, Grow = if isCenter then 0 else 0.012 * i })
+		local radius = if isCenter then 0 else rng:NextNumber(shape.Inner, shape.Outer)
+		local height = if isCenter then shape.CenterHeight else rng:NextNumber(shape.MinHeight, shape.MaxHeight)
+		local width = height * rng:NextNumber(0.26, 0.34)
+		local tilt = if isCenter then math.rad(3) else math.rad(rng:NextNumber(15, 45))
+		local base = dir * radius - Vector3.new(0, 0.2, 0)
+		local pose = CFrame.lookAt(base, base + dir) * CFrame.Angles(-tilt, 0, 0) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
+		local spec = {}
+		pyramidParts(spec, CFrame.new(), height, width, "A", "B")
+		local tip = height * 0.24
+		pyramidParts(spec, CFrame.new(0, height - tip - 0.02, 0), tip + 0.02, width * 0.24 + 0.02, "Tip", "B")
+		local parts = {}
+		for _, p in spec do
+			local wedge = Instance.new("CornerWedgePart")
+			anchored(wedge)
+			wedge.Material = Enum.Material.Neon
+			wedge.Parent = folder
+			table.insert(parts, { Instance = wedge, Size = p.Size, Rel = p.Rel, Tone = p.Tone })
+		end
+		table.insert(self.Spikes, {
+			Pose = pose,
+			Height = height,
+			Center = isCenter,
+			Delay = if isCenter then 0 else rng:NextNumber(0, 0.03),
+			Break = IceSlam.Timing.Shatter + IceSlam.Timing.ShatterSpread * (radius / shape.Outer),
+			Parts = parts,
+		})
 	end
 
-	root.Parent = fxFolder
-
-	local orb = Instance.new("Part")
-	orb.Name = "Comet"
-	noPhysics(orb)
-	orb.Shape = Enum.PartType.Ball
-	orb.Material = Enum.Material.Neon
-	orb.Color = COLOR.Glow
-	orb.Size = Vector3.one * 1.1 * scale
-	orb.CFrame = CFrame.new(position + Vector3.new(0, 9 * scale, 0))
-	local a0 = Instance.new("Attachment")
-	a0.Position = Vector3.new(0, 0.4, 0)
-	a0.Parent = orb
-	local a1 = Instance.new("Attachment")
-	a1.Position = Vector3.new(0, -0.4, 0)
-	a1.Parent = orb
-	local trail = Instance.new("Trail")
-	trail.Attachment0 = a0
-	trail.Attachment1 = a1
-	trail.Color = ColorSequence.new(COLOR.Glow)
-	trail.LightEmission = 1
-	trail.Lifetime = 0.15 / speed
-	trail.Transparency = seq({ { 0, 0.2 }, { 1, 1 } })
-	trail.Parent = orb
-	orb.Parent = fxFolder
-
-	closing:Emit(1)
-	tween(light, s.WindUp, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { Brightness = 0.8 })
-	tween(orb, s.WindUp, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { CFrame = CFrame.new(position + Vector3.new(0, 0.4 * scale, 0)) })
-
-	at(hitTime, function()
-		orb:Destroy()
-		light.Brightness = 3
-		tween(light, 0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { Brightness = 0 })
-		ring:Emit(1)
-		at(0.06, function()
-			ring:Emit(1)
-		end)
-		frost:Emit(1)
-		star:Emit(1)
-		mist:Emit(7)
-		dust:Emit(3)
-		shake(s.Shake * scale, 0.15 / speed)
-
-		local dome = Instance.new("Part")
-		noPhysics(dome)
-		dome.Shape = Enum.PartType.Ball
-		dome.Material = Enum.Material.Neon
-		dome.Color = COLOR.Tip
-		dome.Size = Vector3.one * 2 * scale
-		dome.CFrame = CFrame.new(position)
-		dome.Parent = fxFolder
-		tween(dome, 0.11, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { Size = Vector3.one * 8 * scale, Transparency = 1 })
-		Debris:AddItem(dome, 0.15 / speed)
-
-		for i = 1, 16 do
-			local angle = (i / 16) * math.pi * 2 + math.random() * 0.2
-			local dir = Vector3.new(math.cos(angle), 0, math.sin(angle))
-			local line = Instance.new("Part")
-			noPhysics(line)
-			line.Material = Enum.Material.Neon
-			line.Color = COLOR.Tip
-			local length = (2.5 + math.random() * 2) * scale
-			line.Size = Vector3.new(0.12, 0.12, length) * Vector3.new(scale, scale, 1)
-			local start = position + dir * 1.5 * scale + Vector3.new(0, 0.3 + math.random() * 1.2, 0) * scale
-			line.CFrame = CFrame.lookAt(start, start + dir)
-			line.Parent = fxFolder
-			tween(line, 0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { CFrame = line.CFrame + dir * 6 * scale, Size = Vector3.new(0.02, 0.02, length * 0.3), Transparency = 1 })
-			Debris:AddItem(line, 0.3 / speed)
-		end
-
-		for _, spike in spikes do
-			local model = crystal(spike.Height, spike.Width)
-			model:PivotTo(spike.Pose)
-			model:ScaleTo(0.02)
-			model.Parent = fxFolder
-			spike.Model = model
-			local value = Instance.new("NumberValue")
-			local connection = value:GetPropertyChangedSignal("Value"):Connect(function()
-				if model.Parent then
-					model:ScaleTo(math.max(value.Value, 0.02))
-					model:PivotTo(spike.Pose)
-				end
-			end)
-			task.delay(spike.Grow / speed, function()
-				local t = tween(value, 0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Value = 1 })
-				t.Completed:Once(function()
-					connection:Disconnect()
-					value:Destroy()
-				end)
-			end)
-		end
-
-		for _ = 1, 12 do
-			local angle = math.random() * math.pi * 2
-			local spot = position + Vector3.new(math.cos(angle), 0, math.sin(angle)) * (2 + math.random() * 3.5) * scale
-			local h = (0.35 + math.random() * 0.5) * scale
-			local small = crystal(h, h * 0.45, true)
-			small:PivotTo(CFrame.new(spot - Vector3.new(0, 0.05, 0)) * CFrame.Angles(math.rad(math.random(-25, 25)), math.random() * 6.28, math.rad(math.random(-25, 25))))
-			small.Parent = fxFolder
-			for _, p in small:GetChildren() do
-				keep(p)
-			end
-		end
-	end)
-
-	local maxRadius = s.Radius * scale
-	for _, spike in spikes do
-		local delay = breakTime + s.BreakSpread * (spike.Radius / maxRadius)
-		at(delay, function()
-			local model = spike.Model
-			if not model or not model.Parent then
-				return
-			end
-			for _, p in model:GetChildren() do
-				p.Material = Enum.Material.Neon
-				p.Color = COLOR.Tip
-			end
-			at(0.045, function()
-				model:Destroy()
-				local stump = crystal(spike.Height * (0.24 + math.random() * 0.08), spike.Width)
-				stump:PivotTo(spike.Pose)
-				stump.Parent = fxFolder
-				for _, p in stump:GetChildren() do
-					keep(p)
-				end
-				local up = spike.Pose.UpVector
-				burstAt(spike.Pose.Position + up * spike.Height * 0.55)
-				for k = 1, math.random(3, 7) do
-					local shard = Instance.new("CornerWedgePart")
-					shard.Material = Enum.Material.SmoothPlastic
-					shard.Color = if k % 2 == 0 then COLOR.Body else COLOR.Tip
-					shard.CastShadow = false
-					shard.CanQuery = false
-					shard.CanTouch = false
-					local size = spike.Width * (0.25 + math.random() * 0.2)
-					shard.Size = Vector3.new(size, size * 1.6, size)
-					shard.CFrame = CFrame.new(spike.Pose.Position + up * spike.Height * (0.3 + math.random() * 0.6)) * CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6)
-					shard.Parent = fxFolder
-					local out = (shard.Position - position) * Vector3.new(1, 0, 1)
-					out = if out.Magnitude > 0.01 then out.Unit else Vector3.xAxis
-					shard.AssemblyLinearVelocity = out * (3 + math.random() * 4) * scale + Vector3.new(0, 8 + math.random() * 5, 0) * scale
-					shard.AssemblyAngularVelocity = Vector3.new(math.random(-12, 12), math.random(-12, 12), math.random(-12, 12))
-					local attachment = Instance.new("Attachment")
-					attachment.Parent = shard
-					local lift = Instance.new("VectorForce")
-					lift.Attachment0 = attachment
-					lift.RelativeTo = Enum.ActuatorRelativeTo.World
-					lift.ApplyAtCenterOfMass = true
-					lift.Force = Vector3.new(0, shard.AssemblyMass * (workspace.Gravity - s.ShardGravity), 0)
-					lift.Parent = shard
-					keep(shard)
-				end
-			end)
-		end)
+	self.Shards = {}
+	for i = 1, shape.Shards do
+		local spike = self.Spikes[(i % #self.Spikes) + 1]
+		local up = spike.Pose.UpVector
+		local start = spike.Pose.Position + up * spike.Height * rng:NextNumber(0.2, 0.9)
+		local out = Vector3.new(start.X, 0, start.Z)
+		out = if out.Magnitude > 0.05 then out.Unit else Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1)).Unit
+		local wedge = Instance.new("CornerWedgePart")
+		anchored(wedge)
+		wedge.Material = Enum.Material.Neon
+		local tone = rng:NextNumber()
+		wedge.Color = if tone < 0.3 then C.Ice elseif tone < 0.85 then C.IceLight else C.White
+		local size = rng:NextNumber(0.18, 0.4)
+		wedge.Size = Vector3.new(size, size * 1.6, size)
+		wedge.Transparency = 1
+		wedge.Parent = folder
+		table.insert(self.Shards, {
+			Instance = wedge,
+			Start = start,
+			Velocity = out * rng:NextNumber(1.5, 4) + Vector3.new(0, rng:NextNumber(4, 8), 0),
+			Spin = Vector3.new(rng:NextNumber(-9, 9), rng:NextNumber(-9, 9), rng:NextNumber(-9, 9)),
+			Born = spike.Break + 0.05,
+			Half = size * 0.8,
+		})
 	end
 
-	at(endTime, function()
-		for _, p in leftovers do
-			if p.Parent then
-				tween(p, s.FadeOut, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { Transparency = 1 })
+	self.Debris = {}
+	for _ = 1, shape.Debris do
+		local angle = rng:NextNumber(0, math.pi * 2)
+		local dist = shape.Outer * 0.9 * rng:NextNumber() ^ 0.7
+		local wedge = Instance.new("WedgePart")
+		anchored(wedge)
+		wedge.Material = Enum.Material.Neon
+		wedge.Color = if rng:NextNumber() < 0.7 then C.White else C.IceLight
+		local size = rng:NextNumber(0.15, 0.45)
+		wedge.Size = Vector3.new(size * 0.6, 0.06, size)
+		wedge.Transparency = 1
+		wedge.Parent = folder
+		table.insert(self.Debris, {
+			Instance = wedge,
+			Offset = CFrame.new(math.cos(angle) * dist, 0.03, math.sin(angle) * dist) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0),
+			At = IceSlam.Timing.Shatter + IceSlam.Timing.ShatterSpread * dist / shape.Outer,
+		})
+	end
+
+	self.Stars = {}
+	for _ = 1, 7 do
+		local angle = rng:NextNumber(0, math.pi * 2)
+		local spot = Vector3.new(math.cos(angle), 0, math.sin(angle)) * rng:NextNumber(0.5, 2.4) + Vector3.new(0, rng:NextNumber(0.4, 3), 0)
+		table.insert(self.Stars, { Sprite = spriteElement(folder, root, TEX.Star), Offset = spot, At = rng:NextNumber(0.85, 1.45), Size = rng:NextNumber(0.35, 0.7) })
+	end
+
+	folder.Parent = opts.parent or workspace
+	self:Render(0)
+	return self
+end
+
+function IceSlam:Render(t: number)
+	local tm = IceSlam.Timing
+	local shape = IceSlam.Shape
+	local o = self.Origin
+	local hit = tm.Hit
+
+	local pre = k(t, 0, hit - 0.03)
+	setRing(self.PreRing, o, lerp(shape.PreRing, 0.12, pre ^ 3), lerp(0.05, 0.09, pre), if t < hit - 0.02 then lerp(0.55, 0.05, k(t, 0.15, 0.43)) + 0.5 * k(t, 0.45, hit - 0.02) else 1)
+	setSprite(self.Orb, Vector3.new(0, 0.3, 0), 2 * bump(t, 0.3, 0.43, hit), 1 - 0.9 * bump(t, 0.3, 0.43, hit + 0.02), C.White)
+
+	local ringAge = k(t, hit, hit + 0.35)
+	setRing(self.ImpactRing, o, lerp(shape.ImpactRing[1], shape.ImpactRing[2], 1 - (1 - ringAge) ^ 2), lerp(0.35, 0.03, ringAge ^ 0.5), if t < hit then 1 else lerp(0, 0.25, k(t, hit, hit + 0.12)) + 0.75 * k(t, hit + 0.12, hit + 0.3))
+
+	local bloom = bump(t, hit - 0.06, hit, hit + 0.18)
+	setSprite(self.Bloom, Vector3.new(0, 0.6, 0), 3.2 * bloom, 1 - 0.9 * bloom, C.Glow)
+	local haze = bump(t, hit - 0.04, hit, tm.Cool + 0.1)
+	setSprite(self.Haze, Vector3.new(0, 1.2, 0), 11 * haze, 1 - 0.8 * haze, C.Glow)
+	local flash = bump(t, tm.Shatter - 0.02, tm.Shatter + 0.04, tm.Shatter + 0.25)
+	setSprite(self.Flash, Vector3.new(0, 0.6, 0), 5 * flash, 1 - 0.8 * flash, C.White)
+
+	local frostIn = k(t, hit + 0.03, hit + 0.15)
+	local frostBright = bump(t, tm.Shatter - 0.05, tm.Shatter + 0.1, tm.Shatter + 0.5)
+	local frostOut = k(t, tm.Shatter + 0.3, tm.FrostEnd)
+	local frostT = if frostIn <= 0 then 1 else clamp01(lerp(1, 0.45, frostIn) - 0.5 * frostBright + 0.55 * frostOut)
+	setImage(self.Crack, o, shape.Frost * outCubic(frostIn), clamp01(frostT + 0.4), C.Frost, 0.6)
+	setImage(self.Snow, o, shape.Frost * 0.8 * outCubic(frostIn), frostT, C.White, 1.9)
+
+	local heat = 1 - k(t, hit + 0.03, tm.Cool)
+	for _, spike in self.Spikes do
+		local grow = if t < hit + spike.Delay then 0 else outBack(k(t, hit + spike.Delay, hit + spike.Delay + tm.Grow))
+		local broken = t >= spike.Break + 0.05
+		local whiteFlash = t >= spike.Break and not broken
+		for _, p in spike.Parts do
+			local inst = p.Instance
+			if grow <= 0.001 or broken then
+				inst.Transparency = 1
+			else
+				inst.Transparency = 0
+				inst.Size = p.Size * grow
+				inst.CFrame = CFrame.new(o) * spike.Pose * CFrame.new(p.Rel.Position * grow) * p.Rel.Rotation
+				local base = if p.Tone == "A" then C.Ice elseif p.Tone == "B" then C.IceLight else C.Core
+				if spike.Center then
+					base = base:Lerp(C.Core, 0.55)
+				end
+				inst.Color = if whiteFlash then C.White else base:Lerp(C.White, heat * 0.7)
 			end
 		end
-		at(s.FadeOut + 0.05, function()
-			for _, p in leftovers do
-				if p.Parent then
-					local model = p.Parent
-					p:Destroy()
-					if model:IsA("Model") and #model:GetChildren() == 0 then
-						model:Destroy()
-					end
-				end
-			end
-			root:Destroy()
-		end)
-	end)
+	end
 
-	return root
+	local g = tm.ShardGravity
+	local groundY = o.Y
+	for _, s in self.Shards do
+		local age = t - s.Born
+		local inst = s.Instance
+		if age < 0 then
+			inst.Transparency = 1
+		else
+			local v = s.Velocity
+			local start = o + s.Start
+			local landAge = (v.Y + math.sqrt(math.max(v.Y * v.Y + 2 * g * (start.Y - groundY - s.Half), 0))) / g
+			local a = math.min(age, landAge)
+			local pos = start + v * a + Vector3.new(0, -0.5 * g * a * a, 0)
+			local spin = if age < landAge then s.Spin * a else s.Spin * landAge
+			inst.CFrame = CFrame.new(pos) * CFrame.Angles(spin.X, spin.Y, spin.Z)
+			inst.Transparency = k(t, tm.FrostEnd - 0.5, tm.FrostEnd)
+		end
+	end
+
+	for _, d in self.Debris do
+		if t < d.At then
+			d.Instance.Transparency = 1
+		else
+			d.Instance.CFrame = CFrame.new(o) * d.Offset
+			d.Instance.Transparency = k(t, tm.Shatter + 0.5, tm.FrostEnd)
+		end
+	end
+
+	for _, star in self.Stars do
+		local b = bump(t, star.At - 0.06, star.At, star.At + 0.12)
+		setSprite(star.Sprite, star.Offset, star.Size * b, 1 - b, C.White, 45 * b)
+	end
+end
+
+function IceSlam:Destroy()
+	self.Folder:Destroy()
+end
+
+function IceSlam.Play(origin: Vector3, opts)
+	opts = opts or {}
+	local effect = IceSlam.new(origin, opts)
+	local speed = opts.speed or 1
+	local t = 0
+	local connection
+	connection = RunService.Heartbeat:Connect(function(dt)
+		t += dt * speed
+		if t >= IceSlam.Timing.Length then
+			connection:Disconnect()
+			effect:Destroy()
+			return
+		end
+		effect:Render(t)
+	end)
+	return effect
 end
 
 return IceSlam
