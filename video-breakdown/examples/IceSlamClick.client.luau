@@ -2,7 +2,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
-local IceSlam = require(ReplicatedStorage:WaitForChild("IceSlam"))
+local IceSlam = require(ReplicatedStorage:WaitForChild("IceSlamVFX"))
 
 local COOLDOWN = 0.25
 local player = Players.LocalPlayer
@@ -21,7 +21,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	local ray = workspace.CurrentCamera:ScreenPointToRay(input.Position.X, input.Position.Y)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { player.Character, workspace:FindFirstChild("IceSlamFX") }
+	params.FilterDescendantsInstances = { player.Character, workspace:FindFirstChild("IceSlamVFX") }
 	local result = workspace:Raycast(ray.Origin, ray.Direction * 1000, params)
 	if not result then
 		return
