@@ -26,6 +26,31 @@ its silhouette passes.
 above the phase tolerance, and every dimension or side that the reference did not show is listed
 as inferred. Say so when a single image forces inference; do not present a guessed back as fact.
 
+## Hybrid mode (studio-brain, owner's PC) — read this first
+
+The owner's PC has no system Python (only the Microsoft Store stub) and the work runs through a live Blender MCP
+session, so the skill is used in a hybrid way:
+
+- **Compare inside Blender:** use `scripts/bl_compare.py` (numpy, runs in Blender) instead of `compose_review.py`
+  (needs Pillow). Same gate numbers (IoU after bbox alignment, aspect, 10 band widths) plus **per-part numbers**
+  (`parts={name: rgb}` → bbox and area of every colour part as fractions of the silhouette, ref vs render) and a
+  diff image (grey both, red ref only, blue render only). `world_gate.py` already runs in Blender: use it for
+  orthographic views so scale and axis errors count. Sheets and crops: ffmpeg (installed via winget).
+- **References:** ask the owner's Gemini for **one view per image** (front, side, top, back, 3/4), 1024-2048 px,
+  strict orthographic, flat background, same scale with a ruler. One small multi-view sheet is not enough
+  (1 px ≈ 5 cm on a 280 px view) and AI sheets disagree between views: record conflicts, don't chase both.
+- **Build** with bpy/bmesh code in a parameter file (rerunnable), never `bpy.ops.object.join` through MCP (times
+  out); merge meshes with bmesh. Export FBX takes < 0.1 s.
+- **Gates:** blockout IoU >= 0.85, forms >= 0.90, proportions 5 % / 2 %, every part delta (x0, x1, y0, y1, area)
+  within 0.03 before details. Write mismatches as numbers.
+- **Owner review of close-ups is a gate too** (numbers miss interior details); the owner's fixes become rules in
+  the vault note `04 Workflow/Low-poly Model Pipeline.md`.
+- **Game-ready delivery (owner rule):** moving parts (propeller, wheels, sails, doors) are separate objects with
+  the origin on the rotation axis; everything static is merged into **one mesh per material** so a colour change
+  in Studio recolours the whole material; all parts stay in place so the FBX imports as one assembled Model.
+  The owner does Import 3D in Studio (no uploads by Claude).
+- Codex: optional, text-only specs (images burn its free limit).
+
 ## Runtime
 
 - Blender 4.2 or newer (used through 5.2), run headless: `blender --background --python <script> -- <args>`.
