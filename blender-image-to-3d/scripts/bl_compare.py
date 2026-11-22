@@ -115,7 +115,7 @@ def _parts(rgb, mask, parts, tol):
     return res
 
 
-def compare(ref_path, render_path, out_dir, name, parts=None, ref_tol=40, part_tol=90, render_is_linear=False):
+def compare(ref_path, render_path, out_dir, name, parts=None, ref_tol=40, part_tol=90, render_is_linear=False, fit="height"):
     rr, ra = _load(ref_path)
     nr, na = _load(render_path)
     if render_is_linear:
@@ -124,13 +124,18 @@ def compare(ref_path, render_path, out_dir, name, parts=None, ref_tol=40, part_t
     if _bbox(rm) is None or _bbox(nm) is None:
         return {"error": "empty mask"}
     a, b = _norm(rm), _norm(nm)
+    asp_b = b.shape[1] / b.shape[0]
+    if fit == "both" and a.shape != b.shape:
+        yi = np.clip((np.arange(a.shape[0]) * b.shape[0] / a.shape[0]).astype(int), 0, b.shape[0] - 1)
+        xi = np.clip((np.arange(a.shape[1]) * b.shape[1] / a.shape[1]).astype(int), 0, b.shape[1] - 1)
+        b = b[yi][:, xi]
     iou, diff = _iou_and_diff(a, b)
     pr, pn = _profile(a), _profile(b)
     res = {
         "iou": iou,
         "aspect_ref": round(a.shape[1] / a.shape[0], 4),
-        "aspect_render": round(b.shape[1] / b.shape[0], 4),
-        "aspect_diff": round(b.shape[1] / b.shape[0] - a.shape[1] / a.shape[0], 4),
+        "aspect_render": round(asp_b, 4),
+        "aspect_diff": round(asp_b - a.shape[1] / a.shape[0], 4),
         "band_width_diff": [round(n - r, 4) for r, n in zip(pr, pn)],
     }
     if parts:
