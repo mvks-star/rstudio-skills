@@ -35,6 +35,7 @@ and you prove it looks right with screenshots before you call it done.
 | `reference/recipes.md` | Copy-paste builders: rounded portal, **round teleport circle** (party pad with no-entry walls), **shop interaction circle**, market stall with gable roof, **3 stall styles** (gift stack, log cabin, candy), leaderboard, **3 board frames** (gift box, ice, cabin), spawn area, low-poly pine, Christmas tree, mountains, fence, snowfall |
 | `reference/identify-shapes.md` | How the catalogue was made and how to catalogue a new pack |
 | `reference/gotchas.md` | Studio/MCP traps that cost hours (terrain height, -Z front, capture timeouts, decal vs image ids, capabilities…) |
+| `reference/voxel-props.md` | Second style: detailed voxel/stud-block props (chest, gift, safe, potion, crown, money bag, crystal, lantern, egg) with reference frames in `reference/voxel/` |
 
 ## First thing in a session
 

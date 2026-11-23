@@ -36,9 +36,18 @@ session, so the skill is used in a hybrid way:
   (`parts={name: rgb}` → bbox and area of every colour part as fractions of the silhouette, ref vs render) and a
   diff image (grey both, red ref only, blue render only). `world_gate.py` already runs in Blender: use it for
   orthographic views so scale and axis errors count. Sheets and crops: ffmpeg (installed via winget).
-- **References:** ask the owner's Gemini for **one view per image** (front, side, top, back, 3/4), 1024-2048 px,
-  strict orthographic, flat background, same scale with a ruler. One small multi-view sheet is not enough
-  (1 px ≈ 5 cm on a 280 px view) and AI sheets disagree between views: record conflicts, don't chase both.
+- **References (owner rule 2026-11-23, saves generations):** three images by default — **hero** (3/4 view),
+  **turnaround** (front, side, back, top on one sheet, 2048 px so each view stays >= 500 px) and **exploded
+  diagram** (the parts pulled apart). Switch to **one view per image** (1024-2048 px, strict orthographic, flat
+  background, ruler) only when the model is complex or the gates stall: a small multi-view sheet is too coarse
+  (1 px ≈ 5 cm on a 280 px view) and AI sheets disagree between views — record conflicts, trust the hero.
+- **Design spec before the build:** Gemini (better vision) turns the three images into a numbers-only build spec
+  (proportions in % of length, parts list with exact counts, hex per material and glow, glow parts, moving
+  parts, conflicts). Claude builds **from the spec**, the images only check the result; the spec numbers are
+  what the per-part gates compare. Prompt and example: `references/design-spec.md`.
+- **Paint small repeated detail, don't model it:** kernels, rivets, bricks, stitches, tiny windows → a texture,
+  colour bands or a few stepped faces on one simple primitive (corn cob = tapered cylinder with painted rows),
+  not hundreds of little meshes. Model it only if it changes the silhouette.
 - **Build** with bpy/bmesh code in a parameter file (rerunnable), never `bpy.ops.object.join` through MCP (times
   out); merge meshes with bmesh. Export FBX takes < 0.1 s.
 - **Gates:** blockout IoU >= 0.85, forms >= 0.90, proportions 5 % / 2 %, every part delta (x0, x1, y0, y1, area)

@@ -151,6 +151,11 @@ the kit did not create.
 - Replica `Subscribe` ignores players who have not called `RequestData` yet; DataService waits for
   `ReplicaServer.NewReadyPlayer` — keep that.
 
+## Performance and exploits (before release)
+Read `reference/performance.md`: unreachable/decor parts get `CanCollide/CanTouch/CanQuery = false`,
+simple collisions, no shadows on small props, merge static parts, measure before/after; Lag Hunt audit
+with one cheap agent (scripts → parts → effects → sounds+UI, worst first); server-side remote checks.
+
 ## Not in v0 (planned v1)
 Rebirth, spin (1 h), daily challenges (3 random of 10), invite reward, UIMotion hover/open animations
 on the HUD. Settings, SFX, UIShine and Tutorial are done and tested (2026-11-20).
