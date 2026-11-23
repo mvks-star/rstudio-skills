@@ -41,11 +41,11 @@ session, so the skill is used in a hybrid way:
   diagram** (the parts pulled apart). Switch to **one view per image** (1024-2048 px, strict orthographic, flat
   background, ruler) only when the model is complex or the gates stall: a small multi-view sheet is too coarse
   (1 px ≈ 5 cm on a 280 px view) and AI sheets disagree between views — record conflicts, trust the hero.
-- **Design spec before the build:** Gemini (better vision) turns the three images into a numbers-only build spec
+- **Design spec before the build (untested, 2026-11-23):** Gemini (better vision) turns the three images into a numbers-only build spec
   (proportions in % of length, parts list with exact counts, hex per material and glow, glow parts, moving
   parts, conflicts). Claude builds **from the spec**, the images only check the result; the spec numbers are
   what the per-part gates compare. Prompt and example: `references/design-spec.md`.
-- **Paint small repeated detail, don't model it:** kernels, rivets, bricks, stitches, tiny windows → a texture,
+- **Paint small repeated detail, don't model it (untested, 2026-11-23):** kernels, rivets, bricks, stitches, tiny windows → a texture,
   colour bands or a few stepped faces on one simple primitive (corn cob = tapered cylinder with painted rows),
   not hundreds of little meshes. Model it only if it changes the silhouette.
 - **Build** with bpy/bmesh code in a parameter file (rerunnable), never `bpy.ops.object.join` through MCP (times

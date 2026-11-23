@@ -152,7 +152,7 @@ the kit did not create.
   `ReplicaServer.NewReadyPlayer` — keep that.
 
 ## Performance and exploits (before release)
-Read `reference/performance.md`: unreachable/decor parts get `CanCollide/CanTouch/CanQuery = false`,
+Untested yet — read `reference/performance.md`: unreachable/decor parts get `CanCollide/CanTouch/CanQuery = false`,
 simple collisions, no shadows on small props, merge static parts, measure before/after; Lag Hunt audit
 with one cheap agent (scripts → parts → effects → sounds+UI, worst first); server-side remote checks.
 

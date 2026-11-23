@@ -1,5 +1,7 @@
 # Performance and exploit pass (before release)
 
+Status: **untested** — taken from short videos and owner notes; verify each rule in a real game before relying on it.
+
 Sources: TikTok @momentumcash "Your 3D Models Are Killing Your FPS" and @oddblockstudios "Lag Hunt",
 owner notes 2026-11-23 (studio-brain `05 Sources/TikTok — Batch 2026-11-23.md`).
 

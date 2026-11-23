@@ -1,5 +1,7 @@
 # Design spec (before Phase 2)
 
+Status: **untested** — from TikTok videos; verify on the first real model before treating it as a rule.
+
 Source: TikTok @oddblockstudios "Design Spec Method" / "Silhouette Method" (studio-brain
 `04 Workflow/Design Spec Method.md`), owner rules 2026-11-23.
 
