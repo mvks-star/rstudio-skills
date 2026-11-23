@@ -160,7 +160,18 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
 Rebirth, spin (1 h), daily challenges (3 random of 10), invite reward, UIMotion hover/open animations
 on the HUD. Settings, SFX, UIShine and Tutorial are done and tested (2026-11-20).
 
+## Warnings = debugging (owner rule 2026-11-23)
+The live Error Report is the only window into what breaks for players, so every module reports
+mismatches instead of hiding them:
+- Missing config entry, unexpected state, data that did not arrive, a `WaitForChild` timeout →
+  `warn("[Module] what is wrong", key, value)` and fall back to a safe default.
+- **Once per key** (per player or per id), never every frame or every call — a 58k-line spam hides
+  everything else (Catch the Artist, `Stand` in ItemConfig, 2026-11-22).
+- `warn` for problems, `print` only while debugging (owner code style).
+- Read the Error Report after each update; many warnings of one kind = a real bug to fix.
+
 ## Частые ошибки (никогда)
+- Silent `if not x then return end` on something that should exist — warn once, then fall back.
 - Writing to `profile.Data` instead of `DataService:Set` (client never sees it).
 - Starting work in `Init` that yields or touches players.
 - Treating an unknown product as granted.
