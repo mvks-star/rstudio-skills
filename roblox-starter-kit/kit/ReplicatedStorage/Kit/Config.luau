@@ -86,6 +86,26 @@ Config.Playtime = {
 
 Config.KitHud = true
 
+Config.Leaderboards = {
+	Folder = "Leaderboards",
+	Version = "v1",
+	Entries = 10,
+	FirstWrite = 30,
+	WriteEvery = 120,
+	RefreshEvery = 60,
+	RigCollisionGroup = nil,
+	Boards = {
+		Coins = { Path = { "Currencies", "Coins" }, Format = "Number" },
+		Wins = { Path = "Wins", Format = "Commas" },
+		Playtime = { Path = "Playtime", Format = "Clock" },
+	},
+	RigAnimations = {
+		Top1 = { "rbxassetid://10713990381", "rbxassetid://10714091938", "rbxassetid://10714362852" },
+		Top2 = { "rbxassetid://10714340543", "rbxassetid://10714347256", "rbxassetid://10714388352" },
+		Top3 = { "rbxassetid://10714349037", "rbxassetid://10714352626", "rbxassetid://10714089137" },
+	},
+}
+
 Config.Settings = {
 	{ Id = "Music", Name = "Music", Default = true },
 	{ Id = "Sounds", Name = "Sounds", Default = true },

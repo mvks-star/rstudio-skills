@@ -156,9 +156,25 @@ Untested yet — read `reference/performance.md`: unreachable/decor parts get `C
 simple collisions, no shadows on small props, merge static parts, measure before/after; Lag Hunt audit
 with one cheap agent (scripts → parts → effects → sounds+UI, worst first); server-side remote checks.
 
-## Not in v0 (planned v1)
-Rebirth, spin (1 h), daily challenges (3 random of 10), invite reward, UIMotion hover/open animations
-on the HUD. Settings, SFX, UIShine and Tutorial are done and tested (2026-11-20).
+## Leaderboards (untested, 2026-11-24)
+`Services/Leaderboard.luau`, ported from Cheese Horror's `LeaderboardManager` (proven in a live game).
+- `Config.Leaderboards.Boards`: `Stat = { Path, Format = "Number"|"Commas"|"Clock"|"Short", Ascending?, Prefix?, Suffix? }`.
+  `Path` is a `DataService` path (`"Wins"`, `{ "Currencies", "Coins" }`); `"Playtime"` uses `DataService:GetPlaytime`
+  (live, with the current session). One OrderedDataStore per stat: `<DataStore>_LB_<Version>_<Stat>`.
+- Boards: models in `workspace.Leaderboards` with attribute `Stat` (or the stat name in the model name),
+  `PrimaryPart.SurfaceGui.Leaderboard.ScrollingFrame` with rows `1..N` (`UsernameStat`, `AmountStat`, `PlayerProfile`),
+  optional `Rigs.Top1..Top3` (dressed as the top players, looping animations from `RigAnimations`).
+- Writes changed values every `WriteEvery` s and on leave (`OnBeforeRelease`); refreshes boards every `RefreshEvery` s.
+  Zero values are never written.
+- Board model template: `assets/LeaderboardBoard.rbxm` (Cheese Horror board, exported by the owner) — ❓ not exported yet.
+
+## Not in v0 — backlog with conditions (owner, 2026-11-24)
+Full list and reasons: vault `04 Workflow/Starter Kit.md` → «Бэклог кита». Short: rebirth; quests (take
+Catch the Artist's QuestsManager + UI); offers after 2–3 deaths/fails + "Stay gift" on the Esc menu (temporary boost);
+timed boosters (luck/cash xN, stacked list with timers, bottom-right or topbar); one-install library pack;
+matchmaking + teleport (from Catch the Artist); juice (+N popups, button/window animations); UIKit tooltip
+(hover/tap → small panel with details). Only for big games: admin panel (500–1k CCU), admin abuse
+events — weather/mutations/multipliers (2–10k CCU). Settings, SFX, UIShine, Tutorial, Spin done (2026-11-20).
 
 ## Warnings = debugging (owner rule 2026-11-23)
 The live Error Report is the only window into what breaks for players, so every module reports
