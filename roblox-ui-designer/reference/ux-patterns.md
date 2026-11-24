@@ -26,6 +26,24 @@ Sections in a vertical ScrollingFrame: banner offers (gradient inset, title in c
 row), then grids of products. Each product: card + price button. Limited offers: timer text in
 gradient + "LIMITED TIME ONLY" multi-colour word art.
 
+**Robux shop layout (owner reference, 2026-11-24 — studio-brain `03 References/Shop UI Reference (2026-11-24).md`):**
+- **One ScrollingFrame with every section**, each section has a star + title header and padding between
+  cards; **navigation tabs on top** (Featured · Items · Passes · Cash · Limiteds) jump to the section
+  instead of scrolling. Variant: the same tabs as a vertical column on the left.
+- **Order:** Featured (juiciest bundles/packs, crossed price) → Items → Passes → Cash → Limiteds → **Codes last**.
+- **Gift button** (small gold square with a gift icon) next to the price on every product.
+- **Bundles**: header ribbon with the name, items joined with "+", "+ MORE", value line
+  ("1,300+ OF LOOT"), crossed price → real price on a green button.
+- **Cash ladder**: small packs in a row of three, the two biggest as wide cards below with a chest
+  art — bigger packs must be the better deal (Robux per cash).
+- **Limiteds**: card per item + Robux price + gift + countdown timer under each (`3d 0h 38m`).
+- **Codes section at the very bottom of the shop**, never inside Settings (few players open Settings).
+  Players scroll past every offer to reach it = free ad. One short line where to get codes
+  ("JOIN GROUP + LIKE THE GAME TO USE CODES · USE CODE 350KLIKES"), input box + green Redeem button.
+- Crossed price: the fake "was" price below, **or for Roblox Plus subscribers the real base price**
+  from `GetProductInfoAsync` (`UserBasePriceInRobux` crossed, `PriceInRobux` shown) — studio-brain
+  `04 Workflow/Monetization Tricks.md`. Untested idea.
+
 ### Inventory (standard 1.61 panel, Rust header)
 TabBar (one tab per category, each its own colour) → left: "Collected X / Y" + 4–5 column
 ScrollGrid; right: Details inset (rarity word, name, big preview card, level pips, description,
@@ -241,6 +259,11 @@ auto-dismiss 3–4 s.
 Left/right column of square icon buttons (dark tile, coloured outline, icon, caps label below,
 red "!" badge for attention). Currency box bottom-left: dark inset, green gradient number,
 green "+" button. Never cover the centre during gameplay; hide menus during rounds.
+- **Secondary windows in the topbar (TopbarPlus)**: dark pill buttons with an icon + short word
+  (Emotes, Settings, Daily Rewards) next to Roblox's own buttons, so the left/right HUD columns stay
+  for the main actions (owner reference 2026-11-24).
+- **Friend bonus next to Invite**: above the "Invite Friends" button a two-line label — title in caps
+  ("FRIEND BOOST") and the exact gain in gold ("+5% CASH PER FRIEND"), so the reason to invite is visible.
 
 ## Accessibility & platforms
 - Text never below ~14 px at 1366×768; use `UITextSizeConstraint` max to stop giant text on 4K.
