@@ -32,6 +32,11 @@ gradient + "LIMITED TIME ONLY" multi-colour word art.
   instead of scrolling. Variant: the same tabs as a vertical column on the left.
 - **Order:** Featured (juiciest bundles/packs, crossed price) → Items → Passes → Cash → Limiteds → **Codes last**.
 - **Gift button** (small gold square with a gift icon) next to the price on every product.
+- **Active tab is highlighted and follows the scroll** (owner rule, TDS reference 2026-11-24): the tab
+  of the section currently on screen gets the accent background/gradient, the rest are grey; while
+  the player scrolls, the highlight moves to the next section's tab by itself.
+- **Owned** passes/items: the price button turns into a grey "OWNED" button (gift stays, so friends
+  can still be gifted). Minimal card: dark plate, art, name + type line (Bundle / Gamepass / Tower).
 - **Bundles**: header ribbon with the name, items joined with "+", "+ MORE", value line
   ("1,300+ OF LOOT"), crossed price → real price on a green button.
 - **Cash ladder**: small packs in a row of three, the two biggest as wide cards below with a chest
