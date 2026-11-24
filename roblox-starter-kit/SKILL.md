@@ -166,7 +166,7 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
   optional `Rigs.Top1..Top3` (dressed as the top players, looping animations from `RigAnimations`).
 - Writes changed values every `WriteEvery` s and on leave (`OnBeforeRelease`); refreshes boards every `RefreshEvery` s.
   Zero values are never written.
-- Board model template: `assets/LeaderboardBoard.rbxm` (Cheese Horror board, exported by the owner) — ❓ not exported yet.
+- Board model template: `assets/LeaderboardBoard.rbxm` (Cheese Horror board, exported 2026-11-24). Cheese styling — reuse the SurfaceGui structure and the rigs, restyle per game.
 
 ## Not in v0 — backlog with conditions (owner, 2026-11-24)
 Full list and reasons: vault `04 Workflow/Starter Kit.md` → «Бэклог кита». Short: rebirth; quests (take
