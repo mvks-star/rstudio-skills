@@ -76,6 +76,9 @@ x1/x3/x5 buttons with total cost subtext, grey when unaffordable.
 ### Rewards / Daily / Playtime (standard panel)
 Grid of day cards; claimed = Grey + check, today = highlighted outline + pulse, future = dim.
 Big Claim button (Green) bottom; countdown text when nothing to claim.
+- **Claimed state (owner rule 2026-11-25, X-15)**: the card is darkened (dark overlay over the gift)
+  + a big green checkmark on top + "Claimed" instead of the timer. The owner will supply the check icon.
+- Playtime grid example: 4×2 gift tiles on a blue sunray, amount "+5" bottom-right, timer "7m 25s" under it.
 
 ### Season / Battle pass (APPROVED master template — 1.667 panel, Violet header)
 Built with the game's own theme (`K.Panel{Color="Violet", Aspect=1.667, HeaderHeight=0.139}`,
@@ -289,6 +292,29 @@ green "+" button. Never cover the centre during gameplay; hide menus during roun
 - **Gamepass side icons**: a column of single icons at the screen edge, each = one gamepass icon on a
   soft spinning sunray glow (glow colour per pass). Tap → that pass's purchase prompt (owner reference
   2026-11-25, X-01).
+
+- **Friend Boost, minimal (X-15)**: one dark pill — friend icon (**required**) + "Friend Boost: +15%".
+- **Starter pack on the HUD (X-15)**: small tile "Starter Pack" + pile of reward icons + "Only ⬡29".
+  Shown only for the player's first ~30 min / 1 h / 24 h of playtime (pick per game), then removed from
+  the HUD — stays buyable in the shop.
+- **Simulator only (X-15)**: power/level bar with "195/734", a paid "OP Auto Clicker" (green ON) and a
+  "FREE Auto Clicker" (red OFF) next to it; under the bar 3 Robux packs "+10K / +250K / +10M Power" with the
+  price in a green Robux badge on the corner; very cheap boost passes "Only ⬡2 — 2x Power", "Only ⬡3 —
+  x1.5 Money" (rainbow optional).
+- **Floating "+N" (juice, X-15)**: every gain spawns its own "icon +250K" line; lines stack/overlap and
+  float up, so frequent rewards read as a stream. Uses roblox-ui-motion.
+
+### Rebirth (owner reference 2026-11-25, X-15)
+- Two columns **Before → After** with arrows, one row per multiplier ("x4K Power → x8K Power",
+  "x16 Money → x16 Money"), each row coloured like its currency.
+- A short red warning line saying exactly what resets and what stays
+  ("Rebirthing only resets your Level & Power!") — the player must not be scared or surprised.
+- Progress bar to the next rebirth ("Level 1/20").
+- Buttons: green **Rebirth** + purple **Skip** (Robux price badge) to skip the requirement.
+
+### Group rewards — steps variant (X-15, optional)
+Left: gift card "Group Gift" + "Limited!"; right: "FREE REWARD!", one line of what to do, then numbered
+step plates "1. Join the Group!" / "2. Like the Game!" and the claim button ("CLAIMED" when done).
 
 ### Group rewards (owner reference 2026-11-25, X-01)
 Minimal two-column window: left — reward picture on sunrays in a dark inset with the amount ("+50")
