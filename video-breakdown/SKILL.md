@@ -81,11 +81,12 @@ the images do load. A BillboardGui glow is cut by the ground: push it to the cam
 - Fade-in / fade-out detection.
 
 ## UI showcase videos (owner rule 2026-11-25)
-Random or evenly spaced contact sheets miss the right moments. For a UI/HUD showcase:
+**Owner breaks the post down himself → send only the video, no frames** (he screenshots the moments he needs; dozens of images just clutter the chat).
+Frames only when Claude analyses a video on its own, without the owner. Then — evenly spaced contact sheets miss the right moments, so:
 1. `ffmpeg -i in.mp4 -vf fps=1 t%02d.png` (every second) + `fps=1,scale=480:-1,tile=3x3` sheets only for Claude to look through.
 2. Scene/mpdecimate filters don't work here (animated game background = every frame "changes").
 3. Claude looks at every sheet and keeps **one full-size frame per distinct screen/state** (each window, each tab, popups, toasts, prompts), named `NN-what.png`; deletes the rest.
-4. Send the owner the separate frames, not a sheet.
+4. Use the kept frames for your own analysis; send the owner only the few that back a conclusion.
 
 ## Частые ошибки (никогда)
 - Building from the overview alone: always check the window frames around the hits.
