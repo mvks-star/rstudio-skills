@@ -168,6 +168,15 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
   Zero values are never written.
 - Board model template: `assets/LeaderboardBoard.rbxm` (Cheese Horror board, exported 2026-11-24). Cheese styling — reuse the SurfaceGui structure and the rigs, restyle per game.
 
+## Rig (R15 first, R6 fallback) — tested 2026-11-25
+`ReplicatedStorage/Kit/Rig.luau`. Use it whenever code touches body parts or joints, so the same code works on R15 and R6.
+- `Rig.Kind(char)` → "R15" / "R6".
+- `Rig.Find(char, name)` / `Rig.Wait(char, name, timeout)` — any R6 or R15 name ("Right Arm", "RightHand", "Torso") → the matching part on this rig.
+- `Rig.Motor(char, "RootJoint" | "Neck" | "Waist" | "RightShoulder" | "LeftShoulder" | "RightHip" | "LeftHip")`.
+- **New Roblox joints (Avatar Joint Upgrade):** R15 players may get `AnimationConstraint` instead of `Motor6D`; setting `C0` on them errors. `Rig.Motor` returns a wrapper whose `C0`/`C1` map to `Attachment0`/`Attachment1`, so `joint.C0 = ...` code keeps working. Never check `IsA("Motor6D")` alone — use `Rig.IsJoint`.
+- Missing part/joint → one `warn`, returns nil, nothing breaks.
+- Tested in Play on R6 and R15 (new joints) with SKATER systems (Run, Wall Run, Swim, Flight, Flashlight, Hoverboard).
+
 ## Not in v0 — backlog with conditions (owner, 2026-11-24)
 Full list and reasons: vault `04 Workflow/Starter Kit.md` → «Бэклог кита». Short: rebirth; quests (take
 Catch the Artist's QuestsManager + UI); offers after 2–3 deaths/fails + "Stay gift" on the Esc menu (temporary boost);
