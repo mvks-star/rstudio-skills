@@ -110,6 +110,21 @@ window 0.62 × 0.66 of screen). All numbers are scale; Body = the panel's padded
   **CLAIM ALL (n)** Green primary bottom-right (w 0.226).
 - Spacing at a 722 px wide test window: 10–12 px between every block, 7 px card↔node (≈17 px at
   1080p). Icons: lock rbxassetid://127840518509577, check rbxassetid://113622468789402.
+- **Owner reference 2026-11-25 (X-03 Throw For Style)** — must-haves in any pass layout:
+  - top row = always **FREE**, bottom row = always **PREMIUM** (paid);
+  - the FREE / PREMIUM lane tiles stay fixed on screen; only the reward track scrolls left↔right;
+  - a header plate above each column with the tier number ("Lvl." label at the left), scrolling with the track;
+  - claimed = reward semi-transparent + green checkmark;
+  - footer: "Lvl 100" + XP bar with "130548 / 1252785 XP" (shows how the tier fills), **SKIP** (buy the
+    next tier) and **CLAIM** (take everything available) side by side; "Premium Pass" buy button in the header.
+
+### Custom ProximityPrompt (owner reference 2026-11-25, X-03)
+For a themed prompt (game style or a special function), `Style = Custom` + own BillboardGui:
+- Green square key button with the keybind letter in the middle (E / gamepad / tap icon per input).
+- If the prompt has `ObjectText` / `ActionText`, a dark plate slides out of the button to the right:
+  ObjectText small in **yellow** (extra info) above, ActionText in **white** (main action).
+- No texts → only the green key button, no plate.
+- Hold prompts: fill the button/plate with progress during `HoldDuration`.
 
 ### Quests (APPROVED master template — standard 1.61 panel, themed header)
 Approved Nov 2026 ("everything else is perfect"; Figma mock "Scene / Quests"). Example theme: header `Ocean`, accent
