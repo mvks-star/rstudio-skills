@@ -269,6 +269,21 @@ green "+" button. Never cover the centre during gameplay; hide menus during roun
   for the main actions (owner reference 2026-11-24).
 - **Friend bonus next to Invite**: above the "Invite Friends" button a two-line label — title in caps
   ("FRIEND BOOST") and the exact gain in gold ("+5% CASH PER FRIEND"), so the reason to invite is visible.
+- **Spin button with a counter**: one round icon (the wheel itself), caption under it "Spin" + the
+  number of spins left in gold ("Spin 0x"). No frame, no tile — minimal (owner reference 2026-11-25, X-01).
+- **Gamepass side icons**: a column of single icons at the screen edge, each = one gamepass icon on a
+  soft spinning sunray glow (glow colour per pass). Tap → that pass's purchase prompt (owner reference
+  2026-11-25, X-01).
+
+### Group rewards (owner reference 2026-11-25, X-01)
+Minimal two-column window: left — reward picture on sunrays in a dark inset with the amount ("+50")
+under it; right — one short line "Join our **ROBLOX** group to claim this reward!" (keyword in gold)
+and one big green "Claim!" button at the bottom. Nothing else.
+
+### Update log (owner references: TDS 2026-11-24, X-01 2026-11-25)
+Left column = list of update cards (icon, name, "2 days ago" / version), newest on top; right = banner
+with the title + date, "~ What's New? ~", bullet text, all scrolls. Only for released games with
+frequent updates. Optional admin "Edit" / "+ New update" buttons visible to admins only (by UserId).
 
 ## Accessibility & platforms
 - Text never below ~14 px at 1366×768; use `UITextSizeConstraint` max to stop giant text on 4K.
