@@ -312,6 +312,23 @@ green "+" button. Never cover the centre during gameplay; hide menus during roun
 - Progress bar to the next rebirth ("Level 1/20").
 - Buttons: green **Rebirth** + purple **Skip** (Robux price badge) to skip the requirement.
 
+### Button style catalogue (X-13 @sameerpuri, owner 2026-11-25)
+20 button designs, each made in green, blue and orange — so **the design is independent of the colour**;
+pick a design, then recolour. Image: `studio-brain/00 Inbox/files/x-2026-11-23/x13_sameerpuri_buttons.jpg`
+(the .psd is not downloaded — remember the designs only). Text = white caps with black outline unless noted.
+Green set, left column (L) / right column (R), top to bottom:
+1. L — square corners, thick black outline, faint stud/tile pattern inside. R — rounded, vertical gradient (light top), dark outline.
+2. L — glossy: curved white highlight streaks at both ends. R — horizontal gradient cyan → lime, small sparkle star on the top-right corner.
+3. L — soft pill, no outline, pastel, mixed-case "Button", soft glow shadow. R — 3D bevel: white top rim + dark bottom band, sparkle.
+4. L — rounded, black outline, faint stud pattern, mixed-case. R — yellow→green with a light diagonal slash at the top-right.
+5. L — flat dark green, thin lighter border, plain white text (minimal). R — yellow top → green bottom gradient.
+6. L — double outline (black outer + white inner rim), raised glossy. R — flat dark green, green text, no text outline (ghost/inverted).
+7. L — frosted white→green texture, black serif text, no outline. R — italic text, small diamond pattern on the left, glossy diagonal stripe on the right.
+8. L — flat translucent grey-green glass, thin border, light text (disabled look). R — cylinder: glossy light top band + dark bottom band, embossed text.
+9. L — full pill, cyan-green, white "bubble" highlight dots top-right (candy). R — lime gradient, lighter thin-outline text.
+10. L — mint pill with a light centre (radial), black bold text. R — mint-green solid gradient, thick outline.
+Use as a menu of variants when a game needs its own button look; the default theme stays as in X-24.
+
 ### Default theme frames (X-24 CfxZidan Stud UI Pack, owner 2026-11-25)
 Owner: "almost ideal" reference for the **default** look of frames this skill builds. Look: dark
 translucent panel, gradient header in the window's own colour, red square X, bold white text with a
