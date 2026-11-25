@@ -80,6 +80,13 @@ the images do load. A BillboardGui glow is cut by the ground: push it to the cam
 - **Palette from bright / saturated pixels only**, plus a separate background colour.
 - Fade-in / fade-out detection.
 
+## UI showcase videos (owner rule 2026-11-25)
+Random or evenly spaced contact sheets miss the right moments. For a UI/HUD showcase:
+1. `ffmpeg -i in.mp4 -vf fps=1 t%02d.png` (every second) + `fps=1,scale=480:-1,tile=3x3` sheets only for Claude to look through.
+2. Scene/mpdecimate filters don't work here (animated game background = every frame "changes").
+3. Claude looks at every sheet and keeps **one full-size frame per distinct screen/state** (each window, each tab, popups, toasts, prompts), named `NN-what.png`; deletes the rest.
+4. Send the owner the separate frames, not a sheet.
+
 ## Частые ошибки (никогда)
 - Building from the overview alone: always check the window frames around the hits.
 - Trusting the palette blindly: it includes background colours.
