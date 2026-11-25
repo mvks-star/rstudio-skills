@@ -312,6 +312,53 @@ green "+" button. Never cover the centre during gameplay; hide menus during roun
 - Progress bar to the next rebirth ("Level 1/20").
 - Buttons: green **Rebirth** + purple **Skip** (Robux price badge) to skip the requirement.
 
+### Default theme frames (X-24 CfxZidan Stud UI Pack, owner 2026-11-25)
+Owner: "almost ideal" reference for the **default** look of frames this skill builds. Look: dark
+translucent panel, gradient header in the window's own colour, red square X, bold white text with a
+dark outline (shadow offset down), bright rarity-coloured tiles (gold / purple / blue / white-grey),
+green = action, pink/purple = Robux. Screens: `studio-brain/03 References/files/ui/x24-cfxzidan-2026-11-25/`.
+- **HUD**: 3 centre-top tabs (SHOP green / HOME blue / SELL orange); left 2×2 coloured square buttons
+  with "!" badge; top-right starter pack tile on sunrays with red "-50%".
+- **Notifications**: bottom-centre bar, gradient dark in the middle → fully transparent at both ends;
+  error text red ("Not enough Coins!"), success green ("+100 Coins"); stack.
+- **Gamepass cards**: 2×2, each its own colour; name, perk line, picture right, green "99 R$" + gift button.
+- **Daily shop**: bar "New items in 12:00:00" + purple "Refresh 49 R$"; 4×2 item tiles with stock
+  ("2 left", low stock red "1 left"); sold out = grey tile, dark picture, "0 left", red "SOLD OUT".
+- **Playtime rewards**: rainbow "Skip Time" (Robux) in the header; locked tile = "Unlock In" smaller and
+  greyer, timer bigger and whiter; claimed = grey + big green check.
+- **Spin wheel**: sectors are cards (name, picture, amount, chance %); the won sector turns gold;
+  "Free Spin in: 11:59:50"; big "SPIN (5)" shows spins left; side box "Buy Spins" +1/+5/+10 with prices.
+- **Battle pass**: level track (numbered green squares) runs **between** the FREE and PREMIUM rows;
+  "Season 1" + "Ends in 12d 4h" bar + gold "GET PREMIUM".
+- **Quests**: scrolling list, Daily / Weekly tabs with red count badge (completed), "Resets in",
+  card = reward icon "+500", title, description, progress "3/5", Claim right; big "Claim All (n)" at the
+  bottom when 2+ are ready.
+- **Achievements** (new frame): "12/40 Completed" bar; cards with stage icons, task, reward; special/rare
+  ones gold, normal dark grey; states Claim / "Completed!" / progress "70/100".
+- **Inventory** (call it inventory, not pets): header counters "3/5" equipped, "12/100" slots; rarity tiles
+  ("Equipped" / "x1.5"); right detail panel (rarity, picture, name, stats, Equip green, Delete red);
+  bottom "Equip Best" / "Unequip All".
+- **Sell**: left "Sort By" (Stat / Value) + "Select All" (quick sell); selected tiles get a white border;
+  footer "Total Value" of the selection + "SELL (n)".
+- **Upgrades** (simulators): scrolling rows — icon, name, "x1 → x2" (new value green), two prices
+  stacked: game currency (green) and Robux (pink); maxed = grey "MAX".
+- **Worlds**: banner cards with the world picture, "x2 Coins in this world"; states "You are here!" (grey
+  Teleport), open (green Teleport), "Locked!" + price or "Needs Rebirth 5".
+- **Trade**: the local player is **always on the left** ("You"), the other on the right — on both clients;
+  limited slot grid each, value, "Not ready" / green "READY!"; below a searchable scroll of your items
+  ("Added" marks); big READY! (green) / CANCEL (red).
+- **Trade request toast**: small side plate — icon, "Player Name wants to trade!", Accept / Decline, and a
+  shrinking bar **without numbers**; when empty the request auto-declines.
+- **Profile**: left card (avatar, name, @username, gold title); right public stats + "Best" items;
+  bottom buttons only for features the game has (Trade / Gift / Add Friend or none).
+- **Gift players**: search bar + rows (icon, name, @username, green GIFT).
+- **Invite friends**: gold plate "+10% Cash for every friend playing with you!"; reward tiers 1/3/5/10
+  friends (claimed check / Claim / "Invite 2 More"); bar "3 / 10 Friends"; big "INVITE FRIENDS!".
+- **Free reward**: reward card left, two checkbox rows "Like the Game" / "Join the Group", "CLAIM!".
+- **Confirm popup — one modular frame**: colour, title, text and buttons adapt to the action — buy
+  (green header "Purchase", "Buy X? It costs 500 Coins.", Cancel / Buy), delete (red "Are you sure?",
+  "This can't be undone." with "can't" red, No / Yes), sell, etc.
+
 ### Group rewards — steps variant (X-15, optional)
 Left: gift card "Group Gift" + "Limited!"; right: "FREE REWARD!", one line of what to do, then numbered
 step plates "1. Join the Group!" / "2. Like the Game!" and the claim button ("CLAIMED" when done).
