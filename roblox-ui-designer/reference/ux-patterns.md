@@ -355,6 +355,10 @@ green = action, pink/purple = Robux. Screens: `studio-brain/03 References/files/
 - **Invite friends**: gold plate "+10% Cash for every friend playing with you!"; reward tiers 1/3/5/10
   friends (claimed check / Claim / "Invite 2 More"); bar "3 / 10 Friends"; big "INVITE FRIENDS!".
 - **Free reward**: reward card left, two checkbox rows "Like the Game" / "Join the Group", "CLAIM!".
+- **Custom hotbar** (only when a themed one is needed; base on Satchel): row of dark square slots with
+  the slot number top-left and the item icon; the selected/hovered slot sits slightly higher with a light
+  yellowish outline and the tool name above it; a separate red button at the right end opens the full
+  inventory.
 - **Confirm popup — one modular frame**: colour, title, text and buttons adapt to the action — buy
   (green header "Purchase", "Buy X? It costs 500 Coins.", Cancel / Buy), delete (red "Are you sure?",
   "This can't be undone." with "can't" red, No / Yes), sell, etc.
