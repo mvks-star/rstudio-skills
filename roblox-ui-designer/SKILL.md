@@ -176,6 +176,16 @@ when designing a new screen type.
   of the notch and Roblox's own buttons; giant readable fonts; check in the device emulator.
 - **Juice every action**: sound, `+1` floating numbers, small camera shake, fast-fading debris; rising
   pitch on repeated pickups; delay reward reveals (shake ×3 → crack → reveal) instead of instant pop.
+- **Player names (owner rule 2026-11-26, very important):**
+  - In every mock/template, any label that will show a player name gets the placeholder
+    **`OnlyTwentyCharacters`** (exactly 20 chars = Roblox maximum for both username and display name).
+    Check it fits. If it doesn't, fix the layout until the 20-char name fits perfectly: widen the box,
+    or `TextScaled = true` + `UITextSizeConstraint` (MaxTextSize = the normal size, MinTextSize ≥ ~12)
+    so long names shrink and short ones stay normal. Never let it overflow, wrap onto two lines or get
+    cut with "…".
+  - **Username** (`Player.Name`) is always shown with **`@`**: `@Bacon`. **Display name**
+    (`Player.DisplayName`) is shown as is, **without `@`**: `Bacon`. When both are shown (profile,
+    trade, gift list): display name big on top, `@username` smaller and greyer under it.
 
 ## Code conventions when wiring
 
