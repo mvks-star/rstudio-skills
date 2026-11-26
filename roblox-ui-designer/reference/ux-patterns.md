@@ -399,3 +399,15 @@ frequent updates. Optional admin "Edit" / "+ New update" buttons visible to admi
 - Colour is never the only signal: rarity word + colour, lock icon + veil, pill text + colour.
 - Gamepad: keep buttons `Selectable`, give windows a sensible first selection, Space/A skips
   animations. Touch: whole card is the hit area (`Hit` button), not just a small label.
+
+## Icon packs available locally (owner, 2026-11-26)
+Before drawing or generating an icon, check the owner's packs in `D:\Studio\AssetsZIP\Assets\UI\`
+(details and licenses: vault `03 References/UI Icon & Kit Packs.md`):
+- **Keybind hints** (`vector-keyboard-controls`, RhosGFX): keyboard keys + mouse buttons, Black / White /
+  Outline / No Outline — use them to show what to press in complex mechanics, tutorials, prompts.
+- **Emojis** (`vector-emojis`) instead of default emoji; **ranks** (`vector-ranks`: Bronze → Onyx, diamond /
+  hexagon / shield) for levels and leagues; **hats** (`vector-hats`) just in case.
+- **Season events** (`Events Icon Pack v3`, Gvesster): Christmas, Halloween, Valentine's Day.
+- **Stud UI Kit V2 [Bespoke]**: ready stud-style frames for the owner's own games only — never for
+  commissions / client games (license).
+Uploading: vector icons only, and only to group 924166676 — see `claude-setup/NO-UPLOADS.md`.

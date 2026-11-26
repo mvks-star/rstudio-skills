@@ -27,3 +27,14 @@ Allowed:
 
 If a task needs a new asset id, stop at "files ready, please upload these", list the files, and
 carry on with a placeholder id.
+
+## Exception: vector icon packs → group only (owner, 2026-11-26)
+The owner allows uploading **vector icons** from these packs (local, `D:\Studio\AssetsZIP\Assets\UI\`):
+RhosGFX `vector-emojis`, `vector-hats`, `vector-keyboard-controls`, `vector-ranks` (CC0) and
+Gvesster `Events Icon Pack v3` (licensed for commercial use).
+- **Only with the creator set to the group Exotusizm Studios, groupId `924166676`**
+  (https://www.roblox.com/communities/924166676/Exotusizm-Studios). Never the personal account.
+- If the tool cannot set the group as creator (e.g. Studio MCP `upload_image` uploads as the logged-in
+  user), do not upload: prepare the files and hand them to the owner.
+- Write every uploaded id into the vault `03 References/Assets Registry.md`.
+- Everything else stays blocked (generated art, Bespoke Stud UI Kit assets, other packs).
