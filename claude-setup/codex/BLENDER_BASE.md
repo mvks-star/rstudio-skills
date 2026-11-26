@@ -1,0 +1,19 @@
+# BASE RULES for every Codex Blender job (prepended automatically by run-codex-blender.ps1 — do not skip)
+
+1. Read first: `C:\Users\maksg\Documents\rstudio-skills\blender-image-to-3d\SKILL.md` (section "Hybrid mode"),
+   `...\blender-image-to-3d\references\roblox-lessons.md` (mistakes already made — do not repeat them),
+   `C:\Users\maksg\Documents\studio-brain\04 Workflow\Low-poly Model Pipeline.md` (windmill method).
+2. Build ONLY from the owner's reference images named in the task. Never invent shapes.
+3. Measure before building: proportions and colours from the reference pixels (ffmpeg crops/masks, numpy).
+4. Gates: blockout IoU >= 0.85, forms >= 0.90, per-part numbers with `...\blender-image-to-3d\scripts\bl_compare.py`
+   (diff image red/blue). Compute and report IoU for EVERY model. Up to 5 rounds per model.
+5. Compares: each model rendered alone (other collections hidden), EEVEE, light-grey background like the refs,
+   same view as the ref, side-by-side image saved.
+6. Quality: cartoony game-asset look like the reference (bevels, rounded forms, thick draped snow), not primitives.
+7. Roblox delivery: 1 unit = 1 stud, origin bottom-centre, front -Y, FBX (selected, mesh only, FBX Units Scale,
+   Forward -Z, Up Y, apply modifiers). Game-ready: one mesh per material/colour, moving parts separate with
+   origin on the axis. No textures unless the task asks.
+8. Blender: `D:\SteamLibrary\steamapps\common\Blender\blender.exe --background <file> --python <script>`.
+   Never touch the owner's open Blender window/file. Never upload anything.
+9. After EVERY finished model: save .blend, export FBX, append a line to the report.
+10. Keep `LESSONS_<job>.md` as you go: `problem -> what worked`. The lead folds it into the skill.

@@ -22,3 +22,9 @@ Goal: the next agent does the same job faster and better, without repeating our 
 5. Mention in the vault game note which lessons were added.
 
 Untested ideas from videos/posts stay marked "untested" until a real run confirms them.
+
+## Codex + Blender: never brief by hand
+Always launch Blender jobs with `claude-setup/codex/run-codex-blender.ps1 -WorkDir <dir> -TaskFile <task.md> -Job <name>`.
+It copies `BLENDER_BASE.md` (skill, lessons, windmill pipeline, gates, delivery rules) into the job and makes Codex read
+it first, so nothing depends on anyone remembering. The task file only says WHAT to build and which refs.
+New general rules go into BLENDER_BASE.md / roblox-lessons.md, not into one-off briefs.
