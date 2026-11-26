@@ -5,7 +5,7 @@
    `C:\Users\maksg\Documents\studio-brain\04 Workflow\Low-poly Model Pipeline.md` (windmill method).
 2. Build ONLY from the owner's reference images named in the task. Never invent shapes.
 3. Measure before building: proportions and colours from the reference pixels (ffmpeg crops/masks, numpy).
-4. Gates: blockout IoU >= 0.85, forms >= 0.90, per-part numbers with `...\blender-image-to-3d\scripts\bl_compare.py`
+4. Gates (in EVERY ref view: side, top, 3/4 — not only side): blockout IoU >= 0.85, forms >= 0.90, per-part numbers with `...\blender-image-to-3d\scripts\bl_compare.py`
    (diff image red/blue). Compute and report IoU for EVERY model. Up to 5 rounds per model.
 5. Compares: each model rendered alone (other collections hidden), EEVEE, light-grey background like the refs,
    same view as the ref, side-by-side image saved.
@@ -24,3 +24,5 @@
 12. Save the limit: no re-reading the same files, no renders you do not compare, stop a model once it passes the gate.
 13. One model at a time: build -> bl_compare -> fix -> repeat until the gate, then the next model. Never build all
     models in one procedural script and only look at the end. A report line without an IoU number = model NOT done.
+14. Label every IoU with its method (world-registered trace / bl_compare bbox). Keep the best measured version of each
+    model and restore it before export if a later round is worse.
