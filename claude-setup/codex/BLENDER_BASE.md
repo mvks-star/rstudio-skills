@@ -17,3 +17,5 @@
    Never touch the owner's open Blender window/file. Never upload anything.
 9. After EVERY finished model: save .blend, export FBX, append a line to the report.
 10. Keep `LESSONS_<job>.md` as you go: `problem -> what worked`. The lead folds it into the skill.
+11. One model at a time: build -> bl_compare -> fix -> repeat until the gate, then the next model. Never build all
+    models in one procedural script and only look at the end. A report line without an IoU number = model NOT done.

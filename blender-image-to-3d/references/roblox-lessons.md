@@ -29,3 +29,4 @@ Format: problem → what worked. Newest at the bottom. Rule for adding lines: `c
   work folder; Codex runs headless Blender (no MCP).
 - **Codex run 26.11 (props): IoU was skipped, compares rendered on a dark background, previews showed neighbouring models** → require IoU per model in the brief; render each model alone (hide other collections) on a light-grey background like the reference.
 - **Procedural pines from equal discs read as a column, not a tree** → trace the reference side silhouette (cone of overlapping tiers, snow lip on each tier edge).
+- **Props run 26.11: all 15 models built by one procedural script and checked only at the end → simple shapes, no IoU** → one model at a time (build → bl_compare → fix → gate → next); a report line without an IoU number means the model is not done (BLENDER_BASE rule 11).
