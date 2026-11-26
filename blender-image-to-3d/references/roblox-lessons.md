@@ -24,5 +24,6 @@ Format: problem → what worked. Newest at the bottom. Rule for adding lines: `c
   append the report line immediately.
 - **Two agents in one live Blender (MCP) clash** → one live-Blender agent at a time; parallel agents run
   headless Blender (`blender.exe --background file.blend --python script.py`) on separate files.
+- **Codex brief without the skill → Codex ignored bl_compare, gates and game-ready rules (26.11)** → every Codex task .md names `blender-image-to-3d` (gates, `scripts/bl_compare.py`, game-ready), this lessons file and the vault `Low-poly Model Pipeline.md`; owner fixes go back as `FEEDBACK<N>.md` rounds (windmill method).
 - **Codex (owner's ChatGPT) is the preferred Blender worker** (owner 2026-11-26) → brief = a task .md in the
   work folder; Codex runs headless Blender (no MCP).
