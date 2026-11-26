@@ -27,3 +27,5 @@ Format: problem → what worked. Newest at the bottom. Rule for adding lines: `c
 - **Codex brief without the skill → Codex ignored bl_compare, gates and game-ready rules (26.11)** → every Codex task .md names `blender-image-to-3d` (gates, `scripts/bl_compare.py`, game-ready), this lessons file and the vault `Low-poly Model Pipeline.md`; owner fixes go back as `FEEDBACK<N>.md` rounds (windmill method).
 - **Codex (owner's ChatGPT) is the preferred Blender worker** (owner 2026-11-26) → brief = a task .md in the
   work folder; Codex runs headless Blender (no MCP).
+- **Codex run 26.11 (props): IoU was skipped, compares rendered on a dark background, previews showed neighbouring models** → require IoU per model in the brief; render each model alone (hide other collections) on a light-grey background like the reference.
+- **Procedural pines from equal discs read as a column, not a tree** → trace the reference side silhouette (cone of overlapping tiers, snow lip on each tier edge).
