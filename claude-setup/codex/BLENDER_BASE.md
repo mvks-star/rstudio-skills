@@ -17,5 +17,10 @@
    Never touch the owner's open Blender window/file. Never upload anything.
 9. After EVERY finished model: save .blend, export FBX, append a line to the report.
 10. Keep `LESSONS_<job>.md` as you go: `problem -> what worked`. The lead folds it into the skill.
-11. One model at a time: build -> bl_compare -> fix -> repeat until the gate, then the next model. Never build all
+11. Learn and upgrade the method. At the end write `codex_work/SKILL_UPGRADES_<job>.md`: concrete edits for the skill
+    (`SKILL.md`, `roblox-lessons.md`, `bl_compare.py`, this file), each as `wrong -> right` plus why, only general ones
+    that would make the NEXT job faster or better (techniques that raised IoU, shapes that worked, time wasted).
+    You cannot edit the skill folder (sandbox); the lead session applies these and pushes.
+12. Save the limit: no re-reading the same files, no renders you do not compare, stop a model once it passes the gate.
+13. One model at a time: build -> bl_compare -> fix -> repeat until the gate, then the next model. Never build all
     models in one procedural script and only look at the end. A report line without an IoU number = model NOT done.
