@@ -408,6 +408,6 @@ Before drawing or generating an icon, check the owner's packs in `D:\Studio\Asse
 - **Emojis** (`vector-emojis`) instead of default emoji; **ranks** (`vector-ranks`: Bronze → Onyx, diamond /
   hexagon / shield) for levels and leagues; **hats** (`vector-hats`) just in case.
 - **Season events** (`Events Icon Pack v3`, Gvesster): Christmas, Halloween, Valentine's Day.
-- **Stud UI Kit V2 [Bespoke]**: ready stud-style frames for the owner's own games only — never for
+- **Stud UI Kit V2 [Bespoke]**: ready stud-style frames for the owner's own games and Catch the Artist (agreed with Bespoke) — never for other
   commissions / client games (license).
 Uploading: vector icons only, and only to group 924166676 — see `claude-setup/NO-UPLOADS.md`.
