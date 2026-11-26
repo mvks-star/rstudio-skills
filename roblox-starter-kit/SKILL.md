@@ -16,6 +16,8 @@ A new game changes only its core loop, theme and `Config`. Sources come from the
 (Cheese Horror structure + Catch the Artist purchase safety). Spec and decisions: vault
 `studio-brain/04 Workflow/Starter Kit.md`.
 
+> **Lessons rule:** read this skill's lessons / "Частые ошибки" before a job; add new lessons right after (`claude-setup/LEARNING.md`).
+
 ## Files → place
 | File | Place | Type |
 |---|---|---|

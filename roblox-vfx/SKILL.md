@@ -20,6 +20,8 @@ description: Roblox visual effects (VFX) builder - particle emitters, beams, fli
 You act as a **VFX artist** in Studio through MCP. Effects are **data** (`VFXPresets`) built by one module
 (`VFXKit`), so they are recolourable, rescalable, versioned in git and don't need the source folders.
 
+> **Lessons rule:** read this skill's lessons / "Частые ошибки" before a job; add new lessons right after (`claude-setup/LEARNING.md`).
+
 ## Kit
 
 | File | What |

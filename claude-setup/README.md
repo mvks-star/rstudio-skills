@@ -47,6 +47,9 @@ the list with `/agents`.
 - Main: `/model sonnet` + `/advisor opus`. Claude consults Opus before a plan locks, after the same error twice and before calling it done ([docs](https://code.claude.com/docs/en/advisor)). Advisor calls count toward the plan's limits.
 - Haiku as the main model is enough for data chores: downloading media, contact sheets, renames.
 
+## Every run teaches the skill (owner rule 2026-11-26)
+Every agent reads the skill + its lessons file before a job, keeps a running LESSONS log, and the lead folds new lessons into the skill right after. Details: [LEARNING.md](LEARNING.md).
+
 ## Rules that save limits
 - One big, fully specified task per session. Prompt template: Goal / Context / Reference / Constraints / Done when. Plan mode first for anything new.
 - Answer open questions before the session (`mvks-star/Homework` → `projects/x-inbox.md`), not during it.

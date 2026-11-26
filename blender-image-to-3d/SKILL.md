@@ -28,6 +28,8 @@ as inferred. Say so when a single image forces inference; do not present a guess
 
 ## Hybrid mode (studio-brain, owner's PC) — read this first
 
+> **Read `references/roblox-lessons.md` first** — lessons from real runs (what failed and what worked). After every run add new lessons there (`claude-setup/LEARNING.md`).
+
 The owner's PC has no system Python (only the Microsoft Store stub) and the work runs through a live Blender MCP
 session, so the skill is used in a hybrid way:
 
@@ -58,7 +60,7 @@ session, so the skill is used in a hybrid way:
   the origin on the rotation axis; everything static is merged into **one mesh per material** so a colour change
   in Studio recolours the whole material; all parts stay in place so the FBX imports as one assembled Model.
   The owner does Import 3D in Studio (no uploads by Claude).
-- Codex: optional, text-only specs (images burn its free limit).
+- Codex: preferred Blender worker (owner 2026-11-26), runs headless Blender from a task .md; see roblox-lessons.md.
 
 ## Runtime
 
@@ -376,4 +378,6 @@ Do not describe the asset as matching the reference where a measurement says oth
 
 Rules from the owner's reviews, format "wrong → right". Add one line per correction.
 
-- (none yet)
+- Model invented without the owner's reference images → always build from references (owner 2026-11-26).
+- Map/props/buildings assembled from Studio Parts → model them in Blender as meshes; Studio only for collision, placement, lighting, scripts (owner 2026-11-26).
+- Blocky primitives for curved cartoony shapes → trace the reference silhouettes and extrude/bevel (see roblox-lessons.md).

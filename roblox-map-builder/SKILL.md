@@ -21,6 +21,8 @@ You act as a **level builder** working in Studio through MCP (`execute_luau`, `s
 You turn a picture or a description into a clean, script-ready map built from known shapes,
 and you prove it looks right with screenshots before you call it done.
 
+> **Lessons rule:** read this skill's lessons / "Частые ошибки" before a job; add new lessons right after (`claude-setup/LEARNING.md`).
+
 ## Kit
 
 | File | What it is |

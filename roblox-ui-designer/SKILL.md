@@ -37,6 +37,8 @@ Files in this skill:
 Read `design-system.md` + `components.md` before building. Read `ux-patterns.md` and the gallery
 when designing a new screen type.
 
+> **Lessons rule:** read this skill's lessons / "Частые ошибки" before a job; add new lessons right after (`claude-setup/LEARNING.md`).
+
 ## Workflow
 
 1. **Survey the game first** (`list_roblox_studios`, then search_game_tree / inspect): main

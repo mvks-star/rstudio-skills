@@ -1,0 +1,28 @@
+# Lessons from real runs (Roblox assets) — read before every Blender job
+
+Format: problem → what worked. Newest at the bottom. Rule for adding lines: `claude-setup/LEARNING.md`.
+
+## 2026-11-26 — Ragdoll Sledding (10 sleds, props; Sonnet subagent, then Codex)
+- **Models invented without references were rejected by the owner** → never build a model without the owner's
+  reference images; grouped sheets are fine (one sheet = several models × 3 views: 3/4, side, top).
+- **Blocky primitives (boxes/cylinders) don't read as the cartoony reference** (Sleigh round 1) → trace the
+  side and top silhouettes from the reference crops (numpy mask: threshold the light-grey background, per
+  column top/bottom pixels → outline polygon, simplify to 40–80 pts), extrude to width, bevel; separate colour
+  regions as their own objects. This lifted most sleds to side IoU 0.84–0.89.
+- **Sheet crops bled neighbouring objects / clipped the subject** → crop with margin, then check every crop by
+  eye before tracing; re-crop when a neighbour shows.
+- **No cv2/scipy/Pillow inside Blender** → numpy only (masks, IoU, outlines). Use `scripts/bl_compare.py`.
+- **Workbench renders look darker than the reference** → compare in EEVEE with soft key + fill light; take hex
+  colours from the reference, not from the render.
+- **Thin features (trims, swirls, outline strokes in the AI image) pull IoU down even when it looks right**
+  (Sleigh 0.79) → judge thin-detail models by the side-by-side image too, not by IoU alone.
+- **Round objects (saucer, tube) built as stretched ovals with handles in the wrong place scored 0.56** →
+  read the TOP view first for round items: true circle, handles evenly around the rim.
+- **Seat for a Roblox character** → put an Empty `SeatPoint` at the seat centre and write its position into
+  the manifest; origin bottom-centre, front −Y, 1 unit = 1 stud.
+- **Long agent runs get cut by usage limits** → save the .blend + export FBX after every finished model, and
+  append the report line immediately.
+- **Two agents in one live Blender (MCP) clash** → one live-Blender agent at a time; parallel agents run
+  headless Blender (`blender.exe --background file.blend --python script.py`) on separate files.
+- **Codex (owner's ChatGPT) is the preferred Blender worker** (owner 2026-11-26) → brief = a task .md in the
+  work folder; Codex runs headless Blender (no MCP).

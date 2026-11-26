@@ -24,6 +24,8 @@ metadata:
 
 Readable silhouettes. Large shapes. Minimal polygons. Atmosphere over detail.
 
+> **Lessons rule:** read this skill's lessons / "Частые ошибки" before a job; add new lessons right after (`claude-setup/LEARNING.md`).
+
 ## When to Use
 
 - Retro aesthetic games (PS1/PS2 era)
