@@ -62,3 +62,12 @@ Format: problem → what worked. Newest at the bottom. Rule for adding lines: `c
 - Ornate trims eat the budget: reserve triangles for gold ribbons/arcs in the audit table (pilot 2: 3204 → 2492 tris, still over 2000) and weld/simplify the gold network (2 degenerate faces, 84 non-manifold edges).
 - Gold with metallic 1.0 renders dull brown in EEVEE review without an environment; the review palette should use metallic 0 (Roblox colours it anyway) or add a world colour.
 - Next lever (lead): trace outlines from the reference masks instead of guessing points — contour of the colour mask → simplify → `sweep` outline in studs.
+
+## 27.11 — Sleigh built by the lead with traced outlines (lpm_trace): side 0.97 / top 0.85 / front 0.72 / back 0.77, gates PASS, 1944 tris
+- Tracing the side silhouette from the reference mask (outer loop + 5 holes between scrolls) instead of guessing points took side IoU from 0.59 (Codex pilot 2) to 0.97 in two rounds. Method from a full YouTube sleigh tutorial transcript: trace the side profile, fill, solidify, mirror; extrude the lower profile across the width (`references/modeling-craft.md`).
+- Split a side silhouette by role before sweeping: upper body (gold rim plate + red panel proud on top) at the body width, lower runners + scrolls (with holes) at the runner width; the front runner curl belongs to the lower part (take "everything not in the body component", not a plain row split).
+- Body tub = red outline offset inward and lowered (`tr.offset`, then -z) and swept across the width → visible recess under the gold rim instead of a body filled to the rim.
+- Front/back IoU (0.72-0.77) are capped by the reference pair itself: Gemini front/back views are ~7 % narrower than top+side imply. Record such conflicts; do not chase both.
+- Still open after this build: the body is a straight extrusion (front/top read boxy; the reference body rounds in at the front and back), no back cushion.
+- `bl_qa.ortho_views` top view had the front at the bottom → fixed (camera rotated 180°); tessellated caps skip zero-area triangles (degenerate gate).
+- YouTube transcripts: open the video in the built-in browser and read the transcript panel; MUTE/PAUSE the video first (it autoplayed with sound for the owner).

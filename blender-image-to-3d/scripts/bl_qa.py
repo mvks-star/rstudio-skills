@@ -216,7 +216,7 @@ def ortho_views(target, out_dir, name, views=("side", "top", "front"), size=1024
         "side": ((c.x + sx * d, c.y, c.z), (math.pi / 2, 0, math.pi / 2 if sx > 0 else -math.pi / 2), max(ext.y, ext.z), ext.y / max(ext.z, 1e-6)),
         "front": ((c.x, c.y - d, c.z), (math.pi / 2, 0, 0), max(ext.x, ext.z), ext.x / max(ext.z, 1e-6)),
         "back": ((c.x, c.y + d, c.z), (math.pi / 2, 0, math.pi), max(ext.x, ext.z), ext.x / max(ext.z, 1e-6)),
-        "top": ((c.x, c.y, c.z + d), (0, 0, 0), max(ext.x, ext.y), ext.x / max(ext.y, 1e-6)),
+        "top": ((c.x, c.y, c.z + d), (0, 0, math.pi), max(ext.x, ext.y), ext.x / max(ext.y, 1e-6)),
     }
     out = {}
     try:
