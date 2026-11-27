@@ -52,6 +52,14 @@ is wrong: redo the audit table.
 - `bl_qa.review(...)`: EEVEE hero 3/4 + 8-frame turntable with shadows -> this is what the owner reviews
   (FLAT workbench renders hide thin parts and seams). Never accept from one flattering view.
 
+## 6b. Two renders, two jobs
+- Gates: `bl_qa.ortho_views(target, out, name, views=("side","top"), side_from="-X")` — transparent, flat, silhouette
+  only; feed these to `bl_compare`. Match the reference orientation (front on the right of the side view -> side_from="-X").
+- Owner review: `bl_qa.review(...)` (EEVEE, shadows, turntable). Never feed review renders to `bl_compare`.
+- Crops from a multi-object sheet: remove fragments of neighbouring objects before measuring.
+- Complex ornate objects (scroll sleigh, crystal body) need one reference image per view (1024 px+); a 250 px cell
+  of a 5-object sheet is too coarse. Start a batch only after one worked recipe of that kind passes.
+
 ## 7. Delivery for Roblox
 `objs, rep = lpm.finish_roblox(name, parts, P, budget, moving={"Wheel_L": ([parts], pivot)})` -> one mesh per colour cell
 + moving groups with origin on the pivot, collection `<name>GameReady`; `lpm.export_roblox(objs, path)`.

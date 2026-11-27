@@ -112,7 +112,8 @@ def _setup(objs, size):
     sc.collection.objects.link(cam); made.append(cam)
     old = (sc.camera, sc.render.engine, sc.render.resolution_x, sc.render.resolution_y, sc.render.film_transparent, sc.render.filepath)
     sc.camera = cam
-    sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items} else "BLENDER_EEVEE"
+    engines = {e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
+    sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE"
     sc.render.resolution_x, sc.render.resolution_y = size, int(size * 0.75)
     sc.render.film_transparent = False
     if sc.world is None:
@@ -180,3 +181,64 @@ def review(target, out_dir, name, size=900, hero_az=-55, hero_el=22, frames=8):
     finally:
         _restore(sc, made, hidden, old)
     return paths
+
+
+def ortho_views(target, out_dir, name, views=("side", "top", "front"), size=1024, side_from="-X", margin=1.08):
+    """Gate renders for bl_compare: Workbench FLAT, material colours, transparent film (alpha mask, no shadows or grey
+    background in the silhouette), orthographic, framed on the target bounds. side_from='-X' puts the -Y front on the
+    image right, '+X' on the left; top has the front (-Y) at the image top. Writes <out>/<name>_<view>.png."""
+    objs = _objs(target)
+    sc = bpy.context.scene
+    keep = {o.name for o in objs}
+    hidden = [o.name for o in sc.objects if o.type == "MESH" and o.name not in keep and not o.hide_render]
+    for n in hidden:
+        bpy.data.objects[n].hide_render = True
+    lo = Vector((min((o.matrix_world @ v.co)[i] for o in objs for v in o.data.vertices) for i in range(3)))
+    hi = Vector((max((o.matrix_world @ v.co)[i] for o in objs for v in o.data.vertices) for i in range(3)))
+    c, ext = (lo + hi) / 2, hi - lo
+    cd = bpy.data.cameras.new("_qa_ortho")
+    cd.type = "ORTHO"
+    cd.clip_end = 10000
+    cam = bpy.data.objects.new("_qa_ortho", cd)
+    sc.collection.objects.link(cam)
+    sh = sc.display.shading
+    old = (sc.camera, sc.render.engine, sc.render.film_transparent, sc.render.resolution_x, sc.render.resolution_y,
+           sc.render.filepath, sh.light, sh.color_type, sh.show_object_outline, sc.view_settings.view_transform)
+    sc.camera = cam
+    sc.render.engine = "BLENDER_WORKBENCH"
+    sc.render.film_transparent = True
+    sc.render.image_settings.color_mode = "RGBA"
+    sh.light, sh.color_type, sh.show_object_outline = "FLAT", "MATERIAL", False
+    sc.view_settings.view_transform = "Standard"
+    d = ext.length * 4 + 10
+    sx = 1 if side_from == "+X" else -1
+    setup = {
+        "side": ((c.x + sx * d, c.y, c.z), (math.pi / 2, 0, math.pi / 2 if sx > 0 else -math.pi / 2), max(ext.y, ext.z), ext.y / max(ext.z, 1e-6)),
+        "front": ((c.x, c.y - d, c.z), (math.pi / 2, 0, 0), max(ext.x, ext.z), ext.x / max(ext.z, 1e-6)),
+        "back": ((c.x, c.y + d, c.z), (math.pi / 2, 0, math.pi), max(ext.x, ext.z), ext.x / max(ext.z, 1e-6)),
+        "top": ((c.x, c.y, c.z + d), (0, 0, 0), max(ext.x, ext.y), ext.x / max(ext.y, 1e-6)),
+    }
+    out = {}
+    try:
+        for v in views:
+            loc, rot, span, aspect = setup[v]
+            cam.location, cam.rotation_euler = loc, rot
+            if aspect >= 1:
+                sc.render.resolution_x, sc.render.resolution_y = size, max(16, int(size / aspect))
+            else:
+                sc.render.resolution_x, sc.render.resolution_y = max(16, int(size * aspect)), size
+            cd.ortho_scale = span * margin
+            p = os.path.join(out_dir, f"{name}_{v}.png")
+            os.makedirs(out_dir, exist_ok=True)
+            sc.render.filepath = p
+            bpy.ops.render.render(write_still=True)
+            out[v] = p
+    finally:
+        (sc.camera, sc.render.engine, sc.render.film_transparent, sc.render.resolution_x, sc.render.resolution_y,
+         sc.render.filepath, sh.light, sh.color_type, sh.show_object_outline, sc.view_settings.view_transform) = old
+        bpy.data.objects.remove(cam, do_unlink=True)
+        bpy.data.cameras.remove(cd)
+        for n in hidden:
+            if n in bpy.data.objects:
+                bpy.data.objects[n].hide_render = False
+    return out

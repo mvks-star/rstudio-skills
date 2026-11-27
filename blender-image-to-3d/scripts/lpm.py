@@ -257,7 +257,9 @@ def lathe(name, profile, segments=8, at=(0, 0, 0), color=0):
 
 
 def sweep(name, outline, depth, at=(0, 0, 0), color=0, axis="y"):
-    """Extrude a closed 2D outline. axis='y': outline is (x, z), extruded along Y by `depth` (a blade, a plate seen from the front).
+    """Caps use mathutils tessellate_polygon so concave outlines (S-shapes, scroll ribbons) stay correct; the original
+    BEAUTY ngon triangulation filled the inside of concave trims (sleds r3 pilot).
+    Extrude a closed 2D outline. axis='y': outline is (x, z), extruded along Y by `depth` (a blade, a plate seen from the front).
     axis='z': outline is (x, y), extruded up by `depth` (a floor slab, a step)."""
     x0, y0, z0 = at
     n = len(outline)
@@ -271,10 +273,15 @@ def sweep(name, outline, depth, at=(0, 0, 0), color=0, axis="y"):
     vf = [bm.verts.new(Vector(v)) for v in front]
     vb = [bm.verts.new(Vector(v)) for v in back]
     bm.verts.ensure_lookup_table()
-    cap_f = bm.faces.new(vf); cap_b = bm.faces.new(list(reversed(vb)))
     for i in range(n):
         bm.faces.new([vf[i], vb[i], vb[(i + 1) % n], vf[(i + 1) % n]])
-    bmesh.ops.triangulate(bm, faces=[cap_f, cap_b], quad_method="BEAUTY", ngon_method="BEAUTY")
+    from mathutils.geometry import tessellate_polygon
+    for tri in tessellate_polygon([[Vector(v) for v in front]]):
+        a, b, c = (vf[k] for k in tri)
+        try:
+            bm.faces.new((a, b, c)); bm.faces.new((vb[tri[2]], vb[tri[1]], vb[tri[0]]))
+        except ValueError:
+            pass
     bm.normal_update()
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return _object(name, bm, color)
@@ -594,8 +601,9 @@ def finish_roblox(name, parts, palette, budget=None, moving=None, ground=True, k
 
 def export_roblox(objs, path):
     """FBX for Roblox Import 3D (owner imports; Claude never uploads)."""
-    for o in bpy.context.view_layer.objects:
-        o.select_set(False)
+    for o in list(bpy.context.scene.objects):
+        if o is not None:
+            o.select_set(False)
     for o in objs:
         o.select_set(True)
     os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)

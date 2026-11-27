@@ -43,3 +43,13 @@ Format: problem → what worked. Newest at the bottom. Rule for adding lines: `c
 - `sweep(axis="z")` takes an (x, y) footprint: a runner along the sled must be drawn along Y (length axis), not X — first test drew runners sideways.
 - `kit.handle_arc` default orientation (chord +Z for plane "xz", bulge +X) is easy to get wrong for a sled curl: check it in the first `bl_qa.review` render, then rotate.
 - Review renders: `bl_qa.review` (EEVEE + shadows + 8-frame turntable) took ~12 s for a small model; FLAT workbench renders hid struts on the plane (red on red).
+
+## 27.11 — sleds r3 pilot (Codex, Sleigh, route A+): IoU side 0.52 / top 0.84, NOT passed
+- `lpm.sweep` concave caps were filled by BEAUTY ngon triangulation (false gold panels inside the scroll trim) → fixed: caps via `mathutils.geometry.tessellate_polygon` (cap area now equals the outline area).
+- `lpm.export_roblox` crashed on a `None` view-layer slot after `finish_roblox` removed the source parts → fixed: deselect via `list(scene.objects)`.
+- Background runs: call `lpm.reset(wipe_scene=True)` FIRST, then create lights/world/cameras (reset after setup = black renders).
+- Gate renders must be silhouettes, not shaded renders on a grey background (shadows and pale materials polluted the masks, `parts_render` came back empty) → `bl_qa.ortho_views(...)`: Workbench FLAT, material colours, transparent film; keep `bl_qa.review` only for the owner.
+- Remove fragments of neighbouring columns from sheet crops before measuring (a rocket nose leaked into the sleigh side crop and distorted the target aspect).
+- Check the held-out hero after every big builder change, not only at the end: numbers did not show the false panels, the hero did.
+- Root causes of the failed silhouette (lead review): the per-sled views on a 5-sled sheet are ~250 px, too coarse for an ornate shape; Codex had no worked example recipe and boxed the body (deck box + panels) instead of tracing the S side outline as one `sweep`. Next time: per-view references for complex sleds, and a worked example recipe in `examples/` before a batch.
+- A failed pilot is reported with the best measured version, exact failing IoUs, QA status and what to try next (never claimed as passed).
