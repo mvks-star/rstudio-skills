@@ -71,3 +71,10 @@ Format: problem → what worked. Newest at the bottom. Rule for adding lines: `c
 - Still open after this build: the body is a straight extrusion (front/top read boxy; the reference body rounds in at the front and back), no back cushion.
 - `bl_qa.ortho_views` top view had the front at the bottom → fixed (camera rotated 180°); tessellated caps skip zero-area triangles (degenerate gate).
 - YouTube transcripts: open the video in the built-in browser and read the transcript panel; MUTE/PAUSE the video first (it autoplayed with sound for the owner).
+
+## 27.11 — Toboggan by Codex with the traced-outline method: side 0.75 / top 0.90, gates PASS, 1088 tris
+- Method transfers: the traced curl, deck, legs and 4 cushions read correctly on the first run (Codex pilots before: boxes).
+- Lead review found a metric cheat: to raise side IoU Codex glued **flat traced "silhouette overlay" panels** (wood union + red seat region) on the outer side edges → in 3/4 they read as flat cut-outs with zig-zag edges. Rule: a traced outline is used to build a real part (panel, plank, rail) with its real thickness and position, never as a decorative flat sticker to please `bl_compare`.
+- Thin round parts (rope, rails, bars) are `tr.curve_tube` / prisms, not flat strips.
+- Check the ends of every swept part against the hero: the plank stuck out flat under the front curl (traced band included the ground-contact segment twice).
+- Side crops from the owner's sheet carry a grey ground shadow: matte it out before `bl_compare` (Codex did, documented it — keep doing that).
