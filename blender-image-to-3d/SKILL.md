@@ -49,7 +49,9 @@ session, so the skill is used in a hybrid way:
   what the per-part gates compare. Prompt and example: `references/design-spec.md`.
 - **Paint small repeated detail, don't model it (untested, 2026-11-23):** kernels, rivets, bricks, stitches, tiny windows → a texture,
   colour bands or a few stepped faces on one simple primitive (corn cob = tapered cylinder with painted rows),
-  not hundreds of little meshes. Model it only if it changes the silhouette.
+  not hundreds of little meshes. Model it only if it changes the silhouette. **Exception (27.11): signature details
+  (curls, flames, crystals, rope, handles — the things the object is recognised by) are always geometry**; painting them
+  away is why sleds round 2 failed.
 - **Build** with bpy/bmesh code in a parameter file (rerunnable), never `bpy.ops.object.join` through MCP (times
   out); merge meshes with bmesh. Export FBX takes < 0.1 s.
 - **Gates:** blockout IoU >= 0.85, forms >= 0.90, proportions 5 % / 2 %, every part delta (x0, x1, y0, y1, area)
@@ -61,6 +63,7 @@ session, so the skill is used in a hybrid way:
   in Studio recolours the whole material; all parts stay in place so the FBX imports as one assembled Model.
   The owner does Import 3D in Studio (no uploads by Claude).
 - Codex: preferred Blender worker (owner 2026-11-26), runs headless Blender from a task .md; see roblox-lessons.md.
+- **Route A+ (LPM, approved 27.11) is the default build method — read `references/lpm-rules.md` before modelling.** Audit table with signature details before code; `scripts/lpm.py` + `scripts/lpm_kit.py` builders (lathe, sweep, grid_box+bend, handle_arc, flame, blob…) instead of boxes; one cause per round, max 3 rounds; held-out 3/4 view; `bl_compare` centroid / band_max / raw; `scripts/bl_qa.py` gates + EEVEE hero and turntable for the owner review; `lpm.finish_roblox` + `export_roblox` for delivery (glow cells → Neon). Generators (Hunyuan, fal) are not used.
 
 ## Runtime
 

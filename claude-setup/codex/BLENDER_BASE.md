@@ -24,5 +24,10 @@
 12. Save the limit: no re-reading the same files, no renders you do not compare, stop a model once it passes the gate.
 13. One model at a time: build -> bl_compare -> fix -> repeat until the gate, then the next model. Never build all
     models in one procedural script and only look at the end. A report line without an IoU number = model NOT done.
+15. **Route A+ is the default (owner 27.11):** read `blender-image-to-3d/references/lpm-rules.md`. Write the audit table
+   (parts -> builder, ratios, 3-6 signature details, glow parts) BEFORE code; build with `scripts/lpm.py` + `lpm_kit.py`
+   (lathe, sweep, grid_box+bend, handle_arc, flame) — not boxes; one cause per round; deliver with
+   `lpm.finish_roblox` + `lpm.export_roblox`; review with `scripts/bl_qa.py` (gates + EEVEE hero + turntable);
+   keep the hero 3/4 reference as a held-out check. Save all outputs into the vault folder named in the task.
 14. Label every IoU with its method (world-registered trace / bl_compare bbox). Keep the best measured version of each
     model and restore it before export if a later round is worse.

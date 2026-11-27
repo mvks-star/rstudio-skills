@@ -90,6 +90,14 @@ def _iou_and_diff(a, b):
     return round(float(inter / union), 4) if union else 0.0, diff
 
 
+def _centroid_offset(a, b):
+    def c(m):
+        ys, xs = np.nonzero(m)
+        return ys.mean() / m.shape[0], xs.mean() / m.shape[1]
+    (ay, ax), (by, bx) = c(a), c(b)
+    return {"y": round(float(by - ay), 4), "x": round(float(bx - ax), 4)}
+
+
 def _parts(rgb, mask, parts, tol):
     x0, y0, x1, y1 = _bbox(mask)
     W, H = x1 - x0, y1 - y0
@@ -115,7 +123,7 @@ def _parts(rgb, mask, parts, tol):
     return res
 
 
-def compare(ref_path, render_path, out_dir, name, parts=None, ref_tol=40, part_tol=90, render_is_linear=False, fit="height"):
+def compare(ref_path, render_path, out_dir, name, parts=None, ref_tol=40, part_tol=90, render_is_linear=False, fit="height", raw=False):
     rr, ra = _load(ref_path)
     nr, na = _load(render_path)
     if render_is_linear:
@@ -123,7 +131,12 @@ def compare(ref_path, render_path, out_dir, name, parts=None, ref_tol=40, part_t
     rm, nm = _mask(rr, ra, ref_tol), _mask(nr, na, ref_tol)
     if _bbox(rm) is None or _bbox(nm) is None:
         return {"error": "empty mask"}
-    a, b = _norm(rm), _norm(nm)
+    if raw:
+        if rm.shape != nm.shape:
+            return {"error": "raw needs same image size", "ref": list(rm.shape), "render": list(nm.shape)}
+        a, b = rm, nm
+    else:
+        a, b = _norm(rm), _norm(nm)
     asp_b = b.shape[1] / b.shape[0]
     if fit == "both" and a.shape != b.shape:
         yi = np.clip((np.arange(a.shape[0]) * b.shape[0] / a.shape[0]).astype(int), 0, b.shape[0] - 1)
@@ -137,6 +150,9 @@ def compare(ref_path, render_path, out_dir, name, parts=None, ref_tol=40, part_t
         "aspect_render": round(asp_b, 4),
         "aspect_diff": round(asp_b - a.shape[1] / a.shape[0], 4),
         "band_width_diff": [round(n - r, 4) for r, n in zip(pr, pn)],
+        "band_max_err": round(max(abs(n - r) for r, n in zip(pr, pn)), 4),
+        "centroid_offset": _centroid_offset(a, b),
+        "mode": "raw" if raw else ("fit_both" if fit == "both" else "fit_height"),
     }
     if parts:
         p_ref, p_ren = _parts(rr, rm, parts, part_tol), _parts(nr, nm, parts, part_tol)

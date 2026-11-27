@@ -36,3 +36,10 @@ Format: problem → what worked. Newest at the bottom. Rule for adding lines: `c
 - **Round assets: handle axis/count comes from the top crop, not the side** (Tube .894 → .918).
 - **Traced curved deck: don't bridge it with a flat box** (Toboggan .865 → .906); **hull bottom cut: smallest cut that keeps the ref underside** (Bobsled .848 → .904); **runners: don't crop by height, dilate the support mask 1px instead** (Wooden .893 → .909); **more hull sections/stations raise IoU on smooth hulls** (Turbo 18→30 sections).
 - **Colour-threshold masks on anti-aliased refs fragment the hull** (Rocket .84 → .70, Aurora) → keep the traced object mask, add colour parts as separate meshes.
+
+## 27.11 — route A+ (LPM toolkit) first run
+- `lpm.reset()` in the original wiped the whole scene (`read_factory_settings`) — in a live MCP session that kills the owner's file. Vendored version only clears `COL_LowPoly`; never pass `wipe_scene=True` in MCP.
+- `lpm.finish()` uses `bpy.ops.object.join` (times out over MCP) and a palette texture (breaks "one mesh per material"). Use `lpm.finish_roblox` + `lpm.export_roblox`.
+- `sweep(axis="z")` takes an (x, y) footprint: a runner along the sled must be drawn along Y (length axis), not X — first test drew runners sideways.
+- `kit.handle_arc` default orientation (chord +Z for plane "xz", bulge +X) is easy to get wrong for a sled curl: check it in the first `bl_qa.review` render, then rotate.
+- Review renders: `bl_qa.review` (EEVEE + shadows + 8-frame turntable) took ~12 s for a small model; FLAT workbench renders hid struts on the plane (red on red).
