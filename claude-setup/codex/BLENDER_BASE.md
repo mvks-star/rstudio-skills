@@ -1,8 +1,9 @@
 # BASE RULES for every Codex Blender job (prepended automatically by run-codex-blender.ps1 — do not skip)
 
-1. Read first: `C:\Users\maksg\Documents\rstudio-skills\blender-image-to-3d\SKILL.md` (section "Hybrid mode"),
-   `...\blender-image-to-3d\references\roblox-lessons.md` (mistakes already made — do not repeat them),
-   `C:\Users\maksg\Documents\studio-brain\04 Workflow\Low-poly Model Pipeline.md` (windmill method).
+1. Read first (paths work on both owner PCs): `%USERPROFILE%\.claude\skills\blender-image-to-3d\SKILL.md` (section "Hybrid mode"),
+   `%USERPROFILE%\.claude\skills\blender-image-to-3d\references\roblox-lessons.md` (mistakes already made — do not repeat them),
+   `<vault>\04 Workflow\Low-poly Model Pipeline.md` (windmill method; the vault `studio-brain` contains the work folder).
+   Work folders live INSIDE the vault (`studio-brain\03 References\files\<game>\...`) so both PCs see the results.
 2. Build ONLY from the owner's reference images named in the task. Never invent shapes.
 3. Measure before building: proportions and colours from the reference pixels (ffmpeg crops/masks, numpy).
 4. Gates (in EVERY ref view: side, top, 3/4 — not only side): blockout IoU >= 0.85, forms >= 0.90, per-part numbers with `...\blender-image-to-3d\scripts\bl_compare.py`
