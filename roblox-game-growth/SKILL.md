@@ -30,6 +30,7 @@ References (read the ones the task needs before writing conclusions):
 | `reference/plan-template.md` | The output format for the task list |
 | `reference/creator-playbook-2026.md` | 2026 YouTube synthesis (rasdev > Tap > MoseyTube): algorithm facts, first-minute stopwatch, V1 build order, two monetization models, D1/D7/CTR/ad benchmarks |
 | `reference/case-study-cheese.md` | A full worked example (Cheese Escape-style horror game, Oct 2026) |
+| `reference/case-study-boats-go-boom.md` | Tizzy post-mortem ($20K, 6 months, 6k CCU → D7 dead): audience mismatch via "People Also Joined", 5 failure modes, **Rule of One** (one persona, one mechanic, one emotion), AI persona simulation |
 | `market-research/README.md` | Third-party trackers (RoTerminal, RoWatcher, CCUCheck, RoMonitor Stats, RoLearn): which to open, APIs, accuracy, badges funnel |
 | `market-research/idea-validation.md` | Idea scorecard before building, and launch prediction for a fresh game (days 1–30) |
 | `market-research/trends.md` | Trend analysis: which page (RoTerminal, RoWatcher, CCUCheck, RoMonitor, RoLearn) answers which trend question, how to judge a trend's stage |
@@ -66,6 +67,11 @@ References (read the ones the task needs before writing conclusions):
 
 3. **Audit the build** with `reference/code-audit.md`. Anything that loses data, takes Robux
    without granting, or breaks a core service is **P0** and goes before every feature.
+
+3b. **Rule of One check** (`reference/case-study-boats-go-boom.md`): write persona · core mechanic · core emotion;
+   every planned feature must serve one of them or it is cut. For a live game, compare the intended audience with
+   "People Also Joined" and the device split (mobile share → count simultaneous controls). Win condition readable in
+   60 s; PvP first sessions vs bots.
 
 4. **Check the ideas against the masterclass** (`reference/masterclass.md`): 20% rule, tension,
    social flex, first 90 seconds, contextual tutorials, consumables, purchase pathways,
