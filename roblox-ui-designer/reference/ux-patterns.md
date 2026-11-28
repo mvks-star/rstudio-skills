@@ -49,6 +49,11 @@ gradient + "LIMITED TIME ONLY" multi-colour word art.
   from `GetProductInfoAsync` (`UserBasePriceInRobux` crossed, `PriceInRobux` shown) — studio-brain
   `04 Workflow/Monetization Tricks.md`. Untested idea.
 
+### Inventory — loadout variant (one item per slot, non-simulator)
+For games where the player equips ONE item per category (one vehicle, one trail, one skin): category tabs, card grid,
+details with preview, stat bars and ONE action (EQUIP → EQUIPPED, disabled). No Equip Best, Unequip All, Delete or slot
+counters. Optional loadout strip showing what is equipped per category. Built as static frames in StarterGui.
+
 ### Inventory (standard 1.61 panel, Rust header)
 TabBar (one tab per category, each its own colour) → left: "Collected X / Y" + 4–5 column
 ScrollGrid; right: Details inset (rarity word, name, big preview card, level pips, description,
