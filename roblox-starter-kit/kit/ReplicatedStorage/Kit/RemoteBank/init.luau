@@ -8,5 +8,6 @@ return {
 	SetSetting = TypedRemote.func("SetSetting"),
 	TutorialStep = TypedRemote.func("TutorialStep"),
 	Spin = TypedRemote.func("Spin"),
+	Inventory = TypedRemote.func("Inventory"),
 	Notify = TypedRemote.event("Notify"),
 }
