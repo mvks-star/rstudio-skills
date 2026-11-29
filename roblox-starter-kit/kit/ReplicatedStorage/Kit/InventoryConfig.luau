@@ -30,7 +30,6 @@ InventoryConfig.Stats = {
 InventoryConfig.Categories = {
 	{ Id = "Sleds", Name = "SLEDS", MaxEquipped = 1 },
 	{ Id = "Trails", Name = "TRAILS", MaxEquipped = 1 },
-	{ Id = "Boosts", Name = "BOOSTS", MaxEquipped = 3 },
 }
 
 InventoryConfig.RarityOrder = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Exclusive" }
@@ -49,13 +48,9 @@ InventoryConfig.Items = {
 	SnowTrail = { Name = "Snow Trail", Category = "Trails", Rarity = "Common", Icon = ICON.Cloud, Stats = { Coins = 1.05 } },
 	CandyTrail = { Name = "Candy Trail", Category = "Trails", Rarity = "Rare", Icon = ICON.Trail, Stats = { Coins = 1.15 } },
 	AuroraTrail = { Name = "Aurora Trail", Category = "Trails", Rarity = "Legendary", Icon = ICON.AuraBlue, Stats = { Speed = 1.1, Coins = 1.3 } },
-	Cocoa = { Name = "Hot Cocoa", Category = "Boosts", Rarity = "Common", Icon = ICON.Potion, Stats = { Speed = 1.1 } },
-	Mitten = { Name = "Lucky Mitten", Category = "Boosts", Rarity = "Rare", Icon = ICON.Dice, Stats = { Coins = 1.25 } },
-	Wax = { Name = "Turbo Wax", Category = "Boosts", Rarity = "Epic", Icon = ICON.Bolt, Stats = { Speed = 1.3, Launch = 1.1 } },
-	Magnet = { Name = "Coin Magnet", Category = "Boosts", Rarity = "Legendary", Icon = ICON.Magnet, Stats = { Coins = 1.5 } },
 }
 
-InventoryConfig.Starter = { "Cardboard", "Wooden", "Saucer", "Toboggan", "Tube", "Bobsled", "Turbo", "Rocket", "Sleigh", "Aurora", "Tube", "SnowTrail", "CandyTrail", "AuroraTrail", "Cocoa", "Mitten", "Wax", "Magnet", "Cocoa" }
+InventoryConfig.Starter = { "Cardboard", "Wooden", "Saucer", "Toboggan", "Tube", "Bobsled", "Turbo", "Rocket", "Sleigh", "Aurora", "SnowTrail", "CandyTrail", "AuroraTrail" }
 
 function InventoryConfig.Score(itemId: string): number
 	local item = InventoryConfig.Items[itemId]

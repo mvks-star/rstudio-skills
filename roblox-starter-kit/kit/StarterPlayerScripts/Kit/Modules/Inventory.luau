@@ -12,83 +12,29 @@ for i, r in Cfg.RarityOrder do
 	RARITY_RANK[r] = i
 end
 
+local GREEN = Color3.fromRGB(110, 255, 90)
+
 local function mult(v: number): string
 	return "x" .. (string.format("%.2f", v):gsub("0+$", ""):gsub("%.$", ""))
 end
 
-local function bestStat(item): (string, number)
-	local bestId, bestValue = Cfg.Stats[1].Id, 1
+local function bestStat(item): number
+	local best = 1
 	for _, stat in Cfg.Stats do
-		local v = item.Stats[stat.Id] or 1
-		if v > bestValue then
-			bestId, bestValue = stat.Id, v
-		end
+		best = math.max(best, item.Stats[stat.Id] or 1)
 	end
-	return bestId, bestValue
+	return best
 end
 
-function Inventory.Build(K, parent: Instance)
-	local p = K.Panel({ Name = "Inventory", Title = "INVENTORY", Color = "Ocean", Aspect = 1.5, Size = UDim2.fromScale(0.62, 0.72), Parent = parent })
-	p.Frame.Visible = false
-	p.Title.Size = UDim2.new(0.36, 0, p.Title.Size.Y.Scale, 0)
-	local equippedPill = K.Pill({ Name = "EquippedCount", Text = "0/0", Color = "Primary", Size = UDim2.fromScale(0.15, 0.6), Position = UDim2.fromScale(0.72, 0.5), AnchorPoint = Vector2.new(1, 0.5), Parent = p.Header })
-	local slotsPill = K.Pill({ Name = "SlotCount", Text = "0/" .. Cfg.MaxSlots, Color = "Info", Size = UDim2.fromScale(0.17, 0.6), Position = UDim2.fromScale(0.905, 0.5), AnchorPoint = Vector2.new(1, 0.5), Parent = p.Header })
-	local body = p.Body
-
-	local tabSpecs = {}
-	for _, c in Cfg.Categories do
-		table.insert(tabSpecs, { Name = c.Id, Text = c.Name, Color = "Secondary" })
-	end
-	local tabs = K.TabBar({ Tabs = tabSpecs, Size = UDim2.fromScale(0.6, 0.09), Position = UDim2.fromScale(0, 0), AnchorPoint = Vector2.zero, Parent = body })
-	for _, d in tabs:GetDescendants() do
-		if d.Name == "Studs" then
-			d:Destroy()
-		end
-	end
-
-	local grid = K.ScrollGrid({ Name = "Grid", Columns = 4, CellAspect = 1, Gap = 0.025, Size = UDim2.fromScale(0.6, 0.765), Position = UDim2.fromScale(0, 0.105), AnchorPoint = Vector2.zero, Parent = body })
-	grid.BackgroundTransparency = 1
-	for _, d in grid:GetChildren() do
-		if d:IsA("UIStroke") then
-			d.Enabled = false
-		end
-	end
-	local template = K.Card({ Name = "Template", Rarity = "Common", Title = "Item", Parent = grid })
-	template.Visible = false
-
-	local best = K.Button({ Name = "EquipBest", Text = "EQUIP BEST", Color = "Primary", Studs = false, Size = UDim2.fromScale(0.29, 0.11), Position = UDim2.fromScale(0, 1), AnchorPoint = Vector2.new(0, 1), Max = 30, Parent = body })
-	local unequipAll = K.Button({ Name = "UnequipAll", Text = "UNEQUIP ALL", Color = "Amber", Studs = false, Size = UDim2.fromScale(0.29, 0.11), Position = UDim2.fromScale(0.6, 1), AnchorPoint = Vector2.new(1, 1), Max = 30, Parent = body })
-
-	local det = K.Inset({ Name = "Details", Style = "Dark", Size = UDim2.fromScale(0.375, 1), Position = UDim2.fromScale(1, 0), AnchorPoint = Vector2.new(1, 0), Parent = body })
-	local rarity = K.Text({ Name = "Rarity", Text = "COMMON", Weight = "ExtraBold", Size = UDim2.fromScale(0.9, 0.05), Position = UDim2.fromScale(0.5, 0.045), Max = 22, Parent = det })
-	local preview = K.Card({ Name = "Preview", Rarity = "Common", Title = "", Stroke = 0.015, Size = UDim2.fromScale(0.52, 0.52), Position = UDim2.fromScale(0.5, 0.085), AnchorPoint = Vector2.new(0.5, 0), Parent = det })
-	preview.SizeConstraint = Enum.SizeConstraint.RelativeXX
-	preview.AnchorPoint = Vector2.new(0.5, 0)
-	preview.Position = UDim2.fromScale(0.5, 0.08)
-	preview.Tile.RarityLabel.Visible = false
-	preview.Tile.NameLabel.Visible = false
-	local name = K.Text({ Name = "ItemName", Text = "Item", Size = UDim2.fromScale(0.9, 0.07), Position = UDim2.fromScale(0.5, 0.49), Max = 34, Parent = det })
-	local stats = {}
-	for i, stat in Cfg.Stats do
-		local row = K.StatRow({ Name = stat.Id, Label = stat.Name, Value = "x1", Aspect = 6, Size = UDim2.fromScale(0.88, 0.068), Position = UDim2.fromScale(0.5, 0.54 + (i - 1) * 0.078), AnchorPoint = Vector2.new(0.5, 0), Parent = det })
-		row.AnchorPoint = Vector2.new(0.5, 0)
-		row.Position = UDim2.fromScale(0.5, 0.545 + (i - 1) * 0.077)
-		row.Size = UDim2.fromScale(0.88, 0.066)
-		local ar = row:FindFirstChildOfClass("UIAspectRatioConstraint")
-		if ar then
-			ar:Destroy()
-		end
-		stats[stat.Id] = row
-	end
-	local equip = K.Button({ Name = "Equip", Text = "EQUIP", Color = "Primary", Studs = false, Size = UDim2.fromScale(0.88, 0.082), Position = UDim2.fromScale(0.5, 0.875), AnchorPoint = Vector2.new(0.5, 1), Max = 30, Parent = det })
-	local delete = K.Button({ Name = "Delete", Text = "DELETE", Color = "Danger", Studs = false, Size = UDim2.fromScale(0.88, 0.082), Position = UDim2.fromScale(0.5, 0.97), AnchorPoint = Vector2.new(0.5, 1), Max = 30, Parent = det })
-	local empty = K.Text({ Name = "Empty", Text = "Nothing here yet", Weight = "Bold", Size = UDim2.fromScale(0.5, 0.08), Position = UDim2.fromScale(0.3, 0.45), Max = 26, Parent = body })
-	empty.Visible = false
-
+function Inventory.Find(gui: Instance)
+	local win = gui:WaitForChild("Window")
+	local body = win:WaitForChild("Body")
+	local det = body:WaitForChild("Details")
 	return {
-		Panel = p, Frame = p.Frame, Close = p.Close, Tabs = tabs, Grid = grid, Template = template, Best = best, UnequipAll = unequipAll,
-		Details = det, Rarity = rarity, Preview = preview, Name = name, Stats = stats, Equip = equip, Delete = delete,
-		EquippedPill = equippedPill, SlotsPill = slotsPill, Empty = empty,
+		Gui = gui, Frame = win, Close = win:FindFirstChild("Close", true), Tabs = body:WaitForChild("Tabs"), Grid = body:WaitForChild("Grid"),
+		Template = body.Grid:WaitForChild("Template"), Details = det, Rarity = det:WaitForChild("Rarity"), Preview = det:WaitForChild("Preview"),
+		Name = det:WaitForChild("ItemName"), Stats = det:WaitForChild("Stats"), Equip = det:WaitForChild("Equip"), Empty = body:FindFirstChild("Empty"),
+		Open = gui:FindFirstChild("Open"),
 	}
 end
 
@@ -117,6 +63,16 @@ function Inventory.Sorted(items, equipped, category: string)
 	return list
 end
 
+local function maxStat(category: string, statId: string): number
+	local m = 1
+	for _, item in Cfg.Items do
+		if item.Category == category then
+			m = math.max(m, item.Stats[statId] or 1)
+		end
+	end
+	return m
+end
+
 function Inventory.Render(K, ui, state)
 	local items = state.Items or {}
 	local equipped = state.Equipped or {}
@@ -128,66 +84,34 @@ function Inventory.Render(K, ui, state)
 			K.SetTabSelected(b, b.Name == category.Id)
 		end
 	end
-	local total, inCategory = 0, 0
-	for uid in equipped do
-		local entry = items[uid]
-		if entry and Cfg.Items[entry.Id] and Cfg.Items[entry.Id].Category == category.Id then
-			inCategory += 1
-		end
-	end
-	for _ in items do
-		total += 1
-	end
-	ui.EquippedPill.Title.Text = inCategory .. "/" .. category.MaxEquipped
-	ui.SlotsPill.Title.Text = total .. "/" .. Cfg.MaxSlots
-
 	for _, child in ui.Grid:GetChildren() do
 		if child:IsA("Frame") and child ~= ui.Template then
 			child:Destroy()
 		end
 	end
-	if state.Selected and not items[state.Selected] then
-		state.Selected = nil
-	end
-	if state.Selected and Cfg.Items[items[state.Selected].Id].Category ~= category.Id then
+	if state.Selected and (not items[state.Selected] or not Cfg.Items[items[state.Selected].Id] or Cfg.Items[items[state.Selected].Id].Category ~= category.Id) then
 		state.Selected = nil
 	end
 	state.Selected = state.Selected or (list[1] and list[1].Uid)
 
-	local cards = {}
+	local hits = {}
 	for i, row in list do
-		local card = K.Card({ Name = row.Uid, Rarity = row.Item.Rarity, Title = row.Item.Name, Image = row.Item.Icon, LayoutOrder = i, Parent = ui.Grid })
-		local _, v = bestStat(row.Item)
-		local label = card.Tile.RarityLabel
-		local g = label:FindFirstChildOfClass("UIGradient")
-		if g then
-			g:Destroy()
-		end
-		label.Text = if row.Equipped then "EQUIPPED" else mult(v)
-		label.TextColor3 = if row.Equipped then Color3.fromRGB(110, 255, 90) else Color3.new(1, 1, 1)
-		label.Size = UDim2.fromScale(0.92, 0.17)
-		label.Position = UDim2.fromScale(0.5, 0.86)
-		local cap = label:FindFirstChildOfClass("UITextSizeConstraint")
-		if cap then
-			cap.MaxTextSize = 30
-		end
-		local nameLabel = card.Tile.NameLabel
-		nameLabel.Position = UDim2.fromScale(0.5, 0.12)
-		nameLabel.Size = UDim2.fromScale(0.92, 0.15)
-		card.Tile.Icon.Position = UDim2.fromScale(0.5, 0.49)
-		card.Tile.Icon.Size = UDim2.fromScale(0.56, 0.56)
-		card.EquippedPill.Visible = false
+		local card = ui.Template:Clone()
+		card.Name = row.Uid
+		card.LayoutOrder = i
+		K.ApplyRarity(card, row.Item.Rarity)
+		card.Tile.NameLabel.Text = row.Item.Name
+		card.Tile.Icon.Image = row.Item.Icon
+		card.Tile.Value.Text = if row.Equipped then "EQUIPPED" else mult(bestStat(row.Item))
+		card.Tile.Value.TextColor3 = if row.Equipped then GREEN else Color3.new(1, 1, 1)
 		card.Select.Visible = row.Uid == state.Selected
-		local hit = Instance.new("TextButton")
-		hit.Name = "Hit"
-		hit.Text = ""
-		hit.BackgroundTransparency = 1
-		hit.Size = UDim2.fromScale(1, 1)
-		hit.ZIndex = 20
-		hit.Parent = card
-		cards[row.Uid] = hit
+		card.Visible = true
+		card.Parent = ui.Grid
+		hits[row.Uid] = card.Hit
 	end
-	ui.Empty.Visible = #list == 0
+	if ui.Empty then
+		ui.Empty.Visible = #list == 0
+	end
 
 	local sel = state.Selected and items[state.Selected]
 	local item = sel and Cfg.Items[sel.Id]
@@ -199,71 +123,47 @@ function Inventory.Render(K, ui, state)
 			grad:Destroy()
 		end
 		pcall(K.Gradient, ui.Rarity, item.Rarity)
-		pcall(K.ApplyRarity, ui.Preview, item.Rarity)
+		K.ApplyRarity(ui.Preview, item.Rarity)
 		ui.Preview.Tile.Icon.Image = item.Icon
 		ui.Preview.Tile.RarityLabel.Visible = false
 		ui.Preview.Tile.NameLabel.Visible = false
 		ui.Name.Text = item.Name
 		for _, stat in Cfg.Stats do
-			local row = ui.Stats[stat.Id]
-			local v = item.Stats[stat.Id] or 1
-			row.Value.Text = mult(v)
-			row.Value.TextColor3 = if v > 1 then Color3.fromRGB(120, 255, 110) else Color3.fromRGB(200, 200, 200)
+			local row = ui.Stats:FindFirstChild(stat.Id)
+			if row then
+				local v = item.Stats[stat.Id] or 1
+				local top = maxStat(category.Id, stat.Id)
+				row.Value.Text = mult(v)
+				row.Value.TextColor3 = if v > 1 then GREEN else Color3.fromRGB(200, 200, 200)
+				row.Track.Fill.Size = UDim2.fromScale(if top > 1 then math.clamp((v - 1) / (top - 1), 0.04, 1) else 0.04, 1)
+			end
 		end
 		local isEquipped = equipped[state.Selected] == true
-		ui.Equip.Title.Text = if isEquipped then "UNEQUIP" else "EQUIP"
+		ui.Equip.Title.Text = if isEquipped then "EQUIPPED" else "EQUIP"
 		K.SetColor(ui.Equip, if isEquipped then "Disabled" else "Primary")
-		K.SetColor(ui.Delete, if isEquipped then "Disabled" else "Danger")
 	end
-	return cards
+	return hits
 end
 
 function Inventory:Start()
 	local RemoteBank = require(Kit:WaitForChild("RemoteBank"))
 	local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 	local Hud = script.Parent:FindFirstChild("Hud") and require(script.Parent.Hud)
-	local module = ReplicatedStorage:WaitForChild("Modules"):WaitForChild("UIKit")
-	local K = require(module)
+	local K = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("UIKit"))
 	K.SetTheme("Studs")
 
-	local gui = K.new("ScreenGui", { Name = "KitInventory", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, Parent = Players.LocalPlayer:WaitForChild("PlayerGui") })
-	local ui = Inventory.Build(K, gui)
-	local hudButtons = Players.LocalPlayer.PlayerGui:WaitForChild("KitHud", 10)
-	hudButtons = hudButtons and hudButtons:WaitForChild("Buttons", 10)
-	local openButton
-	if hudButtons then
-		openButton = K.HUDTile({ Name = "OpenInventory", Text = "Items", Glyph = "I", Color = "Ocean", Size = UDim2.fromScale(1, 1), LayoutOrder = 0, Parent = hudButtons })
-	else
-		openButton = K.Button({ Name = "OpenInventory", Text = "ITEMS", Color = "Ocean", Studs = false, Size = UDim2.fromScale(0.075, 0.075), Position = UDim2.fromScale(0.015, 0.62), AnchorPoint = Vector2.new(0, 0.5), Max = 24, Parent = gui })
-		K.new("UIAspectRatioConstraint", { AspectRatio = 1, Parent = openButton })
+	local gui = Players.LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("Inventory", 15)
+	if not gui then
+		warn("[Inventory] StarterGui.Inventory is missing")
+		return
 	end
+	local ui = Inventory.Find(gui)
+	ui.Frame.Visible = false
 
 	local state = { Category = Cfg.Categories[1].Id, Selected = nil, Items = {}, Equipped = {} }
 	local busy = false
 
-	local function report(res)
-		if Hud and type(res) == "table" and Hud.Notify then
-			Hud:Notify(res.Message or "", if res.Success then Color3.fromRGB(120, 255, 120) else Color3.fromRGB(255, 110, 110))
-		end
-	end
-
 	local refresh
-	local function act(action: string, arg: string?)
-		if busy then
-			return
-		end
-		busy = true
-		local ok, res = pcall(function()
-			return RemoteBank.Inventory:InvokeServer(action, arg)
-		end)
-		busy = false
-		if not ok then
-			warn("[Inventory] " .. tostring(res))
-			return
-		end
-		report(res)
-	end
-
 	refresh = function()
 		local inv = PlayerData:Get("Inventory", {})
 		state.Items = inv.Items or {}
@@ -271,8 +171,7 @@ function Inventory:Start()
 		if not ui.Frame.Visible then
 			return
 		end
-		local cards = Inventory.Render(K, ui, state)
-		for uid, hit in cards do
+		for uid, hit in Inventory.Render(K, ui, state) do
 			hit.Activated:Connect(function()
 				state.Selected = uid
 				refresh()
@@ -303,29 +202,30 @@ function Inventory:Start()
 		end
 	end
 	ui.Equip.Activated:Connect(function()
-		if state.Selected then
-			act(if state.Equipped[state.Selected] then "Unequip" else "Equip", state.Selected)
+		if busy or not state.Selected or state.Equipped[state.Selected] then
+			return
 		end
-	end)
-	ui.Delete.Activated:Connect(function()
-		if state.Selected and not state.Equipped[state.Selected] then
-			act("Delete", state.Selected)
+		busy = true
+		local ok, res = pcall(function()
+			return RemoteBank.Inventory:InvokeServer("Equip", state.Selected)
+		end)
+		busy = false
+		if not ok then
+			warn("[Inventory] " .. tostring(res))
+		elseif Hud and Hud.Notify and type(res) == "table" then
+			Hud:Notify(res.Message or "", if res.Success then Color3.fromRGB(120, 255, 120) else Color3.fromRGB(255, 110, 110))
 		end
-	end)
-	ui.Best.Activated:Connect(function()
-		act("EquipBest", state.Category)
-	end)
-	ui.UnequipAll.Activated:Connect(function()
-		act("UnequipAll", state.Category)
 	end)
 	if ui.Close then
 		ui.Close.Activated:Connect(function()
 			toggle(false)
 		end)
 	end
-	openButton.Activated:Connect(function()
-		toggle()
-	end)
+	if ui.Open then
+		ui.Open.Activated:Connect(function()
+			toggle()
+		end)
+	end
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if not processed and input.KeyCode == Enum.KeyCode.G then
 			toggle()

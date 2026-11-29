@@ -155,34 +155,9 @@ function Inventory:EquipBest(player: Player, category: string?)
 	return result(true, "Equipped your best items!")
 end
 
-function Inventory:Delete(player: Player, uid: string)
-	local entry = self:GetItem(player, uid)
-	local item = entry and Cfg.Items[entry.Id]
-	if not item then
-		return result(false, "Item not found.")
-	end
-	if self:IsEquipped(player, uid) then
-		return result(false, "Unequip " .. item.Name .. " first.")
-	end
-	DataService:Set(player, { "Inventory", "Items", uid }, nil)
-	return result(true, item.Name .. " deleted.")
-end
-
 local ACTIONS = {
 	Equip = function(self, player, arg)
 		return self:Equip(player, arg)
-	end,
-	Unequip = function(self, player, arg)
-		return if self:Unequip(player, arg) then result(true, "Unequipped.") else result(false, "Not equipped.")
-	end,
-	Delete = function(self, player, arg)
-		return self:Delete(player, arg)
-	end,
-	EquipBest = function(self, player, arg)
-		return self:EquipBest(player, arg)
-	end,
-	UnequipAll = function(self, player, arg)
-		return self:UnequipAll(player, arg)
 	end,
 }
 
