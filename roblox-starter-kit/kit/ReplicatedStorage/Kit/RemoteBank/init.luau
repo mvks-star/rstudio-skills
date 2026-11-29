@@ -9,5 +9,6 @@ return {
 	TutorialStep = TypedRemote.func("TutorialStep"),
 	Spin = TypedRemote.func("Spin"),
 	Inventory = TypedRemote.func("Inventory"),
+	Quests = TypedRemote.func("Quests"),
 	Notify = TypedRemote.event("Notify"),
 }
