@@ -134,7 +134,7 @@ For a themed prompt (game style or a special function), `Style = Custom` + own B
 - No texts → only the green key button, no plate.
 - Hold prompts: fill the button/plate with progress during `HoldDuration`.
 
-### Quests (APPROVED master template — standard 1.61 panel, themed header)
+### Quests (SUPERSEDED 29.11 by the Catch the Artist frame — see SKILL.md; kept for history)
 Approved Nov 2026 ("everything else is perfect"; Figma mock "Scene / Quests"). Example theme: header `Ocean`, accent
 `Cyan` (selected tab + GO), Robux button `Yellow`. Panel 0.5375 × 0.593, `HeaderHeight 0.139`.
 Content box = padded Body; all numbers are fractions of it.

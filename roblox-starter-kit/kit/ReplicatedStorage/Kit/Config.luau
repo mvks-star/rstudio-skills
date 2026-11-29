@@ -39,6 +39,7 @@ Config.Products = {
 	Donate = { Id = 0, Name = "Donate", Donation = true },
 	Spins3 = { Id = 0, Name = "3 Spins", Reward = { Spins = 3 } },
 	Spins9 = { Id = 0, Name = "9 Spins", Reward = { Spins = 9 } },
+	QuestsSkip = { Id = 0, Name = "Complete All Quests" },
 }
 
 Config.Spin = {

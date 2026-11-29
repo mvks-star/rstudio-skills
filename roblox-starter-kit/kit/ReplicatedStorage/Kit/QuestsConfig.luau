@@ -2,14 +2,20 @@ local QuestsConfig = {}
 
 QuestsConfig.ResetOffset = 0
 
+QuestsConfig.Window = { Scroll = false, VisibleRows = 3 }
+
 QuestsConfig.Sets = {
-	Daily = { Name = "DAILY", Count = 3, Period = 86400 },
-	Weekly = { Name = "WEEKLY", Count = 3, Period = 604800 },
+	Daily = { Name = "DAILY", Count = 3, Period = 86400, Bonus = nil },
+	Weekly = { Name = "WEEKLY", Count = 3, Period = 604800, Bonus = nil },
 }
 
 QuestsConfig.SetOrder = { "Daily", "Weekly" }
 
-QuestsConfig.DailyBonus = { Text = "Complete all daily quests", Reward = { Currency = "Coins", Amount = 1000 } }
+QuestsConfig.BonusExample = { Text = "Complete all daily quests", Reward = { Currency = "Coins", Amount = 1000 } }
+
+QuestsConfig.RewardPrefix = { Coins = "$" }
+
+QuestsConfig.SkipProduct = "QuestsSkip"
 
 QuestsConfig.RerollProduct = 0
 
@@ -47,6 +53,10 @@ function QuestsConfig.SecondsLeft(setId: string, now: number?): number
 	local set = QuestsConfig.Sets[setId]
 	local t = (now or os.time()) + QuestsConfig.ResetOffset
 	return set.Period - (t % set.Period)
+end
+
+function QuestsConfig.RewardText(reward): string
+	return (QuestsConfig.RewardPrefix[reward.Currency] or "+") .. tostring(reward.Amount)
 end
 
 return QuestsConfig

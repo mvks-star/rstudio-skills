@@ -179,9 +179,26 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
 - Missing part/joint → one `warn`, returns nil, nothing breaks.
 - Tested in Play on R6 and R15 (new joints) with SKATER systems (Run, Wall Run, Swim, Flight, Flashlight, Hoverboard).
 
+## Quests (frame = Catch the Artist, owner 29.11) — not tested yet
+- The window is the **Catch the Artist quest frame** (Bespoke UI kit, bought officially by the CTA owner; allowed in our games).
+  `kit/StarterGui/build_quests_frame.luau` rebuilds it 1:1 as `StarterGui.Quests.QuestsFrame` (Header + timers,
+  DAILY/WEEKLY tabs with Warning badges, `DailyQuests`/`WeeklyQuests` lists with a `Template` row, `ClaimAll` =
+  "Instantly Complete All Quests?" Robux bar) + optional UIKit `Open` tile. Never invent another quest window.
+- Options in `Kit/QuestsConfig`:
+  - `Sets.<Set>.Count` — quests per tab, default **3** (fits the frame as is).
+  - `Window.Scroll = true` → lists become ScrollingFrames (5+ quests); rebuild the frame after changing it.
+    `Window.VisibleRows` = rows visible without scrolling (3). Too many rows without Scroll → warn at start.
+  - `Sets.<Set>.Bonus = { Text, Reward }` (off by default, example in `BonusExample`) → bonus quest pinned first
+    (LayoutOrder -1, gold row) in that tab; done when every quest of the tab is claimed.
+  - `SkipProduct = "QuestsSkip"` (`Config.Products.QuestsSkip.Id`) → Robux "complete all"; Id 0 hides the bar.
+  - `RewardPrefix` — text on the claim button ("$250").
+- Claim button: grey + reward while in progress, green + pulsing Warning when ready, "Claimed" after.
+- Future (not now, only for an update): quest **tracking** like Tower Defense Simulator (vault
+  `03 References/TDS UI Reference (2026-11-24).md`) — a small HUD list of quests the player follows / can do now.
+
 ## Not in v0 — backlog with conditions (owner, 2026-11-24)
-Full list and reasons: vault `04 Workflow/Starter Kit.md` → «Бэклог кита». Short: rebirth; quests (take
-Catch the Artist's QuestsManager + UI); offers after 2–3 deaths/fails + "Stay gift" on the Esc menu (temporary boost);
+Full list and reasons: vault `04 Workflow/Starter Kit.md` → «Бэклог кита». Short: rebirth; quests (done, see Quests);
+offers after 2–3 deaths/fails + "Stay gift" on the Esc menu (temporary boost);
 timed boosters (luck/cash xN, stacked list with timers, bottom-right or topbar); one-install library pack;
 matchmaking + teleport (from Catch the Artist); juice (+N popups, button/window animations); UIKit tooltip
 (hover/tap → small panel with details). Only for big games: admin panel (500–1k CCU), admin abuse

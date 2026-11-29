@@ -7,6 +7,7 @@ local RemoteBank = require(Kit:WaitForChild("RemoteBank"))
 local DataService = require(script.Parent.DataService)
 local Economy = require(script.Parent.Economy)
 local Analytics = require(script.Parent.Analytics)
+local Marketplace = require(script.Parent.Marketplace)
 
 local COOLDOWN = 0.2
 
@@ -112,26 +113,51 @@ function Quests:ClaimAll(player: Player)
 			end
 		end
 	end
-	local bonus = self:ClaimBonus(player)
-	if total == 0 and not bonus.Success then
+	for _, setId in Cfg.SetOrder do
+		if self:ClaimBonus(player, setId).Success then
+			total += 1
+		end
+	end
+	if total == 0 then
 		return result(false, "Nothing to claim yet.")
 	end
 	return result(true, "Claimed " .. total .. " quest" .. (if total == 1 then "" else "s") .. "!")
 end
 
-function Quests:ClaimBonus(player: Player)
-	local set = ensure(player, "Daily")
+function Quests:ClaimBonus(player: Player, setId: string)
+	local bonus = Cfg.Sets[setId] and Cfg.Sets[setId].Bonus
+	if not bonus then
+		return result(false, "No bonus quest.")
+	end
+	local set = ensure(player, setId)
 	if set.Bonus then
 		return result(false, "Bonus already claimed.")
 	end
 	for _, entry in set.List do
 		if not entry.Claimed then
-			return result(false, "Claim every daily quest first.")
+			return result(false, "Claim every quest first.")
 		end
 	end
-	DataService:Set(player, { "Quests", "Daily", "Bonus" }, true)
-	grant(player, Cfg.DailyBonus.Reward, "QuestDailyBonus")
-	return result(true, "Daily bonus +" .. Cfg.DailyBonus.Reward.Amount .. "!")
+	DataService:Set(player, { "Quests", setId, "Bonus" }, true)
+	grant(player, bonus.Reward, "QuestBonus_" .. setId)
+	return result(true, "Bonus +" .. bonus.Reward.Amount .. "!")
+end
+
+function Quests:CompleteAll(player: Player): boolean
+	if not DataService:IsLoaded(player) then
+		return false
+	end
+	for _, setId in Cfg.SetOrder do
+		local set = ensure(player, setId)
+		for i, entry in set.List do
+			local quest = Cfg.Find(setId, entry.Id)
+			if quest and entry.Progress < quest.Goal then
+				DataService:Set(player, { "Quests", setId, "List", i, "Progress" }, quest.Goal)
+			end
+		end
+	end
+	Analytics:Custom(player, "QuestsSkipBought")
+	return true
 end
 
 function Quests:Handle(player: Player, action: unknown, setId: unknown, index: unknown)
@@ -149,7 +175,10 @@ function Quests:Handle(player: Player, action: unknown, setId: unknown, index: u
 	elseif action == "ClaimAll" then
 		return self:ClaimAll(player)
 	elseif action == "Bonus" then
-		return self:ClaimBonus(player)
+		if typeof(setId) ~= "string" or not Cfg.Sets[setId] then
+			return result(false, "Invalid quest.")
+		end
+		return self:ClaimBonus(player, setId)
 	elseif action == "Claim" then
 		if typeof(setId) ~= "string" or not Cfg.Sets[setId] or typeof(index) ~= "number" or index % 1 ~= 0 then
 			return result(false, "Invalid quest.")
@@ -169,6 +198,16 @@ function Quests:Init()
 				warn("[Quests] Quest " .. tostring(q.Id) .. " is missing Goal/Reward/Track")
 			end
 		end
+	end
+	for setId, set in Cfg.Sets do
+		if set.Count > Cfg.Window.VisibleRows - (if set.Bonus then 1 else 0) and not Cfg.Window.Scroll then
+			warn("[Quests] " .. setId .. " has more rows than fit; set QuestsConfig.Window.Scroll = true and rebuild the frame")
+		end
+	end
+	if Cfg.SkipProduct then
+		Marketplace:RegisterProduct(Cfg.SkipProduct, function(player)
+			return self:CompleteAll(player)
+		end)
 	end
 end
 
