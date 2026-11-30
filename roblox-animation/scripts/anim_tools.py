@@ -208,17 +208,42 @@ class Rig:
         pb = a.pose.bones[bone]
         return a.matrix_world @ pb.head
 
+    def sole(self, side, frame):
+        """World point under the foot: centre of the lowest vertices of the foot mesh (R6 leg block / R15 foot).
+        Bone heads are useless here - the R6 leg bone head is the hip."""
+        o = bpy.data.objects.get(self.s["foot_parts"][side])
+        cache = self.__dict__.setdefault("_sole_ids", {})
+        if side not in cache:
+            arms = [a for a in bpy.data.objects if a.type == "ARMATURE"]
+            old = {a.name: a.data.pose_position for a in arms}
+            for a in arms:
+                a.data.pose_position = "REST"
+            bpy.context.view_layer.update()
+            ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            me = ev.to_mesh()
+            pts = [(i, (ev.matrix_world @ v.co).z) for i, v in enumerate(me.vertices)]
+            ev.to_mesh_clear()
+            low = min(z for _, z in pts)
+            cache[side] = [i for i, z in pts if z < low + 0.05]
+            for a in arms:
+                a.data.pose_position = old[a.name]
+            bpy.context.view_layer.update()
+        self.sc.frame_set(frame)
+        ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        me = ev.to_mesh()
+        pts = [ev.matrix_world @ me.vertices[i].co for i in cache[side]]
+        ev.to_mesh_clear()
+        return sum(pts, Vector()) / len(pts)
+
     def foot_slide(self, contacts):
-        """contacts = {"L": [(f0, f1), ...], "R": [...]} -> max drift (studs) of the foot part during each contact."""
-        exp = bpy.data.objects[self.s["export"]]
+        """contacts = {"L": [(f0, f1), ...], "R": [...]} -> max horizontal drift (studs) of the sole during each contact."""
         res = {}
         for side, spans in contacts.items():
-            part = self.s["foot_parts"][side]
             worst = 0.0
             for f0, f1 in spans:
-                base = self.world(part, f0, exp).copy()
+                base = self.sole(side, f0).copy()
                 for f in range(f0, f1 + 1):
-                    p = self.world(part, f, exp)
+                    p = self.sole(side, f)
                     worst = max(worst, (Vector((p.x, p.y)) - Vector((base.x, base.y))).length)
             res[side] = round(worst, 3)
         return res
