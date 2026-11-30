@@ -133,3 +133,10 @@ game: NPC WalkSpeed to match, or accept foot skating (Roblox's own animations sk
   the yaw is large.
 - Framing for the three-panel: the owner's clips use a close perspective camera (character ≈ 70 % of the height);
   ortho 7.4 / target z 3.0 at 480x510 gets close. Crop the ref halves (front | side) from the 1920x1080 clip.
+
+## 30.11 — owner: "the run is terrible" — style leak
+- **Weight/jolts/wobble/twitch/tremor are a STYLE for a brief that asks for them (zombies, drunk, injured), never a
+  default.** I carried the zombie impacts + wobble into a normal run → owner: terrible. Default = clean motion that
+  matches the reference exactly; add character noise only when the owner asks for that character.
+- "Match the reference" = key the reference's poses (pose table per key frame, overlay until it lines up), not a
+  procedural approximation tuned by eye on 3 frames.
