@@ -72,7 +72,8 @@ Debug skin must match the reference's look:
 ffmpeg -i ref.png -i ours.png -filter_complex "[0]scale=-1:540[a];[1]scale=-1:540[b];[a][b]blend=all_mode=average[o];[a]drawtext=text='YOUR CLIP':x=8:y=8:fontsize=22:fontcolor=white:box=1:boxcolor=black[a2];[b]drawtext=text='MINE v3':x=8:y=8:fontsize=22:fontcolor=yellow:box=1:boxcolor=black[b2];[o]drawtext=text='OVERLAY':x=8:y=8:fontsize=22:fontcolor=lime:box=1:boxcolor=black,drawtext=text='frame 14':x=w-140:y=h-34:fontsize=22:fontcolor=white[o2];[a2][b2][o2]hstack=3" sheet_f14_v3.png
 ffmpeg -framerate 12 -i ref_%04d.png -framerate 12 -i ours_%04d.png -framerate 12 -i rig_%04d.png -filter_complex "hstack=3" slowmo_v3.mp4
 ```
-On this PC every `drawtext` needs `fontfile='C:/Windows/Fonts/arialbd.ttf':` (no fontconfig → ffmpeg crashes).
+On this PC every `drawtext` needs `fontfile='C\:/Windows/Fonts/arialbd.ttf':` (colon escaped; no fontconfig →
+ffmpeg crashes without it).
 Then a **critic pass**: a fresh subagent (or Gemini when available) gets the sheets + the `report()` numbers and
 returns numbered faults per frame (stiff, no weight shift, arm moves body doesn't, foot slides, snaps to idle, twinning).
 Fix one part per round. Log: `frame 14 — no weight on front foot → TORSO −0.15, over L foot · v3 · all frames approved`.
