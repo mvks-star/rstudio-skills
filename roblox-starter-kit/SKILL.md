@@ -196,6 +196,21 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
 - Future (not now, only for an update): quest **tracking** like Tower Defense Simulator (vault
   `03 References/TDS UI Reference (2026-11-24).md`) — a small HUD list of quests the player follows / can do now.
 
+## Social rewards (one modular system, owner 28.11) — not tested yet
+- Files: `Kit/SocialConfig` (actions + rewards), server `Services/Social`, client `Modules/Social`, remote `Social`.
+  Turn actions on/off in `SocialConfig.Actions`; nothing else changes per game.
+- Actions and how they are checked:
+  - `Group` (`GroupId`): server checks `GroupService:GetGroupsAsync` (fresh web call; `IsInGroup` is cached per
+    session). Members get the player attribute `InGroup` (chat tag, doors, bonus). Client prompt = `GroupService:PromptJoinAsync` ❓.
+  - `Notifications`: `ExperienceNotificationService` opt-in prompt; the server cannot check it, so one time only.
+  - `Event` (`EventId`): `SocialService:PromptRsvpToEventAsync` → Going; one reward per EventId (new event = new reward).
+  - `Invite`: `PromptGameInvite`; reward per invited friend, `InvitesPerDay` cap (client reports the count).
+  - `Referral`: a NEW player (playtime ≤ `NewPlayerMaxPlaytime`) joining with `GetJoinData().ReferredByPlayerId`
+    → both get rewards; inviter offline → reward waits in DataStore `SocialPending_v1`, given on next join.
+  - Like / favourite: no Roblox API can check it → use like-goal **codes** (Kit Codes), never "click to claim".
+- Optional window `SocialRewards`: buttons named after action ids, each with a `Reward` label and a `Done` mark.
+  The window itself is built from a reference (CTA social UI or a bought pack), not invented. Game code: `Social:Prompt(id)`.
+
 ## Not in v0 — backlog with conditions (owner, 2026-11-24)
 Full list and reasons: vault `04 Workflow/Starter Kit.md` → «Бэклог кита». Short: rebirth; quests (done, see Quests);
 offers after 2–3 deaths/fails + "Stay gift" on the Esc menu (temporary boost);
