@@ -235,6 +235,124 @@ class Rig:
             self.pose(f, {b: {"loc": loc}})
         self._interp(b, f0, "CONSTANT")
 
+    def walk_cycle(self, name, frames, stride=0.5, contact=(0.6, 0.6), lift=(0.4, 0.4), body=None, swing_offset=None,
+                   passes=3):
+        """R6 in-place walk in one call (rigid legs must be on: r6_rigid_legs). Builds both feet (treadmill on contact,
+        eased swing with lift), keys body(t) -> {bone: {"rot", "loc"}} for every frame (t = 0..1 over the cycle),
+        then fits: ground lock (lowest sole of both feet at z = 0) and sole x/y on contact (same speed for both feet;
+        a longer contact gets a longer stride automatically). swing_offset(side, u) -> (dx, dz) adds a sideways kick /
+        extra height during the swing (u = 0..1 of the swing). Returns {speed (studs/s), contacts}.
+        frames = cycle length at 60 fps (frame 1 .. frames + 1, last = first)."""
+        import math as _m
+        N = frames
+        self.start(name, 1, N + 1)
+        LC, RC = contact
+        LS = stride
+        S_ = {"L": LS, "R": LS * RC / LC}
+        C_ = {"L": LC, "R": RC}
+        LIFT = {"L": lift[0], "R": lift[1]}
+        PH = {"L": 0.0, "R": 0.5}
+        B_ = self.s["feet"]
+        X0 = {"L": -0.5, "R": 0.5}
+
+        def tt(f, side):
+            return (((f - 1) / N) + PH[side]) % 1.0
+
+        def foot(side, f):
+            t, c, s = tt(f, side), C_[side], S_[side]
+            if t < c:
+                return 0.0, s * (1 - 2 * t / c), 0.0
+            u = (t - c) / (1 - c)
+            dx, dz = swing_offset(side, u) if swing_offset else (0.0, 0.0)
+            return dx, -s + 2 * s * (0.5 - 0.5 * _m.cos(_m.pi * u)), LIFT[side] * _m.sin(_m.pi * u) + dz
+
+        allf = list(range(1, N + 2))
+        S = {}
+        for f in allf:
+            spec = dict(body(((f - 1) / N) % 1.0)) if body else {}
+            spec.setdefault(self.s["root"], {"loc": (0, 0, 0)})
+            for side in "LR":
+                dx, y, z = foot(side, f)
+                spec[B_[side]] = {"loc": (dx, y, z)}
+            S[f] = spec
+            self.pose(f, spec)
+
+        def on(side, f):
+            return tt(f, side) < C_[side]
+
+        def want(side, f):
+            return S_[side] * (1 - 2 * tt(f, side) / C_[side])
+
+        tor = self.s["torso"]
+        for _ in range(passes):
+            for f in allf:
+                z = min(self.sole(s, f).z for s in "LR")
+                rec = S[f].setdefault(tor, {"loc": (0, 0, 0)})
+                l = list(rec.get("loc", (0, 0, 0)))
+                l[1] -= z
+                rec["loc"] = tuple(l)
+                self.pose(f, {tor: rec})
+            for side in "LR":
+                for f in allf:
+                    if not on(side, f):
+                        continue
+                    p = self.sole(side, f)
+                    l = list(S[f][B_[side]]["loc"])
+                    l[0] += X0[side] - p.x
+                    l[1] += want(side, f) - p.y
+                    S[f][B_[side]]["loc"] = tuple(l)
+                    self.pose(f, {B_[side]: S[f][B_[side]]})
+        self.pose(N + 1, self.read(1))
+        spans = {}
+        for side in "LR":
+            fl = [f for f in allf[:-1] if on(side, f)]
+            runs, cur = [], [fl[0]]
+            for f in fl[1:]:
+                if f == cur[-1] + 1:
+                    cur.append(f)
+                else:
+                    runs.append(cur)
+                    cur = [f]
+            runs.append(cur)
+            spans[side] = [(r[0], r[-1]) for r in runs if len(r) > 3]
+        speed = 2 * LS / (LC * N / self.sc.render.fps)
+        return {"speed": round(speed, 3), "contacts": spans}
+
+    def probe(self, bone, part, deg=25):
+        """Which way does +deg about each local axis of `bone` move mesh `part`? Returns {"X": "forward/up", ...}
+        in character terms (front +Y, up +Z, the character's own left/right; "in"/"out" relative to the body
+        centre). Run it before posing a limb - never derive rotation signs by reasoning (cost 2 rounds, 30.11)."""
+        pb = self.arm.pose.bones[bone]
+        o = bpy.data.objects[part]
+
+        def centre():
+            bpy.context.view_layer.update()
+            ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            me = ev.to_mesh()
+            c = sum((ev.matrix_world @ v.co for v in me.vertices), Vector()) / len(me.vertices)
+            ev.to_mesh_clear()
+            return c
+
+        saved = (pb.rotation_mode, pb.rotation_quaternion.copy(), pb.rotation_euler.copy())
+        base = centre()
+        out = {}
+        for i, ax in enumerate("XYZ"):
+            rot = [0, 0, 0]
+            rot[i] = deg
+            self._set(pb, rot=rot)
+            d = centre() - base
+            words = []
+            if abs(d.y) > 0.05:
+                words.append("forward" if d.y > 0 else "back")
+            if abs(d.z) > 0.05:
+                words.append("up" if d.z > 0 else "down")
+            if abs(d.x) > 0.05:
+                words.append("out" if (d.x > 0) == (base.x > 0) else "in")
+            out[ax] = "/".join(words) or "twist"
+            pb.rotation_quaternion, pb.rotation_euler = saved[1], saved[2]
+        bpy.context.view_layer.update()
+        return out
+
     def close_loop(self):
         """Loops: the last frame repeats the first (Roblox does not interpolate last -> first)."""
         first = self.read(self.first)

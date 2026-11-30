@@ -12,7 +12,9 @@ description: Roblox character animation from references in Blender - R6 and R15 
 Tools (run inside Blender via MCP `execute_blender_code` or `blender --background --python`), tested 30.11 on both rigs:
 - `scripts/anim_tools.py` — `Rig("R6"|"R15")`: `start`, `r6_rigid_legs` (R6: always first), `ik`, `ik_parent`, `pose`, `key_all`, `read`, `mirror_pose`,
   `plant`, `close_loop`, `sole`, `foot_slide`, `contact_speed` (in-place walk/run), `joint_gap`, `report` (gates),
-  `export` (bake + FBX), `verify_fbx` (re-import check).
+  `export` (bake + FBX), `verify_fbx` (re-import check), `walk_cycle` (R6 in-place walk in one call: a variation =
+  only a `body(t)` dict), `probe` (which way each axis moves a limb - run before posing).
+- `scripts/three_panel.sh ref.png ours.png vN frame out.png` — the owner's YOUR CLIP | MINE | OVERLAY panel.
 - `scripts/anim_debug.py` — `skin(parts, "faces"|"sides")`, `render_views(..., color="MATERIAL"|"TEXTURE")`,
   `pose_table`.
 Load: `g = {}; exec(open(r"<skill>/scripts/anim_tools.py", encoding="utf-8").read(), g); R = g["Rig"]("R15")`.
@@ -23,7 +25,8 @@ No reference → no animation. Save every reference in `studio-brain/03 Referenc
 propose 2-3 options; never invent.
 
 ## 1. Analyse the reference — `references/reference-analysis.md`
-Numbers first (fps, frames, real fps, cameras), contact sheet, **key poses from motion minima**, a **pose table per
+YouTube/X link without a file: built-in browser → canvas frame sheets → screenshots (saved as files) — see
+`references/lessons.md` 30.11; never install a downloader. Numbers first (fps, frames, real fps, cameras), contact sheet, **key poses from motion minima**, a **pose table per
 key pose** (each part's rotation, what showed it), timing converted to 60 fps. Also mark **contacts**: which foot/hand
 touches what, from which frame to which frame — they become IK plants (step 3).
 

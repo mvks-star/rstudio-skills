@@ -60,3 +60,29 @@
 - Ground lock per frame: contact frames → stance sole at z = 0; flight frames → lowest sole at z = hop.
 - Result: both feet 6.00 studs/s, spread 0, side drift 0; arms at −95° give a 0.051 shoulder offset (rig shoulder pivot
   0.03 off Roblox's) — accept ≤ 0.06 for raised arms.
+
+## 30.11 — 4 zombie walks from YouTube C2eVIKeCH8E (first run with a real reference)
+Speed-ups now in the tools (use them, do not hand-build again):
+- `R.walk_cycle(name, frames, stride, contact, lift, body=fn(t), swing_offset=fn(side,u))` = whole R6 in-place walk
+  (feet, treadmill fit, ground lock, equal speed) in one call; a variation is only a `body(t)` dict. 4 walks passed all
+  gates on the first build.
+- `R.probe(bone, part)` = which way +25° about X/Y/Z moves the part (forward/up/in…). Run it before posing a limb.
+  R6IK results: R arm X+ up/out, Z+ forward; L arm X+ up/out, Z+ back; Head X+ chin up (tilts back); Torso X+ back.
+- `scripts/three_panel.sh ref.png ours.png vN frame out.png` = the owner's YOUR CLIP | MINE | OVERLAY panel.
+Mistakes that cost rounds:
+- Derived arm signs by reasoning → wrong twice. Then misread a forward-pointing R6 arm in an ORTHO FRONT view as
+  "sticking out sideways" → always check a limb pose in two views (front + side) before changing it.
+- **Torso bent forward makes arms point BACK** (arms ride on the shoulders; the top goes forward, what hangs from it
+  swings back). To keep arms hanging, rotate them FORWARD by the torso pitch (L arm Z = torso X, R arm Z = −torso X).
+- **R6IK Head does not inherit the torso rotation** (use_inherit_rotation off, Copy Rotation of MasterControl) → the head
+  stays upright when the torso bends; key the head pitch yourself (down to follow a hunch, up to look ahead).
+- R6 arms pivot 0.5 below the top (Roblox shoulder), so the arm centre moves only 0.5 per swing — judge arm angle by the
+  top→bottom face direction, not the centroid.
+- Rigid R6 legs cannot dip: a torso dip in body() is undone by the ground lock. Sell a limp with contact length, lift,
+  head and torso roll instead.
+- Front-only references (all 4 walks): forward/back angles are guesses → check them in the side view and say so.
+Reference intake without downloading (no yt-dlp, no installs): open the video in the built-in browser, draw frames
+into a canvas with `video.currentTime` + `drawImage` (YouTube canvas is not tainted), show the sheet on the page and take
+a screenshot — screenshots are saved to `tool-results/` as files and can be copied to the vault and cropped for overlays.
+Mind `video.videoWidth` (adaptive quality changes it: 640 → 854) — use fractions of the frame, not pixels. Find the
+cycle length by frame-difference autocorrelation in JS (here 49 frames at 30 fps = 1.63 s for all four).
