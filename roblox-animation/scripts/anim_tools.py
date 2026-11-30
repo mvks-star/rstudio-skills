@@ -20,6 +20,32 @@ import math
 import os
 from mathutils import Euler, Vector
 
+# ---------- loop-safe motion helpers (t = 0..1 over the cycle; all periodic, so loops never pop) ----------
+def impact(t, t0, decay=0.08, period=0.12):
+    """Damped jolt after an event at t0 (foot plant, hit): 0 before, kicks to ~1 at period/4, rings out with `decay`.
+    Multiply by the amplitude (deg / studs). Shift t0 by 0.02-0.06 for parts further from the hit (head, arms) =
+    overlap; heavier parts: bigger amplitude, longer decay. This is what makes a step feel HEAVY on rigid R6 legs."""
+    dt = (t - t0) % 1.0
+    return math.exp(-dt / decay) * math.sin(2 * math.pi * dt / period)
+
+
+def tremor(t, amp=1.0, harmonic=13, seed=0.0):
+    """Fast shaking (~8 Hz on a 1.6 s cycle with harmonic 13): two detuned integer harmonics, loop-safe."""
+    return amp * (math.sin(2 * math.pi * harmonic * t + seed) + 0.5 * math.sin(2 * math.pi * (harmonic + 4) * t + 1.3 + seed))
+
+
+def twitch(t, t0, width=0.04):
+    """A single sharp jerk at t0 (0 -> 1 -> 0 within `width`), for chaos: head snaps, arm spasms. Loop-safe."""
+    dt = ((t - t0 + 0.5) % 1.0) - 0.5
+    return math.exp(-(dt / width) ** 2)
+
+
+def wobble(t, seed=1.0, amp=1.0):
+    """Slow irregular drift (sum of integer harmonics with odd phases) - breaks robotic symmetry."""
+    return amp * (0.6 * math.sin(2 * math.pi * 1 * t + seed) + 0.3 * math.sin(2 * math.pi * 3 * t + 2.1 * seed)
+                  + 0.2 * math.sin(2 * math.pi * 5 * t + 0.7 * seed))
+
+
 ROBLOX = {
     "R6": ["HumanoidRootPart", "Torso", "Head", "Left Arm", "Right Arm", "Left Leg", "Right Leg"],
     "R15": ["HumanoidRootPart", "LowerTorso", "UpperTorso", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand",
@@ -236,12 +262,13 @@ class Rig:
         self._interp(b, f0, "CONSTANT")
 
     def walk_cycle(self, name, frames, stride=0.5, contact=(0.6, 0.6), lift=(0.4, 0.4), body=None, swing_offset=None,
-                   passes=3):
+                   passes=3, swing_power=1.0):
         """R6 in-place walk in one call (rigid legs must be on: r6_rigid_legs). Builds both feet (treadmill on contact,
         eased swing with lift), keys body(t) -> {bone: {"rot", "loc"}} for every frame (t = 0..1 over the cycle),
         then fits: ground lock (lowest sole of both feet at z = 0) and sole x/y on contact (same speed for both feet;
         a longer contact gets a longer stride automatically). swing_offset(side, u) -> (dx, dz) adds a sideways kick /
         extra height during the swing (u = 0..1 of the swing). Returns {speed (studs/s), contacts}.
+        swing_power > 1 = heavy step: the foot hangs back, then swings late and slams down (1.5-1.8 for zombies).
         frames = cycle length at 60 fps (frame 1 .. frames + 1, last = first)."""
         import math as _m
         N = frames
@@ -262,7 +289,7 @@ class Rig:
             t, c, s = tt(f, side), C_[side], S_[side]
             if t < c:
                 return 0.0, s * (1 - 2 * t / c), 0.0
-            u = (t - c) / (1 - c)
+            u = ((t - c) / (1 - c)) ** swing_power
             dx, dz = swing_offset(side, u) if swing_offset else (0.0, 0.0)
             return dx, -s + 2 * s * (0.5 - 0.5 * _m.cos(_m.pi * u)), LIFT[side] * _m.sin(_m.pi * u) + dz
 

@@ -86,3 +86,19 @@ into a canvas with `video.currentTime` + `drawImage` (YouTube canvas is not tain
 a screenshot — screenshots are saved to `tool-results/` as files and can be copied to the vault and cropped for overlays.
 Mind `video.videoWidth` (adaptive quality changes it: 640 → 854) — use fractions of the frame, not pixels. Find the
 cycle length by frame-difference autocorrelation in JS (here 49 frames at 30 fps = 1.63 s for all four).
+
+## 30.11 — owner review of the 4 zombie walks: "no weight, no chaos, steps are mini shifts, arms like cotton"
+Owner rule: zombies are a heavy carcass that barely walks but steps HARD. What fixed it (v2 "H" versions):
+- Steps: stride ~2x (half-stride 0.5-0.6 on R6), lift 0.45-0.6, `swing_power` 1.6-1.8 (foot hangs back, swings late,
+  slams down). A symmetric sine swing reads as a "slide", not a step.
+- Weight without knees: `impact()` jolts on every foot plant — torso pitches forward + rolls to the planted side and
+  rings out; head gets the same jolt 0.04 later and bigger, arms 0.06 later and biggest (overlap = mass).
+- Weight transfer: torso shifts ±0.14-0.16 over the stance foot and rolls 7-10°.
+- Heavy arms = dead weight: pendulum against the legs (12-18°) lagging 0.08 + a forward flop after each plant.
+- Chaos: `wobble()` on every axis (no two cycles look mechanical), `twitch()` head snaps / arm spasms at odd times,
+  `tremor()` ~8 Hz shake on a raised arm. All loop-safe (integer harmonics).
+- A hand "on the face" must cover the face in the front view, not reach forward.
+Speed (owner asked to match Roblox walk speed): Roblox default Humanoid.WalkSpeed = 16 studs/s. R6 legs are 2 studs,
+so a planted foot can travel ~2.3 studs per step at most (±35°). Ground speed = travel / stance time → 8 studs/s needs a
+~0.5 s cycle, 16 studs/s ~0.25 s: those are runs, not heavy walks. Heavy slow walks land at 1-3 studs/s; decide per
+game: NPC WalkSpeed to match, or accept foot skating (Roblox's own animations skate) and scale with AdjustSpeed.
