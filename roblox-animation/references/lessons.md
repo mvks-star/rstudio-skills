@@ -49,3 +49,14 @@
   while the other leg passes under the hip — normal for R6.
 - In Blender MCP, call `open_mainfile` in its own `execute_blender_code` call; operators in the same call fail
   ("context missing active object").
+
+## 30.11 — Zombie run R6 (prompt, no reference)
+- **R6 run = scissors.** With rigid legs a swing leg passing under the hip is longer than an angled stance leg, so a
+  walk-style stance/swing split leaves the stance foot hovering (0.25) or the swing foot under the floor. Keep
+  yR = −yL (triangle wave, softened at the turns): both soles at the same height; contact = legs crossing under the
+  body (window ~0.1-0.4 / 0.6-0.9 of the cycle), flight = legs spread (add hop only there, 0.12).
+- **Hip roll toward the stance leg** (stance hip lower) keeps the stance sole on the floor and lifts the swing foot;
+  roll the wrong way and the stance foot floats. Sway toward the stance side too.
+- Ground lock per frame: contact frames → stance sole at z = 0; flight frames → lowest sole at z = hop.
+- Result: both feet 6.00 studs/s, spread 0, side drift 0; arms at −95° give a 0.051 shoulder offset (rig shoulder pivot
+  0.03 off Roblox's) — accept ≤ 0.06 for raised arms.
