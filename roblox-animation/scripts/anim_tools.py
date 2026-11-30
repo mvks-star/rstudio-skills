@@ -484,6 +484,95 @@ class Rig:
             spans[s] = [(r[0], r[-1]) for r in runs if len(r) > 2]
         return {"speed": round(speed or 0, 2), "contacts": spans}
 
+    # ---------- poses fitted from a video (scripts/pose_from_video.py) ----------
+    def fk_legs(self):
+        """R6: legs as rigid FK blocks on the Roblox hip pivot (LegFK.L/R, parent Torso) - same setup as the solver."""
+        if self.kind != "R6" or "LegFK.L" in self.arm.data.bones:
+            return
+        for o in self.sc.objects:
+            o.select_set(False)
+        bpy.context.view_layer.objects.active = self.arm
+        self.arm.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        eb = self.arm.data.edit_bones
+        for side, sx, leg in (("L", -1, "Bone.001_L.002"), ("R", 1, "Bone.001_R.002")):
+            b = eb.new(f"LegFK.{side}")
+            b.head = (sx * 1.0, 0, 2.0)
+            b.tail = (sx * 1.0, 0, 0.0)
+            b.roll = 0
+            b.parent = eb["Torso"]
+            b.use_deform = False
+            eb[leg].parent = b
+            eb[leg].use_connect = False
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+    def fk_pose(self, p, frame=None):
+        """Apply/key a pose dict in the solver's parameters (world-axis rotations in each bone's rest frame)."""
+        from mathutils import Matrix as _M
+
+        def R_(ax, d):
+            return _M.Rotation(math.radians(d), 3, ax)
+
+        def rotw(name, Rw):
+            pb = self.arm.pose.bones[name]
+            M = pb.bone.matrix_local.to_3x3()
+            pb.rotation_mode = "QUATERNION"
+            pb.rotation_quaternion = (M.inverted() @ Rw @ M).to_quaternion()
+            if frame is not None:
+                pb.keyframe_insert("rotation_quaternion", frame=frame, group=name)
+
+        Rt = R_("Z", p["yaw"]) @ R_("Y", p["roll"]) @ R_("X", -p["lean"])
+        rotw("Torso", Rt)
+        tb = self.arm.pose.bones["Torso"]
+        tb.location = (p["side"], p["up"], -p["fwd"])
+        if frame is not None:
+            tb.keyframe_insert("location", frame=frame, group="Torso")
+        rotw("Head", Rt @ R_("X", -p.get("head_p", 0)))
+        rotw("LegFK.L", R_("Y", p["legL_o"]) @ R_("X", p["legL_p"]))
+        rotw("LegFK.R", R_("Y", -p["legR_o"]) @ R_("X", p["legR_p"]))
+        rotw("LeftUpperArm", R_("Y", p["armL_o"]) @ R_("X", p["armL_p"]))
+        rotw("RightUpperArm", R_("Y", -p["armR_o"]) @ R_("X", p["armR_p"]))
+
+    @staticmethod
+    def mirror_params(p):
+        q = dict(p)
+        for a, b in (("legL_p", "legR_p"), ("legL_o", "legR_o"), ("armL_p", "armR_p"), ("armL_o", "armR_o")):
+            q[a], q[b] = p[b], p[a]
+        for k in ("yaw", "roll", "side"):
+            q[k] = -p[k]
+        return q
+
+    def apply_fit(self, result_json, name, symmetric=True, harmonics=6, frames=None, edit=None):
+        """Key a fitted cycle on the rig: optional mirror symmetry (frame f averaged with the mirror of f + N/2 - kills
+        solver noise), Fourier low-pass over the loop (keeps harmonics 0..K: smooth and seamless, no jitter), FK legs,
+        a key on every frame, last frame = first. edit(p, t) -> p lets you correct the result (e.g. smaller arms).
+        Returns the smoothed params per frame."""
+        import json as _j
+        res = _j.load(open(result_json, encoding="utf-8"))
+        P = {int(k): v for k, v in res["poses"].items()}
+        N = frames or len(P)
+        keys = list(P[0].keys())
+        if symmetric:
+            half = N // 2
+            P = {f: {k: 0.5 * (P[f][k] + self.mirror_params(P[(f + half) % N])[k]) for k in keys} for f in range(N)}
+        S = {f: {} for f in range(N)}
+        for k in keys:
+            x = [P[f][k] for f in range(N)]
+            for f in range(N):
+                v = 0.0
+                for h in range(harmonics + 1):
+                    a = sum(x[n] * math.cos(2 * math.pi * h * n / N) for n in range(N)) * (1 if h == 0 else 2) / N
+                    b = sum(x[n] * math.sin(2 * math.pi * h * n / N) for n in range(N)) * (0 if h == 0 else 2) / N
+                    v += a * math.cos(2 * math.pi * h * f / N) + b * math.sin(2 * math.pi * h * f / N)
+                S[f][k] = v
+        if edit:
+            S = {f: edit(dict(S[f]), f / N) for f in range(N)}
+        self.fk_legs()
+        self.start(name, 1, N + 1)
+        for f in range(N + 1):
+            self.fk_pose(S[f % N], frame=f + 1)
+        return S
+
     def tip(self, part, frame, end="low"):
         """World centre of a part's end (rest-pose lowest/highest vertices): sole of a leg, hand of a hanging arm."""
         key = (part, end)

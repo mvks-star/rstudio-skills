@@ -146,3 +146,20 @@ game: NPC WalkSpeed to match, or accept foot skating (Roblox's own animations sk
   foreshortening exaggerates limbs near the camera — when an angle reads extreme, take the smaller value, and send
   the owner the synced ref-vs-ours video early (top = ref, bottom = ours, same frames) instead of many still rounds.
 - Clean run speed with these angles: 11.5 studs/s (AdjustSpeed(WalkSpeed / 11.5); WalkSpeed 16 → ×1.4).
+
+## 30.11 — Run 1:1 by FITTING the reference (the method that finally matched)
+Owner: "it's jerky, arms too high, make it 1:1, max effort; maybe drop IK". What was wrong: (1) `run_cycle` legs =
+piecewise-linear angle keys + per-frame IK foot-fit corrections → sawtooth foot speed on the spacing chart = jerky;
+I generated the chart and did not open it. (2) Angles read by eye from a close perspective camera.
+What worked (`scripts/pose_from_video.py` + `Rig.apply_fit`):
+1. Crop the ref clip into per-view frames (front/side, 192x204) with ffmpeg.
+2. Headless Blender on a rig copy: legs become FK blocks on the Roblox hip pivot (no IK), the rig is coloured like
+   the ref (X faces green, Y red, Z cyan, head grey), images reduced to hue labels, loss = label mismatch.
+3. Calibrate both cameras on 4 frames (0, 9, 19, 28) from rough guesses, alternating camera / pose descent (4 min).
+4. Solve every frame by coordinate descent starting from the previous frame (38 frames ≈ 10 min, ~0.14 s per eval).
+5. `R.apply_fit(json, name, symmetric=True, harmonics=6)`: mirror-average f with f+N/2 and Fourier low-pass over the
+   loop → seamless and smooth (chart: no sawtooth), FK keys every frame, export + verify.
+Result: overlays line up in both views (FRONT letters coincide). Fitted peaks: arms forward ~100°, legs back ~90°,
+lean ~25°, yaw ±21°, back arm mostly OUT (37°) rather than back — the thing I kept getting wrong by eye.
+Rules: for "make it like this video" use the fitter first, hand-keying only for fixes; ALWAYS open the spacing chart
+before showing; IK only for planted feet when the brief needs it — a video match is FK.
