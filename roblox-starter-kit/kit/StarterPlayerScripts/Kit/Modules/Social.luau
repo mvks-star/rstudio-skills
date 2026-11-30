@@ -8,7 +8,6 @@ local Kit = ReplicatedStorage:WaitForChild("Kit")
 local SocialConfig = require(Kit:WaitForChild("SocialConfig"))
 local Format = require(Kit:WaitForChild("Format"))
 local RemoteBank = require(Kit:WaitForChild("RemoteBank"))
-local Windows = require(script.Parent:WaitForChild("Windows"))
 local Hud = require(script.Parent:WaitForChild("Hud"))
 
 local player = Players.LocalPlayer
@@ -101,8 +100,25 @@ local function rewardText(info)
 	return Format.Reward(info.Reward or info.RewardPerFriend or {})
 end
 
+local function findWindow(): GuiObject?
+	for _, child in player:WaitForChild("PlayerGui"):GetDescendants() do
+		if child.Name == SocialConfig.Window and child:IsA("GuiObject") and not child:IsA("GuiButton") then
+			return child
+		end
+	end
+	return nil
+end
+
 local function bindWindow()
-	local frame = SocialConfig.Window and Windows:Get(SocialConfig.Window)
+	if not SocialConfig.Window then
+		return
+	end
+	local frame = findWindow()
+	local started = os.clock()
+	while not frame and os.clock() - started < 15 do
+		task.wait(0.5)
+		frame = findWindow()
+	end
 	if not frame then
 		return
 	end

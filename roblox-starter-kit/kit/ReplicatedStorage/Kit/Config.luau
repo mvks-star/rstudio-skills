@@ -98,6 +98,8 @@ Config.Playtime = {
 
 Config.KitHud = true
 
+Config.HudButtons = { "Shop", "Daily", "Gifts", "Codes", "Social" }
+
 Config.Leaderboards = {
 	Folder = "Leaderboards",
 	Version = "v1",

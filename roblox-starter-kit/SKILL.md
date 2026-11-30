@@ -58,6 +58,7 @@ Game code goes in `ServerScriptService.Game` / `StarterPlayerScripts.Game` as mo
 | `Data` | Game fields added to the profile (`Wins = 0`). Must not clash with kit fields. |
 | `FriendBonus` | `PerFriend`, `Max`: multiplier for `Economy:Add(..., useBonus = true)`. |
 | `Admin` | `UserIds`, `GroupId`, `MinRank`, `StudioAdmins`, `Iris` (path), `Key`, `Command`, `LogSize` — see Admin panel. |
+| `HudButtons` | HUD tiles in order: any of "Shop", "Daily", "Gifts", "Codes", "Social" (Social = kit "Free Rewards" window). Missing = no tile, no window. |
 | `Shop` | `ItemId = { Name, Currency, Price, Icon, Order }` — bought with currency, owned forever. |
 | `Migrations` | `OldId = "NewId"` (rename) or `OldId = { Coins = 250 }` (refund). Applied on load. |
 | `Gamepasses` | `Key = { id, id2 }` — several ids give the same pass. `0` = not created yet. |
@@ -197,7 +198,7 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
 - Future (not now, only for an update): quest **tracking** like Tower Defense Simulator (vault
   `03 References/TDS UI Reference (2026-11-24).md`) — a small HUD list of quests the player follows / can do now.
 
-## Social rewards (one modular system, owner 28.11) — not tested yet
+## Social rewards (one modular system, owner 28.11) — tested 30.11 (group claim, state, window binding)
 - Files: `Kit/SocialConfig` (actions + rewards), server `Services/Social`, client `Modules/Social`, remote `Social`.
   Turn actions on/off in `SocialConfig.Actions`; nothing else changes per game.
 - Actions and how they are checked:
@@ -212,7 +213,7 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
 - Optional window `SocialRewards`: buttons named after action ids, each with a `Reward` label and a `Done` mark.
   The window itself is built from a reference (CTA social UI or a bought pack), not invented. Game code: `Social:Prompt(id)`.
 
-## Admin panel (Iris, owner 28.11) — not tested yet
+## Admin panel (Iris, owner 28.11) — server tested 30.11, Iris window not yet
 - Files: server `Services/Admin`, client `Modules/Admin`, remote `Admin`, `Config.Admin`. Needs **Iris** in the place
   (`ReplicatedStorage.Modules.Iris`, path in `Config.Admin.Iris`; take the copy from Cheese, not the one inside SmartBone).
   No Iris → one warn, panel off, the rest of the kit works. Iris calls written from memory (`Window`, `CollapsingHeader`,
@@ -253,3 +254,4 @@ mismatches instead of hiding them:
 - Treating an unknown product as granted.
 - Putting ProfileStore anywhere a client can read it.
 - Checking `player.Name` for VIP/admin — use `UserId`.
+- Finding a window by name when a HUD tile has the same name (`Windows:Get` returns the first match): the social binder hit the tile, not the frame (30.11). Name tiles `<Id>Tile`, search frames with `not IsA("GuiButton")`.

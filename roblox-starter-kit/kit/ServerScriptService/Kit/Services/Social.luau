@@ -168,7 +168,6 @@ local function state(player: Player)
 	return result
 end
 
-
 local function rewardInviter(inviter: Player)
 	local info = Actions.Referral
 	local count = root(inviter).Referrals or 0
