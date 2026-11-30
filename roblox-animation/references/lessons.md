@@ -102,3 +102,20 @@ Speed (owner asked to match Roblox walk speed): Roblox default Humanoid.WalkSpee
 so a planted foot can travel ~2.3 studs per step at most (±35°). Ground speed = travel / stance time → 8 studs/s needs a
 ~0.5 s cycle, 16 studs/s ~0.25 s: those are runs, not heavy walks. Heavy slow walks land at 1-3 studs/s; decide per
 game: NPC WalkSpeed to match, or accept foot skating (Roblox's own animations skate) and scale with AdjustSpeed.
+
+## 30.11 — owner refs 02 Yürüme (walk) + 03 Koşma (run), R6 at 60 fps; zombie walks v3
+- Owner style (refs `owner_2026-11-30/`): walk cycle 50 f (0.83 s), run 38 f (0.63 s); legs swing ±35° (walk) and the
+  back leg kicks up to horizontal (run); arms swing ±40° (walk) to horizontal (run) AND open away from the body
+  (abduct 10-30°, twist); torso yaws against the legs and rolls. "Arms/legs can leave the body — looks 10x better."
+  IK matters for the FEET only (planted, no skating); arms/legs may move freely.
+- Our first zombie passes were too timid: half-strides 0.3-0.6 and arms glued to the torso. v3: half-stride 0.85-0.95,
+  lift 0.65-0.85, swing_power 1.7-1.8, small outward swing of the leg (swing_offset 0.12), arm swing 20-42° + out 14-28°
+  + twist ±10°, torso yaw ±10° against the legs. Ground speed rose 1.0 → 2.3-2.8 studs/s on a 70-frame cycle.
+- Tremor on a raised arm: amp 0.5-0.6° max (2.5° read as "too shaky" to the owner). A hand "in front of the belly" must
+  be clearly lifted away from the torso (Z −55..−60), not hugging it.
+- `R.spacing_chart(png)` (owner's example picture `refs/owner_2026-11-30/spacing_chart_example.png`): paths with a dot
+  per frame + speed graph. Reads at a glance: spiky speed = jitter/tremor, bell-shaped swing speed = no foot slam,
+  torso spikes at plants = impacts working. Make one for every animation before showing the owner.
+- Reference videos from the owner's PC: copy into the vault first, then analyse with ffmpeg (side/front halves, one
+  cycle sheet at native fps via `select='lt(n,N)*not(mod(n,k))'` + `-fps_mode passthrough`; `-vsync` is gone in ffmpeg 8);
+  cycle length via frame-difference autocorrelation (perl on a 32x36 grey raw dump - no Python on this PC).

@@ -380,6 +380,108 @@ class Rig:
         bpy.context.view_layer.update()
         return out
 
+    def tip(self, part, frame, end="low"):
+        """World centre of a part's end (rest-pose lowest/highest vertices): sole of a leg, hand of a hanging arm."""
+        key = (part, end)
+        cache = self.__dict__.setdefault("_tip_ids", {})
+        o = bpy.data.objects[part]
+        if key not in cache:
+            arms = [a for a in bpy.data.objects if a.type == "ARMATURE"]
+            old = {a.name: a.data.pose_position for a in arms}
+            for a in arms:
+                a.data.pose_position = "REST"
+            bpy.context.view_layer.update()
+            ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            me = ev.to_mesh()
+            zs = [(i, (ev.matrix_world @ v.co).z) for i, v in enumerate(me.vertices)]
+            ev.to_mesh_clear()
+            lo, hi = min(z for _, z in zs), max(z for _, z in zs)
+            cache[key] = [i for i, z in zs if (z < lo + 0.05 if end == "low" else z > hi - 0.05)]
+            for a in arms:
+                a.data.pose_position = old[a.name]
+            bpy.context.view_layer.update()
+        self.sc.frame_set(frame)
+        ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        me = ev.to_mesh()
+        p = sum((ev.matrix_world @ me.vertices[i].co for i in cache[key]), Vector()) / len(cache[key])
+        ev.to_mesh_clear()
+        return p
+
+    def spacing_chart(self, out_png, tracks=None, view="side", first=None, last=None, size=(1600, 760)):
+        """Spacing chart like the owner's example: top = path of each tracked point in the side (or front) view, a dot
+        every frame and a big dot every 5 frames (dense dots = slow, gaps = fast); bottom = speed (studs/s) per frame.
+        Read it for: ease in/out (dots bunch at extremes), impacts (speed spikes then drops), floaty motion (flat
+        speed, even spacing = no weight). tracks = [(label, part, end, rgb)]; default torso, both soles, both hands."""
+        import numpy as np
+        first, last = first or self.first, last or self.last
+        if tracks is None:
+            fp = self.s["foot_parts"]
+            arms = ("Left Arm", "Right Arm") if self.kind == "R6" else ("LeftHand", "RightHand")
+            tracks = [("torso", "Torso" if self.kind == "R6" else "UpperTorso", "high", (230, 60, 60)),
+                      ("sole L", fp["L"], "low", (250, 200, 30)), ("sole R", fp["R"], "low", (250, 120, 30)),
+                      ("hand L", arms[0], "low", (60, 200, 250)), ("hand R", arms[1], "low", (60, 110, 250))]
+        frames = list(range(first, last + 1))
+        P = {lab: [self.tip(part, f, end).copy() for f in frames] for lab, part, end, _ in tracks}
+        W, H = size
+        top = int(H * 0.62)
+        img = np.zeros((H, W, 3), dtype=np.float32)
+        img[:] = (24 / 255, 25 / 255, 30 / 255)
+        ax = (lambda p: (p.y, p.z)) if view == "side" else (lambda p: (-p.x, p.z))
+        allp = [ax(p) for v in P.values() for p in v]
+        xs, ys = [a for a, _ in allp], [b for _, b in allp]
+        x0, x1, y0, y1 = min(xs) - 0.3, max(xs) + 0.3, min(ys) - 0.3, max(ys) + 0.3
+        sc = min((W - 40) / (x1 - x0), (top - 40) / (y1 - y0))
+
+        def to_px(a, b):
+            return int(20 + (a - x0) * sc), int(top - 20 - (b - y0) * sc)
+
+        def dot(x, y, r, c):
+            yy, xx = np.ogrid[-r:r + 1, -r:r + 1]
+            m = xx * xx + yy * yy <= r * r
+            ys0, xs0 = max(0, y - r), max(0, x - r)
+            ys1, xs1 = min(H, y + r + 1), min(W, x + r + 1)
+            if ys0 >= ys1 or xs0 >= xs1:
+                return
+            img[ys0:ys1, xs0:xs1][m[ys0 - (y - r):ys1 - (y - r), xs0 - (x - r):xs1 - (x - r)]] = c
+
+        def line(p, q, c, r=1):
+            n = int(max(abs(q[0] - p[0]), abs(q[1] - p[1]))) + 1
+            for k in range(n + 1):
+                dot(int(p[0] + (q[0] - p[0]) * k / n), int(p[1] + (q[1] - p[1]) * k / n), r, c)
+
+        img[top:top + 2, :] = 0.35
+        fps = self.sc.render.fps
+        vmax = 1e-6
+        speeds = {}
+        for lab, part, end, rgb in tracks:
+            pts = P[lab]
+            speeds[lab] = [0.0] + [(pts[i] - pts[i - 1]).length * fps for i in range(1, len(pts))]
+            vmax = max(vmax, max(speeds[lab]))
+        for lab, part, end, rgb in tracks:
+            c = np.array(rgb, dtype=np.float32) / 255
+            px = [to_px(*ax(p)) for p in P[lab]]
+            for i in range(1, len(px)):
+                line(px[i - 1], px[i], c * 0.6, 0)
+            for i, q in enumerate(px):
+                dot(q[0], q[1], 5 if i % 5 == 0 else 2, c)
+            sp = speeds[lab]
+            gx = lambda i: int(20 + i * (W - 40) / max(1, len(sp) - 1))
+            gy = lambda v: int(H - 12 - v / vmax * (H - top - 30))
+            for i in range(1, len(sp)):
+                line((gx(i - 1), gy(sp[i - 1])), (gx(i), gy(sp[i])), c, 1)
+        for i in range(0, len(frames), 5):
+            x = int(20 + i * (W - 40) / max(1, len(frames) - 1))
+            img[H - 10:H - 4, x] = 0.6
+        im = bpy.data.images.new("_spacing", W, H, alpha=True)
+        rgba = np.ones((H, W, 4), dtype=np.float32)
+        rgba[..., :3] = img[::-1]
+        im.pixels.foreach_set(rgba.ravel())
+        im.filepath_raw = out_png
+        im.file_format = "PNG"
+        im.save()
+        bpy.data.images.remove(im)
+        return {"png": out_png, "max_speed": {k: round(max(v), 2) for k, v in speeds.items()}, "vmax_axis": round(vmax, 2)}
+
     def close_loop(self):
         """Loops: the last frame repeats the first (Roblox does not interpolate last -> first)."""
         first = self.read(self.first)
