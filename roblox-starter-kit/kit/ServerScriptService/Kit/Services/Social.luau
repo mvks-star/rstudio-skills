@@ -1,5 +1,3 @@
--- Social rewards (one modular system for any game). Actions and rewards: Kit/SocialConfig.
--- Data: Social = { Claimed = { [actionKey] = true }, InviteDay, InvitesToday, Referrals, ReferredBy }
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GroupService = game:GetService("GroupService")
@@ -62,7 +60,6 @@ function Social:IsInGroup(player: Player): boolean
 	if not info or (info.GroupId or 0) == 0 then
 		return false
 	end
-	-- GetGroupsAsync asks the web each time (IsInGroup is cached for the session, so a fresh join would be missed)
 	local ok, groups = pcall(GroupService.GetGroupsAsync, GroupService, player.UserId)
 	if not ok or type(groups) ~= "table" then
 		return false
@@ -171,7 +168,6 @@ local function state(player: Player)
 	return result
 end
 
--- Referrals ---------------------------------------------------------------
 
 local function rewardInviter(inviter: Player)
 	local info = Actions.Referral

@@ -98,7 +98,8 @@ end
 
 function Economy:GetMultiplier(player: Player): number
 	local bonus = Config.FriendBonus
-	return 1 + math.min(self:GetFriendCount(player) * bonus.PerFriend, bonus.Max)
+	local boost = tonumber(workspace:GetAttribute("ServerBoost")) or 1
+	return (1 + math.min(self:GetFriendCount(player) * bonus.PerFriend, bonus.Max)) * math.max(boost, 1)
 end
 
 local function onPlayerAdded(player: Player)

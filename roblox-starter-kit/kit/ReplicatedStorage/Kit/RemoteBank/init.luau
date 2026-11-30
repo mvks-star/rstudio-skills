@@ -11,5 +11,6 @@ return {
 	Inventory = TypedRemote.func("Inventory"),
 	Quests = TypedRemote.func("Quests"),
 	Social = TypedRemote.func("Social"),
+	Admin = TypedRemote.func("Admin"),
 	Notify = TypedRemote.event("Notify"),
 }

@@ -20,6 +20,17 @@ Config.Data = {
 
 Config.FriendBonus = { PerFriend = 0.1, Max = 0.2 }
 
+Config.Admin = {
+	UserIds = {},
+	GroupId = 0,
+	MinRank = 254,
+	StudioAdmins = true,
+	Iris = "Modules.Iris",
+	Key = Enum.KeyCode.F2,
+	Command = "/admin",
+	LogSize = 50,
+}
+
 Config.Shop = {
 	Sword = { Name = "Sword", Currency = "Coins", Price = 100, Icon = PLACEHOLDER, Order = 1 },
 	Shield = { Name = "Shield", Currency = "Coins", Price = 250, Icon = PLACEHOLDER, Order = 2 },

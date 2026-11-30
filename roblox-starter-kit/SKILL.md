@@ -57,6 +57,7 @@ Game code goes in `ServerScriptService.Game` / `StarterPlayerScripts.Game` as mo
 | `Leaderstats` | Currency ids or root `Data` fields shown on the player list. |
 | `Data` | Game fields added to the profile (`Wins = 0`). Must not clash with kit fields. |
 | `FriendBonus` | `PerFriend`, `Max`: multiplier for `Economy:Add(..., useBonus = true)`. |
+| `Admin` | `UserIds`, `GroupId`, `MinRank`, `StudioAdmins`, `Iris` (path), `Key`, `Command`, `LogSize` — see Admin panel. |
 | `Shop` | `ItemId = { Name, Currency, Price, Icon, Order }` — bought with currency, owned forever. |
 | `Migrations` | `OldId = "NewId"` (rename) or `OldId = { Coins = 250 }` (refund). Applied on load. |
 | `Gamepasses` | `Key = { id, id2 }` — several ids give the same pass. `0` = not created yet. |
@@ -211,12 +212,28 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
 - Optional window `SocialRewards`: buttons named after action ids, each with a `Reward` label and a `Done` mark.
   The window itself is built from a reference (CTA social UI or a bought pack), not invented. Game code: `Social:Prompt(id)`.
 
+## Admin panel (Iris, owner 28.11) — not tested yet
+- Files: server `Services/Admin`, client `Modules/Admin`, remote `Admin`, `Config.Admin`. Needs **Iris** in the place
+  (`ReplicatedStorage.Modules.Iris`, path in `Config.Admin.Iris`; take the copy from Cheese, not the one inside SmartBone).
+  No Iris → one warn, panel off, the rest of the kit works. Iris calls written from memory (`Window`, `CollapsingHeader`,
+  `Tree`, `InputNum`, `InputText`, `Checkbox`, `ComboArray`, `PushId/PopId`) ❓ check against the installed version.
+- Who is admin (server decides, by UserId, never by name): `UserIds`, group rank ≥ `MinRank` (`GroupId`, or the
+  owning group), the place creator, everyone in Studio (`StudioAdmins`). Admins get attribute `KitAdmin`; only they load Iris.
+- Open: `F2` (`Key`) or chat `/admin` (`Command`). Every command is checked again on the server, logged (last `LogSize`,
+  shown in the panel) and sent to Analytics as `Admin_<id>`.
+- Built-in commands: give / set currency, give item, **server boost** (x currency for N minutes: `workspace` attribute
+  `ServerBoost`, used by `Economy:GetMultiplier` for `useBonus` gains; this is the hook for admin-abuse events),
+  announce (filtered by TextService), kick, bring, go to, walk speed, heal, respawn, show currencies, reset daily,
+  restart tutorial, complete quests, reset social rewards. Target "All" = everyone.
+- Game commands: `Admin:Register(id, { Category, Name, Args = { { Name, Type = "Player"|"Number"|"String"|"Bool"|"Currency"|"Item"|"Choice", Default, Min, Max, Options } }, Run = function(admin, args) return "message" end })`
+  from a game module (Init or Start). `args.Target` is a list of players. The panel builds the inputs by type.
+
 ## Not in v0 — backlog with conditions (owner, 2026-11-24)
 Full list and reasons: vault `04 Workflow/Starter Kit.md` → «Бэклог кита». Short: rebirth; quests (done, see Quests);
 offers after 2–3 deaths/fails + "Stay gift" on the Esc menu (temporary boost);
 timed boosters (luck/cash xN, stacked list with timers, bottom-right or topbar); one-install library pack;
 matchmaking + teleport (from Catch the Artist); juice (+N popups, button/window animations); UIKit tooltip
-(hover/tap → small panel with details). Only for big games: admin panel (500–1k CCU), admin abuse
+(hover/tap → small panel with details). Only for big games: admin abuse
 events — weather/mutations/multipliers (2–10k CCU). Settings, SFX, UIShine, Tutorial, Spin done (2026-11-20).
 
 ## Warnings = debugging (owner rule 2026-11-23)

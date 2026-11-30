@@ -1,5 +1,3 @@
--- Client side of social rewards: Roblox prompts + optional window binding (Kit/SocialConfig).
--- From game code: require(Modules.Social):Prompt("Group" | "Notifications" | "Event" | "Invite")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GroupService = game:GetService("GroupService")
@@ -50,7 +48,6 @@ end
 local prompts = {}
 
 function prompts.Group()
-	-- ❓ GroupService:PromptJoinAsync (2025 API). If it fails the player may already be a member: the server checks anyway.
 	pcall(GroupService.PromptJoinAsync, GroupService, Actions.Group.GroupId)
 	claim("Group")
 end
