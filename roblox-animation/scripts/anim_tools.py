@@ -1,0 +1,341 @@
+"""
+anim_tools.py (roblox-animation skill) - runs INSIDE Blender (MCP or background). Posing, IK/FK, loops, checks,
+bake and FBX export for our two rigs. Load it like anim_debug.py:
+
+    g = {}; exec(open(r"<skill>/scripts/anim_tools.py", encoding="utf-8").read(), g)
+    R = g["Rig"]("R15")                      # or "R6"; the rig .blend must be open (work on a COPY, never the vault file)
+    R.start("Run", 1, 41)                    # new action, 60 fps, frame range
+    R.ik("leg", "L", True)                   # R15 only: IK/FK per limb, keyed (R6 legs are always IK, arms aim at grips)
+    R.pose(1, {"TORSO": {"loc": (0, 0, -0.2), "rot": (8, 0, 0)}, "IK_LEG.L": {"loc": (0, -0.9, 0)}})
+    R.mirror_pose(11, src_frame=1)           # same pose, sides swapped (passing/contact of the other leg)
+    R.close_loop()                           # last frame = first frame
+    R.report(contacts={"L": [(1, 9)], "R": [(21, 29)]})   # gates: foot slide, loop pop, root, names, fps
+    R.export(r"<vault>/03 References/files/animations/out/Run_R15.fbx")   # bake Roblox bones -> FBX
+
+Units: 1 Blender unit = 1 stud (R6 torso 2x2x1). Rotations in degrees, local XYZ euler of the pose bone
+(quaternion bones are converted). Our rigs face +Y (front), up = +Z, character left = -X, right = +X.
+"""
+import bpy
+import math
+import os
+from mathutils import Euler, Vector
+
+ROBLOX = {
+    "R6": ["HumanoidRootPart", "Torso", "Head", "Left Arm", "Right Arm", "Left Leg", "Right Leg"],
+    "R15": ["HumanoidRootPart", "LowerTorso", "UpperTorso", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand",
+            "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+            "RightUpperLeg", "RightLowerLeg", "RightFoot"],
+}
+
+SPEC = {
+    "R6": {
+        "ctrl": "Armature", "export": "__Rig", "root": "MasterControl", "torso": "Torso", "head": "Head",
+        "feet": {"L": "LeftLeg-IKTarget", "R": "RightLeg-IKTarget"},
+        "grips": {"L": "Agarre1", "R": "Agarre2"}, "look": "seguir",
+        "foot_parts": {"L": "Left Leg", "R": "Right Leg"},
+        "controls": ["MasterControl", "Torso", "Head", "LeftLeg-IKTarget", "RightLeg-IKTarget", "LeftUpperArm",
+                     "RightUpperArm", "Agarre1", "Agarre2", "seguir"],
+    },
+    "R15": {
+        "ctrl": "Roblox_R15", "export": "Roblox_R15", "root": "ROOT", "torso": "TORSO", "head": "HEAD",
+        "feet": {"L": "IK_LEG.L", "R": "IK_LEG.R"}, "hands": {"L": "IK_Hand.L", "R": "IK_Hand.R"},
+        "poles": {"leg.L": "POLE_LEG.L", "leg.R": "POLE_LEG.R", "arm.L": "POLE_ARM.L", "arm.R": "POLE_ARM.R"},
+        "props": "PROPERTIES", "foot_parts": {"L": "LeftFoot", "R": "RightFoot"},
+        "controls": ["ROOT", "TORSO", "UpTorso", "HEAD", "IK_LEG.L", "IK_LEG.R", "FOOT_ROLL.L", "FOOT_ROLL.R",
+                     "POLE_LEG.L", "POLE_LEG.R", "IK_Hand.L", "IK_Hand.R", "POLE_ARM.L", "POLE_ARM.R",
+                     "FK_UpperArm.L", "FK_LowerArm.L", "FK_Hand.L", "FK_UpperArm.R", "FK_LowerArm.R", "FK_Hand.R",
+                     "FK_UpperLeg.L", "FK_LowerLeg.L", "FK_Foot.L", "FK_UpperLeg.R", "FK_LowerLeg.R", "FK_Foot.R"],
+    },
+}
+
+
+def _swap(name):
+    for a, b in ((".L", ".R"), ("Left", "Right"), ("Agarre1", "Agarre2")):
+        if a in name:
+            return name.replace(a, b)
+        if b in name:
+            return name.replace(b, a)
+    return name
+
+
+class Rig:
+    def __init__(self, kind):
+        if kind not in SPEC:
+            raise ValueError("kind must be R6 or R15")
+        self.kind = kind
+        self.s = SPEC[kind]
+        self.arm = bpy.data.objects.get(self.s["ctrl"])
+        if not self.arm:
+            raise RuntimeError(f"{self.s['ctrl']} not found - open the {kind} rig copy first")
+        self.sc = bpy.context.scene
+        self.first, self.last = self.sc.frame_start, self.sc.frame_end
+        act = self.arm.animation_data.action if self.arm.animation_data else None
+        self.name = act.name.rsplit("_", 1)[0] if act else "Anim"
+
+    # ---------- setup ----------
+    def start(self, name, first=1, last=61, fps=60):
+        self.sc.render.fps, self.sc.render.fps_base = fps, 1
+        self.sc.frame_start, self.sc.frame_end = first, last
+        ad = self.arm.animation_data or self.arm.animation_data_create()
+        ad.action = bpy.data.actions.new(f"{name}_{self.kind}")
+        for pb in self.arm.pose.bones:
+            pb.location = (0, 0, 0)
+            pb.rotation_quaternion = (1, 0, 0, 0)
+            pb.rotation_euler = (0, 0, 0)
+            pb.scale = (1, 1, 1)
+        self.name, self.first, self.last = name, first, last
+        return ad.action.name
+
+    def ik(self, limb, side, on=True, frame=None):
+        """R15: switch a limb IK (True) / FK (False) and key the switch. limb 'arm'|'leg', side 'L'|'R'."""
+        if self.kind != "R15":
+            return
+        props = self.arm.pose.bones[self.s["props"]]
+        key = f"{limb.upper()}_IK_FK.{side}"
+        props[key] = 1.0 if on else 0.0
+        props.keyframe_insert(f'["{key}"]', frame=frame or self.sc.frame_current, group="PROPERTIES")
+
+    def ik_parent(self, limb, side, value, frame=None):
+        """R15: what the IK target follows (0 = ROOT, other values per rig UI). Keyed."""
+        if self.kind != "R15":
+            return
+        props = self.arm.pose.bones[self.s["props"]]
+        key = f"{limb.upper()}_IK_PARENT.{side}"
+        props[key] = value
+        props.keyframe_insert(f'["{key}"]', frame=frame or self.sc.frame_current, group="PROPERTIES")
+
+    # ---------- posing ----------
+    def _set(self, pb, rot=None, loc=None):
+        if rot is not None:
+            e = Euler([math.radians(v) for v in rot], "XYZ")
+            if pb.rotation_mode == "QUATERNION":
+                pb.rotation_quaternion = e.to_quaternion()
+            elif pb.rotation_mode == "AXIS_ANGLE":
+                q = e.to_quaternion()
+                ax, ang = q.to_axis_angle()
+                pb.rotation_axis_angle = (ang, *ax)
+            else:
+                pb.rotation_euler = e.to_matrix().to_euler(pb.rotation_mode)
+        if loc is not None:
+            pb.location = loc
+
+    def _key(self, pb, frame, interp):
+        path = {"QUATERNION": "rotation_quaternion", "AXIS_ANGLE": "rotation_axis_angle"}.get(pb.rotation_mode, "rotation_euler")
+        for p in ("location", path):
+            pb.keyframe_insert(p, frame=frame, group=pb.name)
+        if interp:
+            self._interp(pb.name, frame, interp)
+
+    def _fcurves(self):
+        act = self.arm.animation_data.action
+        if hasattr(act, "fcurves") and len(getattr(act, "fcurves", [])) > 0:
+            return list(act.fcurves)
+        out = []
+        for layer in getattr(act, "layers", []):
+            for strip in layer.strips:
+                for bag in getattr(strip, "channelbags", []):
+                    out.extend(bag.fcurves)
+        return out
+
+    def _interp(self, bone, frame, interp):
+        for fc in self._fcurves():
+            if f'"{bone}"' in fc.data_path:
+                for k in fc.keyframe_points:
+                    if abs(k.co.x - frame) < 0.01:
+                        k.interpolation = interp
+
+    def pose(self, frame, spec, interp=None):
+        """spec = {bone: {"rot": (x, y, z) deg, "loc": (x, y, z) studs}}. Bones not in spec keep their value and are
+        keyed too only if listed. interp: None (Bezier auto), 'CONSTANT' (holds / planted IK feet), 'LINEAR'."""
+        self.sc.frame_set(frame)
+        for bone, v in spec.items():
+            pb = self.arm.pose.bones.get(bone)
+            if not pb:
+                print(f"[anim_tools] warn: no bone {bone}")
+                continue
+            self._set(pb, v.get("rot"), v.get("loc"))
+            self._key(pb, frame, interp)
+
+    def key_all(self, frame, interp=None):
+        """Key every control at its current value (use on extremes so in-betweens cannot drift)."""
+        self.sc.frame_set(frame)
+        for b in self.s["controls"]:
+            pb = self.arm.pose.bones.get(b)
+            if pb:
+                self._key(pb, frame, interp)
+
+    def read(self, frame):
+        """Current control values at a frame: {bone: {"rot": deg XYZ, "loc": studs}}."""
+        self.sc.frame_set(frame)
+        out = {}
+        for b in self.s["controls"]:
+            pb = self.arm.pose.bones.get(b)
+            if pb:
+                out[b] = {"rot": [round(math.degrees(x), 2) for x in pb.matrix_basis.to_euler("XYZ")],
+                          "loc": [round(x, 4) for x in pb.location]}
+        return out
+
+    def mirror_pose(self, frame, src_frame):
+        """Key at `frame` the pose of `src_frame` with left/right swapped (rot y,z and loc x negated)."""
+        src = self.read(src_frame)
+        spec = {}
+        for b, v in src.items():
+            rx, ry, rz = v["rot"]
+            lx, ly, lz = v["loc"]
+            spec[_swap(b)] = {"rot": (rx, -ry, -rz), "loc": (-lx, ly, lz)}
+        self.pose(frame, spec)
+
+    def plant(self, side, f0, f1, world=None):
+        """Plant a foot (IK target) on the ground from f0 to f1: same location keys, CONSTANT between them.
+        Planted feet are what makes a cycle read as weight - check with report(contacts=...)."""
+        b = self.s["feet"][side]
+        pb = self.arm.pose.bones[b]
+        self.sc.frame_set(f0)
+        loc = tuple(pb.location) if world is None else world
+        for f in (f0, f1):
+            self.pose(f, {b: {"loc": loc}})
+        self._interp(b, f0, "CONSTANT")
+
+    def close_loop(self):
+        """Loops: the last frame repeats the first (Roblox does not interpolate last -> first)."""
+        first = self.read(self.first)
+        self.pose(self.last, first)
+
+    # ---------- measuring ----------
+    def world(self, bone, frame, arm=None):
+        self.sc.frame_set(frame)
+        a = arm or self.arm
+        pb = a.pose.bones[bone]
+        return a.matrix_world @ pb.head
+
+    def foot_slide(self, contacts):
+        """contacts = {"L": [(f0, f1), ...], "R": [...]} -> max drift (studs) of the foot part during each contact."""
+        exp = bpy.data.objects[self.s["export"]]
+        res = {}
+        for side, spans in contacts.items():
+            part = self.s["foot_parts"][side]
+            worst = 0.0
+            for f0, f1 in spans:
+                base = self.world(part, f0, exp).copy()
+                for f in range(f0, f1 + 1):
+                    p = self.world(part, f, exp)
+                    worst = max(worst, (Vector((p.x, p.y)) - Vector((base.x, base.y))).length)
+            res[side] = round(worst, 3)
+        return res
+
+    def loop_pop(self):
+        a, b = self.read(self.first), self.read(self.last)
+        worst = 0.0
+        for k in a:
+            worst = max(worst, max(abs(x - y) for x, y in zip(a[k]["rot"], b[k]["rot"])))
+            worst = max(worst, 10 * max(abs(x - y) for x, y in zip(a[k]["loc"], b[k]["loc"])))
+        return round(worst, 2)
+
+    def report(self, contacts=None, loop=True):
+        """Gates: fps 60, export bone names exact, HumanoidRootPart static (in-place), loop pop < 1,
+        planted feet slide < 0.05 studs. Returns a dict; read it, fix the worst item first."""
+        exp = bpy.data.objects[self.s["export"]]
+        names = [b.name for b in exp.data.bones]
+        missing = [n for n in ROBLOX[self.kind] if n not in names]
+        hrp = [self.world("HumanoidRootPart", f, exp) for f in (self.first, (self.first + self.last) // 2, self.last)]
+        drift = max((p - hrp[0]).length for p in hrp)
+        out = {"fps": self.sc.render.fps, "frames": [self.first, self.last], "missing_bones": missing,
+               "root_drift": round(drift, 3)}
+        if loop:
+            out["loop_pop"] = self.loop_pop()
+        if contacts:
+            out["foot_slide"] = self.foot_slide(contacts)
+        gates = [out["fps"] == 60, not missing, drift < 0.01]
+        if loop:
+            gates.append(out["loop_pop"] < 1)
+        if contacts:
+            gates.append(all(v < 0.05 for v in out["foot_slide"].values()))
+        out["pass"] = all(gates)
+        return out
+
+    # ---------- deliver ----------
+    def export(self, path, first=None, last=None):
+        """Bake the Roblox-named bones (visual keys), copy them into a clean armature with only those bones,
+        export FBX (armature only, this action, 60 fps), delete the copy. The work file is not changed otherwise."""
+        first, last = first or self.first, last or self.last
+        src = bpy.data.objects[self.s["export"]]
+        hidden = (src.hide_get(), src.hide_viewport)
+        src.hide_set(False)
+        src.hide_viewport = False
+        dup = src.copy()
+        dup.data = src.data.copy()
+        dup.name = f"EXPORT_{self.kind}"
+        dup.hide_select = False
+        self.sc.collection.objects.link(dup)
+        if dup.animation_data:
+            dup.animation_data.action = None
+        keep = set(ROBLOX[self.kind])
+        frames = list(range(first, last + 1))
+        mats = {}
+        for f in frames:
+            self.sc.frame_set(f)
+            mats[f] = {n: src.pose.bones[n].matrix.copy() for n in keep if n in src.pose.bones}
+        active = bpy.context.view_layer.objects.active
+        if active and active.mode != "OBJECT":
+            bpy.ops.object.mode_set(mode="OBJECT")
+        for o in self.sc.objects:
+            o.select_set(False)
+        bpy.context.view_layer.objects.active = dup
+        dup.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        for eb in list(dup.data.edit_bones):
+            if eb.name not in keep:
+                dup.data.edit_bones.remove(eb)
+        bpy.ops.object.mode_set(mode="POSE")
+        for pb in dup.pose.bones:
+            for c in list(pb.constraints):
+                pb.constraints.remove(c)
+            pb.rotation_mode = "QUATERNION"
+        act = bpy.data.actions.new(f"{getattr(self, 'name', 'Anim')}_{self.kind}_baked")
+        dup.animation_data_create().action = act
+        order = [n for n in ROBLOX[self.kind] if n in dup.pose.bones]
+        for f in frames:
+            for n in order:
+                dup.pose.bones[n].matrix = mats[f][n]
+                bpy.context.view_layer.update()
+            for n in order:
+                pb = dup.pose.bones[n]
+                pb.keyframe_insert("location", frame=f, group=n)
+                pb.keyframe_insert("rotation_quaternion", frame=f, group=n)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        self.sc.frame_start, self.sc.frame_end = first, last
+        bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={"ARMATURE"},
+                                 apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z",
+                                 axis_up="Y", add_leaf_bones=False, primary_bone_axis="Y", secondary_bone_axis="X",
+                                 use_armature_deform_only=False, bake_anim=True, bake_anim_use_all_bones=True,
+                                 bake_anim_use_nla_strips=False, bake_anim_use_all_actions=False,
+                                 bake_anim_force_startend_keying=False, bake_anim_step=1.0, bake_anim_simplify_factor=0.0)
+        info = {"fbx": path, "bones": order, "frames": [first, last], "keys": len(frames)}
+        bpy.data.objects.remove(dup, do_unlink=True)
+        src.hide_set(hidden[0])
+        src.hide_viewport = hidden[1]
+        bpy.context.view_layer.objects.active = self.arm
+        return info
+
+    def verify_fbx(self, path, frames=None):
+        """Re-import the FBX and compare bone positions with the rig (studs). Blender's importer shifts keys so the
+        imported action starts one frame later - aligned here by the first key. Gate: max error < 0.01."""
+        src = bpy.data.objects[self.s["export"]]
+        before = set(bpy.data.objects.keys())
+        bpy.ops.import_scene.fbx(filepath=path, automatic_bone_orientation=False)
+        new = [bpy.data.objects[n] for n in set(bpy.data.objects.keys()) - before]
+        arm = next(o for o in new if o.type == "ARMATURE")
+        shift = int(round(arm.animation_data.action.frame_range[0])) - self.first
+        worst = 0.0
+        frames = frames or range(self.first, self.last + 1, max(1, (self.last - self.first) // 8))
+        for f in frames:
+            for n in ROBLOX[self.kind]:
+                if n in arm.pose.bones:
+                    a = self.world(n, f, src)
+                    b = self.world(n, f + shift, arm)
+                    worst = max(worst, (a - b).length)
+        bones = sorted(arm.pose.bones.keys())
+        for o in new:
+            bpy.data.objects.remove(o, do_unlink=True)
+        return {"max_error": round(worst, 4), "frame_shift": shift, "bones": bones, "pass": worst < 0.01}
