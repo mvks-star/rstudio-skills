@@ -119,3 +119,17 @@ game: NPC WalkSpeed to match, or accept foot skating (Roblox's own animations sk
 - Reference videos from the owner's PC: copy into the vault first, then analyse with ffmpeg (side/front halves, one
   cycle sheet at native fps via `select='lt(n,N)*not(mod(n,k))'` + `-fps_mode passthrough`; `-vsync` is gone in ffmpeg 8);
   cycle length via frame-difference autocorrelation (perl on a 32x36 grey raw dump - no Python on this PC).
+
+## 30.11 — Run R6 from the owner's 03 Koşma (38 f): `run_cycle`
+- `R.run_cycle(name, 38, body=fn, leg_keys=[(t, deg)...])`: legs follow an ANGLE profile from the hip (touchdown +40,
+  toe-off −40 at 0.27, heel kicked back −100 at 0.5, knee drive +72 at 0.82), flight hop, stance ground-lock, sole
+  speed fitted by angle corrections. Built and passed all gates on the first call; 3 body passes to match the ref.
+- A real R6 run DOES reach Roblox speed: ±40° stance over 27 % of a 38-frame cycle = 16.85 studs/s (default WalkSpeed
+  16 at 1x). Heavy walks cannot (see zombie notes) — speed comes from stance angle and stance time.
+- Owner's run: arms forward ~100° (above horizontal) / back ~70°, torso lean −20°, torso yaw ±26° — sign check: at the
+  left-foot touchdown the side camera (character's right) sees the FRONT of the torso; our first try showed BACK →
+  flip the yaw. Compare the face letters (FRONT/BACK) in the side view to get yaw signs right.
+- Strong torso yaw + big forward arm swing makes arms look T-posed in the FRONT view: keep abduction small (10-18°) when
+  the yaw is large.
+- Framing for the three-panel: the owner's clips use a close perspective camera (character ≈ 70 % of the height);
+  ortho 7.4 / target z 3.0 at 480x510 gets close. Crop the ref halves (front | side) from the 1920x1080 clip.

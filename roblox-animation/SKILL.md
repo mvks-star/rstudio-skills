@@ -14,7 +14,8 @@ Tools (run inside Blender via MCP `execute_blender_code` or `blender --backgroun
   `plant`, `close_loop`, `sole`, `foot_slide`, `contact_speed` (in-place walk/run), `joint_gap`, `report` (gates),
   `export` (bake + FBX), `verify_fbx` (re-import check), `walk_cycle` (R6 in-place walk in one call: a variation =
   only a `body(t)` dict), `probe` (which way each axis moves a limb - run before posing), `tip`, `spacing_chart`
-  (paths + speed graph: read it before showing anything); helpers `impact`, `tremor`, `twitch`, `wobble` (weight, chaos).
+  (paths + speed graph: read it before showing anything); helpers `impact`, `tremor`, `twitch`, `wobble` (weight, chaos);
+  `run_cycle` (R6 run in one call: leg angle profile, flight, ground lock — reaches Roblox speed 16).
 - `scripts/three_panel.sh ref.png ours.png vN frame out.png` — the owner's YOUR CLIP | MINE | OVERLAY panel.
 - `scripts/anim_debug.py` — `skin(parts, "faces"|"sides")`, `render_views(..., color="MATERIAL"|"TEXTURE")`,
   `pose_table`.

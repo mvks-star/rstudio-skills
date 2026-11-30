@@ -380,6 +380,110 @@ class Rig:
         bpy.context.view_layer.update()
         return out
 
+    def run_cycle(self, name, frames, leg_keys=None, stance=0.27, hop=0.3, body=None, out=0.06, passes=3):
+        """R6 in-place run in one call (r6_rigid_legs on). Each leg follows an ANGLE profile from the hip (deg, + =
+        forward): leg_keys = [(t, deg), ...] over 0..1, starting at touchdown (t=0). Default = owner's 03 Koşma style:
+        touchdown +38, toe-off -38 at `stance`, heel kicked back to -95, knee drive forward +60, reach down to +38.
+        Right leg = same profile half a cycle later. Torso ground-locked on stance frames (stance sole at z = 0),
+        hop arc in flight; stance soles fitted to one steady speed. Returns {speed, contacts}."""
+        import math as _m
+        N = frames
+        self.start(name, 1, N + 1)
+        K = leg_keys or [(0.0, 38), (stance, -38), (0.5, -95), (0.82, 60), (1.0, 38)]
+        PH = {"L": 0.0, "R": 0.5}
+        SX = {"L": -1.0, "R": 1.0}
+        B_ = self.s["feet"]
+
+        def ang(side, f):
+            t = (((f - 1) / N) + PH[side]) % 1.0
+            for (t0, a0), (t1, a1) in zip(K, K[1:]):
+                if t0 <= t <= t1:
+                    u = (t - t0) / (t1 - t0) if t1 > t0 else 0
+                    if t0 >= stance:
+                        u = 0.5 - 0.5 * _m.cos(_m.pi * u)
+                    return a0 + (a1 - a0) * u
+            return K[-1][1]
+
+        def on(side, f):
+            return ((((f - 1) / N) + PH[side]) % 1.0) < stance
+
+        def tnorm(f):
+            return ((f - 1) / N) % 1.0
+
+        flight = [(stance, 0.5), (0.5 + stance, 1.0)]
+
+        def hop_at(f):
+            t = tnorm(f)
+            for a, b in flight:
+                if a < t < b:
+                    return hop * _m.sin(_m.pi * (t - a) / (b - a))
+            return 0.0
+
+        allf = list(range(1, N + 2))
+        tgt_rest = {s: self.arm.data.bones[B_[s]].head_local.copy() for s in "LR"}
+        corr = {(s, f): 0.0 for s in "LR" for f in allf}
+        S = {}
+        tor = self.s["torso"]
+        for f in allf:
+            spec = dict(body(tnorm(f))) if body else {}
+            spec.setdefault(self.s["root"], {"loc": (0, 0, 0)})
+            S[f] = spec
+            self.pose(f, spec)
+
+        def place_legs(f):
+            self.sc.frame_set(f)
+            for s in "LR":
+                piv = self.arm.matrix_world @ self.arm.pose.bones[f"LegAim.{s}"].head
+                a = _m.radians(ang(s, f) + corr[(s, f)])
+                aim = piv + Vector((SX[s] * out * _m.sin(_m.pi * max(0.0, (tnorm(f) + PH[s]) % 1.0 - stance))
+                                    , 2.0 * _m.sin(a), -2.0 * _m.cos(a)))
+                tw = aim - Vector((SX[s] * 0.5, 0, 0))
+                loc = tuple(tw - tgt_rest[s])
+                S[f][B_[s]] = {"loc": loc}
+                self.pose(f, {B_[s]: S[f][B_[s]]})
+
+        speed = None
+        for _ in range(passes):
+            for f in allf:
+                place_legs(f)
+            for f in allf:
+                sup = [s for s in "LR" if on(s, f)]
+                z = min(self.sole(s, f).z for s in (sup or "LR"))
+                want = 0.0 if sup else hop_at(f)
+                rec = S[f].setdefault(tor, {"loc": (0, 0, 0)})
+                l = list(rec.get("loc", (0, 0, 0)))
+                l[1] += want - z
+                rec["loc"] = tuple(l)
+                self.pose(f, {tor: rec})
+            for f in allf:
+                place_legs(f)
+            for s in "LR":
+                fl = [f for f in allf[:-1] if on(s, f)]
+                if len(fl) < 2:
+                    continue
+                ys = {f: self.sole(s, f).y for f in fl}
+                f0, f1 = fl[0], fl[-1]
+                for f in fl:
+                    want_y = ys[f0] + (ys[f1] - ys[f0]) * (fl.index(f) / (len(fl) - 1))
+                    corr[(s, f)] += _m.degrees((want_y - ys[f]) / 2.0)
+                speed = abs(ys[f0] - ys[f1]) / ((f1 - f0) / self.sc.render.fps)
+        for f in allf:
+            place_legs(f)
+        self.pose(N + 1, self.read(1))
+        spans = {}
+        for s in "LR":
+            fl = [f for f in allf[:-1] if on(s, f)]
+            runs, cur = [], [fl[0]]
+            for f in fl[1:]:
+                if f == cur[-1] + 1:
+                    cur.append(f)
+                else:
+                    runs.append(cur)
+                    cur = [f]
+            runs.append(cur)
+            spans[s] = [(r[0], r[-1]) for r in runs if len(r) > 2]
+        return {"speed": round(speed or 0, 2), "contacts": spans}
+
     def tip(self, part, frame, end="low"):
         """World centre of a part's end (rest-pose lowest/highest vertices): sole of a leg, hand of a hanging arm."""
         key = (part, end)
