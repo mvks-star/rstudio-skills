@@ -140,3 +140,9 @@ game: NPC WalkSpeed to match, or accept foot skating (Roblox's own animations sk
   matches the reference exactly; add character noise only when the owner asks for that character.
 - "Match the reference" = key the reference's poses (pose table per key frame, overlay until it lines up), not a
   procedural approximation tuned by eye on 3 frames.
+- Run v5-v8: I read the reference angles from a close PERSPECTIVE camera and over-estimated them (arms back −120°,
+  forward +95°, leg kick −95°) → owner: "arms and legs go way too high, too heavy". v9 (accepted direction): arms
+  +68 / −75°, back kick −70°, stance ±32°, torso lean −24°, yaw ±18°, no character noise. Rule: perspective
+  foreshortening exaggerates limbs near the camera — when an angle reads extreme, take the smaller value, and send
+  the owner the synced ref-vs-ours video early (top = ref, bottom = ours, same frames) instead of many still rounds.
+- Clean run speed with these angles: 11.5 studs/s (AdjustSpeed(WalkSpeed / 11.5); WalkSpeed 16 → ×1.4).
