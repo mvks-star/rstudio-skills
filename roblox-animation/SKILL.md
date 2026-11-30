@@ -17,6 +17,8 @@ Tools (run inside Blender via MCP `execute_blender_code` or `blender --backgroun
   (paths + speed graph: read it before showing anything); helpers `impact`, `tremor`, `twitch`, `wobble` (weight, chaos);
   `run_cycle` (R6 run in one call: leg angle profile, flight, ground lock — reaches Roblox speed 16), `apply_fit`
   (key a cycle fitted from a video: mirror symmetry + Fourier smoothing, FK legs).
+- **Default for cycles (run/walk): `references/run-method.md`** — 4 hand-set key poses per half, X-flip mirror, Bezier +
+  Cycles modifier, overlap offsets. Procedural sines look robotic; per-frame fitting/IK looks jittery (owner 30.11).
 - `scripts/pose_from_video.py` — **match a reference video 1:1**: headless Blender fits the R6 pose to every frame by
   render-and-compare (camera calibration, per-frame descent). Use it whenever the owner says "like this video".
 - `scripts/three_panel.sh ref.png ours.png vN frame out.png` — the owner's YOUR CLIP | MINE | OVERLAY panel.

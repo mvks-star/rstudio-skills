@@ -163,3 +163,9 @@ Result: overlays line up in both views (FRONT letters coincide). Fitted peaks: a
 lean ~25°, yaw ±21°, back arm mostly OUT (37°) rather than back — the thing I kept getting wrong by eye.
 Rules: for "make it like this video" use the fitter first, hand-keying only for fixes; ALWAYS open the spacing chart
 before showing; IK only for planted feet when the brief needs it — a video match is FK.
+
+## 30.11 — owner: fitted run "head jerks, ragged between frames"; simple sine run "smooth but boring"
+- Judge by the VIDEO / consecutive frames, not by numbers: the video fit matched the poses but the head (grey, no colour
+  cue) jittered and in-betweens looked ragged.
+- What the owner liked best so far: keyed key poses + Bezier + cyclic (`references/run-method.md`), researched from
+  Roblox Blender tutorials. Use it as the default for cycles.
