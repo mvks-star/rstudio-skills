@@ -104,6 +104,45 @@ class Rig:
         props[key] = value
         props.keyframe_insert(f'["{key}"]', frame=frame or self.sc.frame_current, group="PROPERTIES")
 
+    def r6_rigid_legs(self):
+        """R6 only, on the WORK COPY: make each leg a rigid block on the Roblox hip pivot that swings (pitch) toward its
+        IK target - real R6 IK. The rig's own 2-bone knee chain shifts the leg block off the hip when it bends
+        (gap up to 1 stud = detached leg in game). Adds LegAim.L/R (head = Roblox Hip pivot (+-1, 0, 2), parent Torso,
+        Damped Track to FootAim.L/R = a point 0.5 outward of the foot target, so the sole centre lands on the target)
+        and re-parents the leg block bone to it. Idempotent."""
+        if self.kind != "R6":
+            return
+        arm = self.arm
+        if "LegAim.L" in arm.data.bones:
+            return
+        for o in self.sc.objects:
+            o.select_set(False)
+        bpy.context.view_layer.objects.active = arm
+        arm.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        eb = arm.data.edit_bones
+        for side, sx, leg, tgt in (("L", -1, "Bone.001_L.002", "LeftLeg-IKTarget"), ("R", 1, "Bone.001_R.002", "RightLeg-IKTarget")):
+            b = eb.new(f"LegAim.{side}")
+            b.head = (sx * 1.0, 0, 2.0)
+            b.tail = (sx * 1.0, 0, 0.0)
+            b.roll = 0
+            b.parent = eb["Torso"]
+            b.use_deform = False
+            eb[leg].parent = b
+            eb[leg].use_connect = False
+            h = eb.new(f"FootAim.{side}")
+            t = eb[tgt].head.copy()
+            h.head = (t.x + sx * 0.5, t.y, t.z)
+            h.tail = (t.x + sx * 0.5, t.y, t.z + 0.3)
+            h.parent = eb[tgt]
+            h.use_deform = False
+        bpy.ops.object.mode_set(mode="POSE")
+        for side in ("L", "R"):
+            c = arm.pose.bones[f"LegAim.{side}"].constraints.new("DAMPED_TRACK")
+            c.target, c.subtarget = arm, f"FootAim.{side}"
+            c.track_axis = "TRACK_Y"
+        bpy.ops.object.mode_set(mode="OBJECT")
+
     # ---------- posing ----------
     def _set(self, pb, rot=None, loc=None):
         if rot is not None:
@@ -247,6 +286,42 @@ class Rig:
                     worst = max(worst, (Vector((p.x, p.y)) - Vector((base.x, base.y))).length)
             res[side] = round(worst, 3)
         return res
+
+    def contact_speed(self, contacts):
+        """In-place walk/run cycles: a foot on the ground must slide BACK at one steady speed (treadmill) and not drift
+        sideways. Returns per side: mean speed (studs/s along -Y), spread (max-min, studs/s), side drift (studs).
+        Gate: spread < 15 % of mean, side drift < 0.05. In game: AnimationTrack:AdjustSpeed(WalkSpeed / mean)."""
+        fps = self.sc.render.fps
+        res = {}
+        for side, spans in contacts.items():
+            speeds, drift = [], 0.0
+            for f0, f1 in spans:
+                prev = self.sole(side, f0).copy()
+                x0 = prev.x
+                for f in range(f0 + 1, f1 + 1):
+                    p = self.sole(side, f).copy()
+                    speeds.append((prev.y - p.y) * fps)
+                    drift = max(drift, abs(p.x - x0))
+                    prev = p
+            mean = sum(speeds) / len(speeds)
+            res[side] = {"mean": round(mean, 2), "spread": round(max(speeds) - min(speeds), 2), "side_drift": round(drift, 3)}
+        return res
+
+    def joint_gap(self, step=2):
+        """Max offset (studs) of each Roblox bone from where its joint sits on the parent (rest). Roblox plays the
+        bone translation too, so a gap here = a limb visibly detached in game. R6IK fakes a knee by shifting the leg
+        block when its hidden chain bends (lifted foot, dropped torso). Gate: < 0.05 (Head/limbs)."""
+        exp = bpy.data.objects[self.s["export"]]
+        worst = {}
+        for f in range(self.first, self.last + 1, step):
+            self.sc.frame_set(f)
+            for pb in exp.pose.bones:
+                if not pb.parent or pb.name not in ROBLOX[self.kind]:
+                    continue
+                rest = (pb.parent.bone.matrix_local.inverted() @ pb.bone.matrix_local).translation
+                now = (pb.parent.matrix.inverted() @ pb.matrix).translation
+                worst[pb.name] = max(worst.get(pb.name, 0.0), (now - rest).length)
+        return {k: round(v, 3) for k, v in worst.items() if k != "Torso"}
 
     def loop_pop(self):
         a, b = self.read(self.first), self.read(self.last)

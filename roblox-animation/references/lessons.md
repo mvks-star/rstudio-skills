@@ -34,3 +34,18 @@
 - Idle that read well (owner review pending): 240 frames, 2 breaths (torso up 0.012 + lean back 0.8°), one weight
   shift (torso X ±0.05, roll 1.2°, yaw 1.5°), head counter-nod lagging 0.06 of the loop + a 10° look in 55-88 %,
   arms out 3-3.6° with different phases (no twinning). Built from periodic sines keyed every 6 frames → seamless loop.
+
+## 30.11 — Zombie walk R6 (prompt, no reference)
+- **R6IK's knee chain detaches the leg** (leg block shifts off the hip by up to 1 stud when the hidden knee bends —
+  lifted foot or dropped torso). Roblox plays bone translation → detached leg in game. Fix: `R.r6_rigid_legs()` on
+  the work copy (leg = rigid block on the Roblox Hip pivot (±1, 0, 2), Damped Track to a point 0.5 outward of the
+  foot target so the sole centre lands on it). `R.joint_gap()` gate < 0.05 (was 0.985 → 0.009).
+- In-place walk = treadmill: a planted foot slides back at ONE speed for both feet (`R.contact_speed`, spread < 15 %,
+  side drift < 0.05). Equal speed needs stride_R = stride_L × contact_R / contact_L for a limp with longer contact.
+- Rigid R6 legs move the sole on an arc → fit the targets per frame (3 passes: torso ground-lock, then target y/x +=
+  desired − measured sole) → speed spread 0.01, side drift 0.
+- Ground lock on R6: the lowest sole of BOTH feet touches z = 0 (a vertical swing leg is longer than an angled stance
+  leg, so locking only stance feet pushes the swing foot under the floor). Side effect: stance foot may hover ≤ 0.2
+  while the other leg passes under the hip — normal for R6.
+- In Blender MCP, call `open_mainfile` in its own `execute_blender_code` call; operators in the same call fail
+  ("context missing active object").

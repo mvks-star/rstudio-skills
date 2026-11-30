@@ -10,8 +10,9 @@ description: Roblox character animation from references in Blender - R6 and R15 
 > vault rig files (work on a copy).
 
 Tools (run inside Blender via MCP `execute_blender_code` or `blender --background --python`), tested 30.11 on both rigs:
-- `scripts/anim_tools.py` — `Rig("R6"|"R15")`: `start`, `ik`, `ik_parent`, `pose`, `key_all`, `read`, `mirror_pose`,
-  `plant`, `close_loop`, `foot_slide`, `report` (gates), `export` (bake + FBX), `verify_fbx` (re-import check).
+- `scripts/anim_tools.py` — `Rig("R6"|"R15")`: `start`, `r6_rigid_legs` (R6: always first), `ik`, `ik_parent`, `pose`, `key_all`, `read`, `mirror_pose`,
+  `plant`, `close_loop`, `sole`, `foot_slide`, `contact_speed` (in-place walk/run), `joint_gap`, `report` (gates),
+  `export` (bake + FBX), `verify_fbx` (re-import check).
 - `scripts/anim_debug.py` — `skin(parts, "faces"|"sides")`, `render_views(..., color="MATERIAL"|"TEXTURE")`,
   `pose_table`.
 Load: `g = {}; exec(open(r"<skill>/scripts/anim_tools.py", encoding="utf-8").read(), g); R = g["Rig"]("R15")`.
@@ -80,6 +81,8 @@ Fix one part per round. Log: `frame 14 — no weight on front foot → TORSO −
 
 ## 6. Gates (all pass before showing the owner)
 - `R.report(contacts=...)`: fps 60, no missing Roblox bones, root drift 0 (in place), loop pop < 1, foot slide < 0.05.
+- `R.joint_gap()` < 0.05 per limb (no detached limbs). Walk/run in place: `R.contact_speed(...)` spread < 15 %, side
+  drift < 0.05, both feet the same speed; note that speed (studs/s) for the game: `AdjustSpeed(WalkSpeed / speed)`.
 - Each key pose reads as the reference in the overlay (no part showing the wrong face colour), parts within ~10°,
   keys within ±2 frames at 60 fps.
 - Critic: all frames approved. Then the owner reviews the slow-motion three-panel video = final gate.
