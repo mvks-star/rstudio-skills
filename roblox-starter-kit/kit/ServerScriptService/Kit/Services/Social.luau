@@ -23,13 +23,21 @@ local function today(): number
 	return math.floor(os.time() / SECONDS_PER_DAY)
 end
 
+local function fresh()
+	return { Claimed = {}, InviteDay = 0, InvitesToday = 0, Referrals = 0, ReferredBy = 0 }
+end
+
 local function root(player: Player)
 	local data = DataService:Get(player, "Social")
 	if type(data) ~= "table" then
-		data = { Claimed = {}, InviteDay = 0, InvitesToday = 0, Referrals = 0, ReferredBy = 0 }
+		data = fresh()
 		DataService:Set(player, "Social", data)
 	end
 	return data
+end
+
+function Social:Reset(player: Player)
+	DataService:Set(player, "Social", fresh())
 end
 
 local function claimKey(actionId: string): string
@@ -45,7 +53,7 @@ end
 
 local function grantOnce(player: Player, actionId: string, reward)
 	DataService:Set(player, { "Social", "Claimed", claimKey(actionId) }, true)
-	Economy:Grant(player, reward, "Social", actionId)
+	Economy:Grant(player, reward, "Gameplay", "Social_" .. actionId)
 	Analytics:Custom(player, "Social" .. actionId)
 	return { Success = true, Message = Format.Reward(reward) .. "!" }
 end
@@ -144,7 +152,7 @@ local function invited(player: Player, count)
 	for key, value in info.RewardPerFriend do
 		reward[key] = if type(value) == "number" then value * give else value
 	end
-	Economy:Grant(player, reward, "Social", "Invite")
+	Economy:Grant(player, reward, "Gameplay", "Social_Invite")
 	Analytics:Custom(player, "SocialInvite", give)
 	return { Success = true, Message = Format.Reward(reward) .. " for inviting!" }
 end
@@ -175,7 +183,7 @@ local function rewardInviter(inviter: Player)
 		return
 	end
 	DataService:Set(inviter, { "Social", "Referrals" }, count + 1)
-	Economy:Grant(inviter, info.InviterReward, "Social", "Referral")
+	Economy:Grant(inviter, info.InviterReward, "Gameplay", "Social_Referral")
 	Analytics:Custom(inviter, "SocialReferral", count + 1)
 	RemoteBank.Notify:FireClient(inviter, "A friend joined from your invite! " .. Format.Reward(info.InviterReward))
 end
@@ -229,7 +237,7 @@ local function checkReferral(player: Player)
 		return
 	end
 	DataService:Set(player, { "Social", "ReferredBy" }, inviterId)
-	Economy:Grant(player, info.NewPlayerReward, "Social", "Referred")
+	Economy:Grant(player, info.NewPlayerReward, "Gameplay", "Social_Referred")
 	RemoteBank.Notify:FireClient(player, "Welcome! Invite bonus: " .. Format.Reward(info.NewPlayerReward))
 	local inviter = Players:GetPlayerByUserId(inviterId)
 	if inviter and DataService:IsLoaded(inviter) then

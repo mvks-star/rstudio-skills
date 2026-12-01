@@ -47,7 +47,9 @@ end
 local prompts = {}
 
 function prompts.Group()
-	pcall(GroupService.PromptJoinAsync, GroupService, Actions.Group.GroupId)
+	if not player:GetAttribute("InGroup") then
+		pcall(GroupService.PromptJoinAsync, GroupService, Actions.Group.GroupId)
+	end
 	claim("Group")
 end
 

@@ -60,7 +60,7 @@ function Admin:Register(id: string, def)
 	commands[id] = def
 end
 
-local function parse(arg, value, admin: Player)
+local function parse(arg, value)
 	local kind = arg.Type
 	if kind == "Player" then
 		local userId = tonumber(value)
@@ -105,7 +105,7 @@ local function run(admin: Player, id, values)
 	values = if type(values) == "table" then values else {}
 	local args = {}
 	for i, arg in def.Args do
-		local value = parse(arg, values[i], admin)
+		local value = parse(arg, values[i])
 		if value == nil then
 			return { Success = false, Message = "Bad " .. arg.Name }
 		end
@@ -173,7 +173,7 @@ local function builtIns()
 	Admin:Register("GiveCurrency", { Category = "Economy", Name = "Give currency",
 		Args = { Target, { Name = "Currency", Type = "Currency" }, { Name = "Amount", Type = "Number", Default = 100, Min = 1 } },
 		Run = function(_, a)
-			local n = eachLoaded(a.Target, function(p) Economy:Add(p, a.Currency, math.floor(a.Amount), "Admin") end)
+			local n = eachLoaded(a.Target, function(p) Economy:Add(p, a.Currency, math.floor(a.Amount), "Gameplay", "Admin") end)
 			return string.format("+%s %s to %s (%d)", Format.Commas(a.Amount), a.Currency, names(a.Target), n)
 		end })
 
@@ -324,11 +324,12 @@ local function builtIns()
 			end })
 	end
 
-	if service("Social") then
+	local Social = service("Social")
+	if Social then
 		Admin:Register("ResetSocial", { Category = "Data", Name = "Reset social rewards",
 			Args = { Target },
 			Run = function(_, a)
-				eachLoaded(a.Target, function(p) DataService:Set(p, "Social", { Claimed = {}, InviteDay = 0, InvitesToday = 0, Referrals = 0, ReferredBy = 0 }) end)
+				eachLoaded(a.Target, function(p) Social:Reset(p) end)
 				return "Social rewards reset for " .. names(a.Target)
 			end })
 	end

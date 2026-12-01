@@ -203,7 +203,7 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
   Turn actions on/off in `SocialConfig.Actions`; nothing else changes per game.
 - Actions and how they are checked:
   - `Group` (`GroupId`): server checks `GroupService:GetGroupsAsync` (fresh web call; `IsInGroup` is cached per
-    session). Members get the player attribute `InGroup` (chat tag, doors, bonus). Client prompt = `GroupService:PromptJoinAsync` ❓.
+    session). Members get the player attribute `InGroup` (chat tag, doors, bonus). Client prompt = `GroupService:PromptJoinAsync` (checked 1.12), skipped when `InGroup` is already true (for members it never returns).
   - `Notifications`: `ExperienceNotificationService` opt-in prompt; the server cannot check it, so one time only.
   - `Event` (`EventId`): `SocialService:PromptRsvpToEventAsync` → Going; one reward per EventId (new event = new reward).
   - `Invite`: `PromptGameInvite`; reward per invited friend, `InvitesPerDay` cap (client reports the count).
@@ -255,3 +255,4 @@ mismatches instead of hiding them:
 - Putting ProfileStore anywhere a client can read it.
 - Checking `player.Name` for VIP/admin — use `UserId`.
 - Finding a window by name when a HUD tile has the same name (`Windows:Get` returns the first match): the social binder hit the tile, not the frame (30.11). Name tiles `<Id>Tile`, search frames with `not IsA("GuiButton")`.
+- Economy transaction type that is not an `Enum.AnalyticsEconomyTransactionType` name ("Social", "Admin") → warn on every grant (1.12). Use `Gameplay` / `Shop` / `IAP` / `TimedReward` / `Onboarding` / `ContextualPurchase`; put the source in `sku` ("Social_Group", "Admin").
