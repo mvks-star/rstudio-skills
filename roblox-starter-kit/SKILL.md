@@ -59,6 +59,7 @@ Game code goes in `ServerScriptService.Game` / `StarterPlayerScripts.Game` as mo
 | `FriendBonus` | `PerFriend`, `Max`: multiplier for `Economy:Add(..., useBonus = true)`. |
 | `Admin` | `UserIds`, `GroupId`, `MinRank`, `StudioAdmins`, `Iris` (path), `Key`, `Command`, `LogSize` — see Admin panel. |
 | `HudButtons` | HUD tiles in order: any of "Shop", "Daily", "Gifts", "Codes", "Social" (Social = kit "Free Rewards" window). Missing = no tile, no window. |
+| `RoundsConfig` (own file) | rounds: phases, players, maps/modes selection, rewards, late join — see Rounds. |
 | `Shop` | `ItemId = { Name, Currency, Price, Icon, Order }` — bought with currency, owned forever. |
 | `Migrations` | `OldId = "NewId"` (rename) or `OldId = { Coins = 250 }` (refund). Applied on load. |
 | `Gamepasses` | `Key = { id, id2 }` — several ids give the same pass. `0` = not created yet. |
@@ -230,6 +231,24 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
   restart tutorial, complete quests, reset social rewards. Target "All" = everyone.
 - Game commands: `Admin:Register(id, { Category, Name, Args = { { Name, Type = "Player"|"Number"|"String"|"Bool"|"Currency"|"Item"|"Choice", Default, Min, Max, Options } }, Run = function(admin, args) return "message" end })`
   from a game module (Init or Start). `args.Target` is a list of players. The panel builds the inputs by type.
+
+## Rounds (own modular system, owner 1.12) — tested 1.12 solo (2+ players: Studio local server, not yet)
+Catch the Artist rounds are NOT used (owner: badly made; one match per server, 1,384-line file, config drift). Plan: vault `04 Workflow/Rounds System Plan.md`.
+- Files: `Kit/RoundsConfig`, server `Services/Rounds` (`init` = phases, `Round` = one round's state, `Teams`, `Maps`, `Results`, `Modes/`), client `Modules/Rounds`, remotes `Rounds` + `RoundResult`.
+- Phases on one server, forever: Waiting (`MinPlayers`, Studio `StudioMinPlayers`, AFK excluded) → Intermission (map/mode vote) → Starting (spawn, freeze) → Playing → Ending (results, rewards) → Cleanup (map + tracked things removed even after errors, players respawn in the lobby).
+  State = attributes on `ReplicatedStorage.RoundState` (`Phase`, `EndsAt` server time, `RoundId`, `Map`, `Mode`, `<Map|Mode>Options/Votes/Labels`);
+  players get `InRound`, `RoundAlive`, `RoundTeam`, `RoundRole`, `RoundScore`.
+- Maps: Models in `ServerStorage.Maps`; spawns = parts named `Spawn` or tagged `RoundSpawn` (attribute `Team` for team spawns). `MapSelect`/`ModeSelect` = `Vote` | `Rotation` | `Random`.
+- A game adds a **mode** module in `ServerScriptService.Game.Modes` (kit examples in `Rounds/Modes`) and lists it in `RoundsConfig.Modes`:
+  `{ Name, Teams = { Kind = "FFA" | "Teams" (Names) | "Roles" (Roles = { { Name, Count = n or { [minPlayers] = n } }, { Name, Rest = true } }) }, Win = "LastAlive" | "LastTeam" | "MostScore" | "FirstTo" (Target), DeathOut, LateJoin, Duration }`
+  + optional `Start(round)`, `OnPlayerOut(round, player, reason)`, `CheckWin(round, timedOut) -> result?`, `End(round, result)` (each in pcall, warn once).
+  The `round` object: `Players`, `Map`, `IsAlive`, `GetAlive`, `Eliminate(player, reason)`, `AddScore(player, n)`, `SetTeam`, `SetRole`, `Members`, `Track(instance | connection | fn)` (cleaned up), `Finish(result)` (end early), `Data` (free table).
+- Server API: `Rounds.PhaseChanged`, `RoundStarted`, `PlayerOut`, `RoundEnded(round, result)`, `Rounds:GetRound()`, `:GetPhase()`, `:ForceStart()`, `:Skip()`, `:SetNext("Map"|"Mode", name)`.
+  Client: `Rounds:GetPhase()`, `:TimeLeft()`, `:Options(kind)`, `:Vote(kind, option)`, `:IsSpectating()`, `:Cycle(step)`, `Rounds.Changed`, `Rounds.Result(summary)`.
+- Rewards (`RoundsConfig.Rewards`: Play, Win, Places[n]) via Economy; `Wins` +1 if the profile has it; `Quests:Track("Rounds"/"Wins")`; leavers get nothing; analytics RoundJoined/RoundFinished/RoundWon.
+- Admin (Rounds category): start now, skip phase, next map, next mode.
+- Default UI (`DefaultUI = true`): status + timer, vote buttons, spectate bar (arrows), winner toast. Plain dev UI; a game replaces it from a reference using the client API.
+- Tested solo: vote, Coin Rush (score, forced end, +90 coins), Last One Standing (death → out → NoneLeft), cleanup, lobby return, next intermission. Two test arenas in Ragdoll Sledding `ServerStorage.Maps`.
 
 ## Not in v0 — backlog with conditions (owner, 2026-11-24)
 Full list and reasons: vault `04 Workflow/Starter Kit.md` → «Бэклог кита». Short: rebirth; quests (done, see Quests);

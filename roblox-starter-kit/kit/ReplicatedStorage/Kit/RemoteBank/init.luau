@@ -12,5 +12,7 @@ return {
 	Quests = TypedRemote.func("Quests"),
 	Social = TypedRemote.func("Social"),
 	Admin = TypedRemote.func("Admin"),
+	Rounds = TypedRemote.func("Rounds"),
+	RoundResult = TypedRemote.event("RoundResult"),
 	Notify = TypedRemote.event("Notify"),
 }
