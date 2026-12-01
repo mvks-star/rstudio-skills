@@ -19,11 +19,12 @@ function Results.Places(round): { Player }
 	table.sort(alive, function(a, b)
 		return (round.Score[a] or 0) > (round.Score[b] or 0)
 	end)
-	local places = alive
+	local places, leavers = alive, {}
 	for i = #round.OutOrder, 1, -1 do
-		table.insert(places, round.OutOrder[i])
+		local player = round.OutOrder[i]
+		table.insert(if round.Left[player] then leavers else places, player)
 	end
-	return places
+	return table.move(leavers, 1, #leavers, #places + 1, places)
 end
 
 function Results.Reward(round, result, rewards)

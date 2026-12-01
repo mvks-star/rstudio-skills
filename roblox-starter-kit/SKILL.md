@@ -232,7 +232,7 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
 - Game commands: `Admin:Register(id, { Category, Name, Args = { { Name, Type = "Player"|"Number"|"String"|"Bool"|"Currency"|"Item"|"Choice", Default, Min, Max, Options } }, Run = function(admin, args) return "message" end })`
   from a game module (Init or Start). `args.Target` is a list of players. The panel builds the inputs by type.
 
-## Rounds (own modular system, owner 1.12) — tested 1.12 solo (2+ players: Studio local server, not yet)
+## Rounds (own modular system, owner 1.12) — tested 1.12 solo + Studio local server with 3 players
 Catch the Artist rounds are NOT used (owner: badly made; one match per server, 1,384-line file, config drift). Plan: vault `04 Workflow/Rounds System Plan.md`.
 - Files: `Kit/RoundsConfig`, server `Services/Rounds` (`init` = phases, `Round` = one round's state, `Teams`, `Maps`, `Results`, `Modes/`), client `Modules/Rounds`, remotes `Rounds` + `RoundResult`.
 - Phases on one server, forever: Waiting (`MinPlayers`, Studio `StudioMinPlayers`, AFK excluded) → Intermission (map/mode vote) → Starting (spawn, freeze) → Playing → Ending (results, rewards) → Cleanup (map + tracked things removed even after errors, players respawn in the lobby).
@@ -249,6 +249,7 @@ Catch the Artist rounds are NOT used (owner: badly made; one match per server, 1
 - Admin (Rounds category): start now, skip phase, next map, next mode.
 - Default UI (`DefaultUI = true`): status + timer, vote buttons, spectate bar (arrows), winner toast. Plain dev UI; a game replaces it from a reference using the client API.
 - Tested solo: vote, Coin Rush (score, forced end, +90 coins), Last One Standing (death → out → NoneLeft), cleanup, lobby return, next intermission. Two test arenas in Ragdoll Sledding `ServerStorage.Maps`.
+- Tested with 3 players (local server): Waiting 2/3, Coin Rush places by score with rewards 90/30/20, Last One Standing: death → spectate (camera on an alive player, arrow keys switch), a player kicked mid-round → the last alive wins; leavers are ranked last and get nothing (fixed 1.12). To drive a local server from MCP: each window is its own studio_id (server = datamodel "Server", each player = "Client").
 
 ## Not in v0 — backlog with conditions (owner, 2026-11-24)
 Full list and reasons: vault `04 Workflow/Starter Kit.md` → «Бэклог кита». Short: rebirth; quests (done, see Quests);
