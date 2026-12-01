@@ -22,6 +22,8 @@ local log = {}
 local categories = {}
 local byCategory = {}
 local windowSize
+local windowPosition
+local headerStates = {}
 
 local function sortedKeys(map): { string }
 	local list = {}
@@ -96,6 +98,7 @@ local function refresh()
 		if not states[def.Id] then
 			states[def.Id] = {}
 			for i, arg in def.Args do
+				Iris.SetNextWidgetID("KitAdminArg_" .. def.Id .. "_" .. i)
 				states[def.Id][i] = Iris.State(default(arg))
 			end
 		end
@@ -134,7 +137,7 @@ local function draw()
 	if not open:get() then
 		return
 	end
-	Iris.Window({ "Admin" }, { isOpened = open, size = windowSize })
+	Iris.Window({ "Admin" }, { isOpened = open, size = windowSize, position = windowPosition })
 	local boost = workspace:GetAttribute("ServerBoost")
 	if boost then
 		local left = math.max((workspace:GetAttribute("ServerBoostEnds") or 0) - os.time(), 0)
@@ -145,9 +148,12 @@ local function draw()
 	end
 	local names = playerNames()
 	for _, category in categories do
-		Iris.CollapsingHeader({ category })
+		if not headerStates[category] then
+			Iris.SetNextWidgetID("KitAdminHeader_" .. category)
+			headerStates[category] = Iris.State(category == categories[1])
+		end
+		Iris.CollapsingHeader({ category }, { isUncollapsed = headerStates[category] })
 		for _, def in byCategory[category] do
-			Iris.PushId(def.Id)
 			Iris.Tree({ def.Name })
 			for i, arg in def.Args do
 				argWidget(arg, states[def.Id][i], names)
@@ -156,7 +162,6 @@ local function draw()
 				task.spawn(runCommand, def)
 			end
 			Iris.End()
-			Iris.PopId()
 		end
 		Iris.End()
 	end
@@ -192,8 +197,16 @@ local function setup()
 	end
 	Iris = lib.Init()
 	open = Iris.State(false)
-	windowSize = Iris.State(Vector2.new(380, 520))
-	Iris:Connect(draw)
+	windowSize = Iris.State(Vector2.new(380, 460))
+	windowPosition = Iris.State(Vector2.new(240, 24))
+	local warned = false
+	Iris:Connect(function()
+		local drawn, err = pcall(draw)
+		if not drawn and not warned then
+			warned = true
+			warn("[Admin] Panel draw failed: " .. tostring(err))
+		end
+	end)
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if not processed and input.KeyCode == (Settings.Key or Enum.KeyCode.F2) then
 			toggle()

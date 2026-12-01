@@ -213,11 +213,10 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
 - Optional window `SocialRewards`: buttons named after action ids, each with a `Reward` label and a `Done` mark.
   The window itself is built from a reference (CTA social UI or a bought pack), not invented. Game code: `Social:Prompt(id)`.
 
-## Admin panel (Iris, owner 28.11) — server tested 30.11, Iris window not yet
+## Admin panel (Iris, owner 28.11) — tested 1.12 (server commands + Iris window builds every widget)
 - Files: server `Services/Admin`, client `Modules/Admin`, remote `Admin`, `Config.Admin`. Needs **Iris** in the place
   (`ReplicatedStorage.Modules.Iris`, path in `Config.Admin.Iris`; take the copy from Cheese, not the one inside SmartBone).
-  No Iris → one warn, panel off, the rest of the kit works. Iris calls written from memory (`Window`, `CollapsingHeader`,
-  `Tree`, `InputNum`, `InputText`, `Checkbox`, `ComboArray`, `PushId/PopId`) ❓ check against the installed version.
+  No Iris → one warn, panel off, the rest of the kit works. Checked against the owner's Iris copy (`D:StudioAssetsZIPAssetsModulesIris.rbxm`, no network code): `Window`, `CollapsingHeader`,  `Tree`, `InputNum`, `InputText`, `Checkbox`, `ComboArray`, `SetNextWidgetID`. Studio MCP mouse clicks do not reach Iris (it reads the real mouse) — clicks are tested by hand.
 - Who is admin (server decides, by UserId, never by name): `UserIds`, group rank ≥ `MinRank` (`GroupId`, or the
   owning group), the place creator, everyone in Studio (`StudioAdmins`). Admins get attribute `KitAdmin`; only they load Iris.
 - Open: `F2` (`Key`) or chat `/admin` (`Command`). Every command is checked again on the server, logged (last `LogSize`,
@@ -256,3 +255,4 @@ mismatches instead of hiding them:
 - Checking `player.Name` for VIP/admin — use `UserId`.
 - Finding a window by name when a HUD tile has the same name (`Windows:Get` returns the first match): the social binder hit the tile, not the frame (30.11). Name tiles `<Id>Tile`, search frames with `not IsA("GuiButton")`.
 - Economy transaction type that is not an `Enum.AnalyticsEconomyTransactionType` name ("Social", "Admin") → warn on every grant (1.12). Use `Gameplay` / `Shop` / `IAP` / `TimedReward` / `Onboarding` / `ContextualPurchase`; put the source in `sku` ("Social_Group", "Admin").
+- Iris: `Iris.PushId` inside a loop of `Tree`s made every child widget (inputs, Run buttons) vanish (1.12) — do not use it. `Iris.State` created outside the frame gets its id from the call line, so states made in a loop can be the SAME object — call `Iris.SetNextWidgetID("<unique>")` right before each `Iris.State`.
