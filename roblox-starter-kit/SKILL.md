@@ -215,8 +215,11 @@ with one cheap agent (scripts → parts → effects → sounds+UI, worst first);
 
 ## Admin panel (Iris, owner 28.11) — tested 1.12 (server commands + Iris window builds every widget)
 - Files: server `Services/Admin`, client `Modules/Admin`, remote `Admin`, `Config.Admin`. Needs **Iris** in the place
-  (`ReplicatedStorage.Modules.Iris`, path in `Config.Admin.Iris`; take the copy from Cheese, not the one inside SmartBone).
-  No Iris → one warn, panel off, the rest of the kit works. Checked against the owner's Iris copy (`D:StudioAssetsZIPAssetsModulesIris.rbxm`, no network code): `Window`, `CollapsingHeader`,  `Tree`, `InputNum`, `InputText`, `Checkbox`, `ComboArray`, `SetNextWidgetID`. Studio MCP mouse clicks do not reach Iris (it reads the real mouse) — clicks are tested by hand.
+  (`ReplicatedStorage.Modules.Iris`, path in `Config.Admin.Iris`; owner's copy `D:\Studio\AssetsZIP\Assets\Modules\Iris.rbxm`,
+  not the one inside SmartBone; the owner inserts it, Claude cannot insert local files). Checked 1.12: no network code.
+  No Iris → one warn, panel off, the rest of the kit works. Uses `Window`, `CollapsingHeader`, `Tree`, `InputNum`,
+  `InputText`, `Checkbox`, `ComboArray`, `SetNextWidgetID`. Studio MCP mouse clicks do not reach Iris (it reads the
+  real mouse), so clicks are tested by hand.
 - Who is admin (server decides, by UserId, never by name): `UserIds`, group rank ≥ `MinRank` (`GroupId`, or the
   owning group), the place creator, everyone in Studio (`StudioAdmins`). Admins get attribute `KitAdmin`; only they load Iris.
 - Open: `F2` (`Key`) or chat `/admin` (`Command`). Every command is checked again on the server, logged (last `LogSize`,
