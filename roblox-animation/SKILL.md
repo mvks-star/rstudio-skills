@@ -19,6 +19,7 @@ Tools (run inside Blender via MCP `execute_blender_code` or `blender --backgroun
   (key a cycle fitted from a video: mirror symmetry + Fourier smoothing, FK legs).
 - **Default for cycles (run/walk): `references/run-method.md`** — 4 hand-set key poses per half, X-flip mirror, Bezier +
 - **Fight clips (punch, block, hit reaction): `references/skater-fight-style.md`** — SKATER timing and rules (coil 36 % → snap 18 % with torso whip + body drop → settle, head counter-rotation, guard arm, `Hit` marker at contact) and how to retarget R6 → R15 by world orientation.
+- `scripts/retarget_r6_r15.luau` (Studio, Edit, via MCP): R6 KeyframeSequence → R15 KeyframeSequence by world orientation (torso twist split 40/100, head copy, two-bone IK arms 90 % reach + legs with feet kept on the ground, markers copied, absent joints left out). Review: dump per-frame part CFrames of both rigs from Studio (output > ~50 k chars is saved to a file — that is the Studio → disk channel), render boxes side by side in headless Blender (`studio-brain/03 References/files/animations/work/combat_r15/render_compare.py`).
   Cycles modifier, overlap offsets. Procedural sines look robotic; per-frame fitting/IK looks jittery (owner 30.11).
 - `scripts/pose_from_video.py` — **match a reference video 1:1**: headless Blender fits the R6 pose to every frame by
   render-and-compare (camera calibration, per-frame descent). Use it whenever the owner says "like this video".

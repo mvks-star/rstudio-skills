@@ -31,6 +31,27 @@ function Damage.Assets(): Folder?
 	return ReplicatedStorage:FindFirstChild(Cfg.AssetsFolder)
 end
 
+function Damage.RegisterStudioKeyframes()
+	local assets = Damage.Assets()
+	local keyframes = assets and assets:FindFirstChild("Keyframes")
+	if not keyframes or not game:GetService("RunService"):IsStudio() then
+		return
+	end
+	local provider = game:GetService("KeyframeSequenceProvider")
+	for _, style in keyframes:GetChildren() do
+		local folder = assets.Animations:FindFirstChild(style.Name)
+		for _, sequence in style:GetChildren() do
+			local animation = folder and folder:FindFirstChild(sequence.Name)
+			if animation and sequence:IsA("KeyframeSequence") then
+				local ok, id = pcall(provider.RegisterKeyframeSequence, provider, sequence)
+				if ok then
+					animation.AnimationId = id
+				end
+			end
+		end
+	end
+end
+
 function Damage.PlaySound(name: string, model: Model)
 	local assets = Damage.Assets()
 	local template = assets and assets:FindFirstChild("Sounds") and assets.Sounds:FindFirstChild(name)

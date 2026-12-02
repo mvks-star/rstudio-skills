@@ -259,6 +259,7 @@ function Combat:Start()
 	if not Damage.Assets() then
 		warn("[Combat] ReplicatedStorage." .. Cfg.AssetsFolder .. " missing (animations, viewmodel, VFX, sounds)")
 	end
+	Damage.RegisterStudioKeyframes()
 	RemoteBank.CombatAction.OnServerEvent:Connect(onAction)
 	RemoteBank.CombatHit.OnServerEvent:Connect(onHit)
 	Players.PlayerAdded:Connect(setupPlayer)
