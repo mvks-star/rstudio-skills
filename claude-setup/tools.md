@@ -48,7 +48,7 @@ the owner's account or change live data. Do not call them, not even to test.
 No API key is needed: the tool signs requests with the scopes the owner granted in
 **Studio → Assistant → MCP Permissions**. Never put keys in files or chat. Endpoint is a path
 under `https://apis.roblox.com`. Pass `scopes` so a missing grant gives a clear error.
-Only GET was tested. Ids below are placeholders.
+Only GET was tested. Ids below are placeholders. POST /assets/v1/assets with creator groupId → 403 "User not authenticated" even with asset:write granted (2026-12-02): the Assistant token cannot upload for a group → hand files to the owner.
 
 | Endpoint (GET) | Scope | Works | Error |
 |---|---|---|---|
