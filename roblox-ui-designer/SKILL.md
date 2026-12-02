@@ -34,6 +34,9 @@ Files in this skill:
   notifications, boosts, forever pack, OP deal, spin wheel, update board, overhead tag, HUD tiles)
   with the kit recipe for each.
 
+**Etalons first:** every window goes through the gate in `etalons/README.md` (measure the etalon →
+spec card → build → `ETALON | MINE | OVERLAY` composite → numeric diff → owner ok).
+
 Read `design-system.md` + `components.md` before building. Read `ux-patterns.md` and the gallery
 when designing a new screen type.
 
@@ -83,8 +86,18 @@ when designing a new screen type.
 
 - **Always the game's own theme.** Never invent a new theme or font; the existing kit theme and
   header style are the brand. "Think differently" means better layout and spacing, not new looks.
-- **References = layout only.** Take structure (columns, lanes, where buttons sit, how states read)
-  from reference screenshots; never copy their colours, frame shapes or title treatment 1:1.
+- **Etalon = copy the look; random reference = layout only.** (Updated 2026-12-02.) A screen the owner
+  approved as the target (`etalons/`, X-24 since 25.11, CTA quests 1:1 since 29.11) is matched in
+  look AND layout through the gate in `etalons/README.md`. Any other screenshot found on the web gives
+  structure only (columns, lanes, where buttons sit) — never its colours or title treatment.
+  History: the older "layout only" rule predates X-24; the invented Figma quests window was rejected,
+  the CTA 1:1 copy was accepted.
+- **Etalon gate, first run (Playtime vs X-24, 2026-12-02):** a `UIGridLayout` placed straight in a
+  padded `Body` sizes cells from the unpadded box → wraps to 3 columns; put the grid in an inner
+  `Grid` frame (Size 1,1). Cells + gaps must sum ≤ 1 (4×0.24 + 3×0.0125). A button with
+  `SizeConstraint = RelativeYY` needs X scale = Y scale. A UIStroke `Border` draws outside the frame —
+  for an inner rim shrink the rim frame by the thickness. X-24 headers are smooth (no studs, no
+  slash): remove `Studs`, `Slash = false`. Composite: `kit/etalon-compare.ps1`.
 - **Mock in Figma first when the layout is new.** You cannot see Studio; Figma screenshots let you
   judge composition. Workflow: `create_new_file` → `create_session` → upload the needed icons from
   `assets/icons/` with `upload_assets` (POST each PNG; retry timeouts — check every returned hash is
