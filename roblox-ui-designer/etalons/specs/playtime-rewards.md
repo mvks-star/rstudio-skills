@@ -1,4 +1,4 @@
-# Spec card — Playtime Rewards (etalon `x24/04-playtime-rewards.png`, 473×407 px)
+# Spec card — Playtime Rewards (layout; colours below are the AUTHOR look, for reference only — build in Studs roles) (etalon `x24/04-playtime-rewards.png`, 473×407 px)
 
 Measured 2026-12-02 with `kit/measure.ps1` (Runs at x=60, x=170, y=25, y=110). The etalon is a
 compressed screenshot: colours ±10 per channel.

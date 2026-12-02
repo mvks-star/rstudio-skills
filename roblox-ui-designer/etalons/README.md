@@ -1,24 +1,36 @@
-# Etalons — "make it look like THIS"
+# Etalons — layout targets (look = ONE theme)
 
-An etalon is a screen the owner approved as the target look. Visual work is done only when the
-result stands next to its etalon and is not worse. Taste and kit defaults never replace it.
+**Owner 2026-12-02 (overrides the same-day "copy the look" rule):** references come from different
+authors with different styles, so a reference gives the **layout** only (grid, what sits where, which
+states exist, button order). The **look is always one theme**: the default **Studs** theme (built from
+the Bespoke Stud UI Kit — the studio we work with). Never mix authors' looks into one game.
+A new theme is made only on purpose, through a sheet (below), never by copying a screenshot.
 
-Default-look etalon set: **X-24 CfxZidan Stud UI Pack** (owner 2026-11-25: "almost ideal" for the
-default theme). Images: `x24/`. Written rules per screen: `reference/ux-patterns.md` →
-"Default theme frames (X-24)". A game with its own reference overrides this set.
+Layout etalon set: the Stud UI pack screenshots by CfxZidan from X (folder `x24/`, owner 25.11: "almost
+ideal" layouts). Written layout rules per screen: `reference/ux-patterns.md` → "Default theme frames".
+
+## Sheets — how themes are made or upgraded (owner's workflow)
+1. A reference frame full of stuff → ask the image AI (Gemini) to **split it into an element sheet**:
+   every element separately (window, header, close X, buttons per colour, tiles per state, pills,
+   bars, text styles).
+2. From the sheet either **upgrade the default theme** (add a missing element in Studs style) or build
+   a **new theme** element by element. Building from a sheet is ~5× easier than from a busy screenshot.
+3. Current default elements sheet: `studio-brain/03 References/files/ui/theme-sheets/studs-default-sheet.png`;
+   all themes side by side: `themes-overview.png` (Studs default, Bright, Brickpop, Candybox).
+4. **Talking to the owner:** never name a reference by its code ("X-24", "C-28") alone — say what it is
+   (author + what pack) and show the picture. Never say "export it" without saying from where.
 
 ## The gate (every window, no skipping)
 1. **Pick the etalon** from the table below. No row → ask the owner for one; don't build blind.
 2. **Measure it first** with `kit/measure.ps1` (`Size`, `Runs`, `Col`, `Row`) and write a spec card
    `specs/<window>.md`: window aspect ratio, header height %, outline px, corner, padding/gaps %,
-   tile grid, text size ratios, every colour as hex (header stops, panel, tile rarities, buttons, text
-   outline). Numbers, not adjectives.
-3. **Build** with UIKit from the spec card (colours and proportions from the card, not theme defaults).
+   tile grid, text size ratios, which element has which ROLE (header, ready, locked, claimed, Robux, close) — no hex, the look
+   comes from the theme. Numbers, not adjectives.
+3. **Build** with UIKit in the **Studs** theme: proportions from the card, colours from theme roles (Primary = claim, Disabled = locked, Premium/Rainbow = Robux, Danger = close).
 4. **Capture** with `kit/capture-studio.ps1`, scale to the etalon's pixel size, make a composite:
    `ETALON | MINE vN | 50% OVERLAY`. Save to `compare/<window>-vN.png`.
 5. **Diff by numbers:** re-measure your capture with the same calls. Tolerances: sizes and positions
-   ±5%, outline ±1 px, colours visibly the same hue/brightness (hex within ~12 per channel), same tile
-   count and button order. Write the misses as a list.
+   ±5%, same tile count and button order. Write the misses as a list.
 6. **Fix and repeat** (max 3 rounds), then show the owner the composite. Only the owner's "ok" marks
    the row ✅; the window then becomes a master template in `ux-patterns.md`.
 7. **Lesson** — what was off and how it was fixed → "Lessons from the user" in `SKILL.md`.
@@ -26,7 +38,7 @@ default theme). Images: `x24/`. Written rules per screen: `reference/ux-patterns
 ## Kit windows → etalon
 | Kit window | Etalon | Status |
 |---|---|---|
-| Gifts / Playtime rewards | `x24/04-playtime-rewards.png` | v3 built (compare/playtime-v3.png), waiting owner |
+| Gifts / Playtime rewards | `x24/04-playtime-rewards.png` | Studs v2 (compare/playtime-studs-v2.png), waiting owner; v1-v3 = author look, rejected rule |
 | Spin wheel | `x24/05-spin-wheel-buy-spins.png` | — |
 | Shop (gamepasses) | `x24/02-shop-gamepass-cards.png` | — |
 | Daily shop | `x24/03-daily-shop.png` | — |
