@@ -37,4 +37,11 @@ Gvesster `Events Icon Pack v3` (licensed for commercial use).
 - If the tool cannot set the group as creator (e.g. Studio MCP `upload_image` uploads as the logged-in
   user), do not upload: prepare the files and hand them to the owner.
 - Write every uploaded id into the vault `03 References/Assets Registry.md`.
-- Everything else stays blocked (generated art, Bespoke Stud UI Kit assets, other packs).
+- Everything else stays blocked (generated art, Bespoke Stud UI Kit assets, other packs) — except below.
+
+## Exception: UI theme sheet slices → same group only (owner, 2026-12-02)
+The owner allows Claude to upload the PNG slices Claude cuts from the owner's AI-made UI theme sheets
+(first: Candybox grey master, `studio-brain/03 References/files/ui/candybox-sheet-request/`).
+Same rules: creator = group **Exotusizm Studios `924166676`** only, never the personal account
+(exotusizm, user 5150166103) or any other group; if the tool can't set that group, don't upload — hand
+the files over. Log every id in `03 References/Assets Registry.md`. Bespoke kit assets stay blocked.
