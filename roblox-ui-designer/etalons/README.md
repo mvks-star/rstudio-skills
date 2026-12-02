@@ -50,3 +50,14 @@ ideal" layouts). Written layout rules per screen: `reference/ux-patterns.md` →
 | Notifications | `x24/01a-hud-notifications.png` | — |
 | HUD | `x24/01-hud.png` | — |
 | Daily reward (streak), Codes, Settings, Admin | none yet ❓ — ask the owner | — |
+
+## Image themes: one grey master + tint (owner idea, tested 2026-12-02)
+For a theme made from image sheets, upload ONE greyscale image per shape, not one per colour; colour it
+in Studio with `UIGradient` (or `ImageColor3`) using gradients sampled from the coloured sheets.
+Fewer asset ids, less memory, colours editable live, maps onto UIKit colour roles.
+Rules proven by `studio-brain/03 References/files/ui/candybox-sheet-request/tint-test-grey-to-green.png`:
+- tinting only MULTIPLIES (can't brighten) → the master's fill must be near white (~#E6E6E6 → #FFFFFF);
+  a mid-grey master comes out dull;
+- checker / streaks in the master stay subtle (±5–8 %), border dark grey (tints into the dark colour border);
+- the thin white OUTER rim must not be in the image (it gets tinted) → add it with a `UIStroke`;
+- sheet background pure magenta #FF00FF for keying. Prompt: `PROMPT-GREY-MASTER.md` in that folder.
