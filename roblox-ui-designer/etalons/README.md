@@ -51,7 +51,7 @@ ideal" layouts). Written layout rules per screen: `reference/ux-patterns.md` →
 | HUD | `x24/01-hud.png` | — |
 | Daily reward (streak), Codes, Settings, Admin | none yet ❓ — ask the owner | — |
 
-## Image themes: one grey master + tint (owner idea, tested 2026-12-02)
+## Image themes: one grey master + tint — PARKED (owner 2026-12-02: "без серого", keep files just in case)
 For a theme made from image sheets, upload ONE greyscale image per shape, not one per colour; colour it
 in Studio with `UIGradient` (or `ImageColor3`) using gradients sampled from the coloured sheets.
 Fewer asset ids, less memory, colours editable live, maps onto UIKit colour roles.
