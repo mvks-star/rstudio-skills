@@ -14,5 +14,8 @@ return {
 	Admin = TypedRemote.func("Admin"),
 	Rounds = TypedRemote.func("Rounds"),
 	RoundResult = TypedRemote.event("RoundResult"),
+	CombatAction = TypedRemote.event("CombatAction"),
+	CombatHit = TypedRemote.event("CombatHit"),
+	CombatFx = TypedRemote.event("CombatFx"),
 	Notify = TypedRemote.event("Notify"),
 }
