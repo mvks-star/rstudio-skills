@@ -15,7 +15,8 @@ ideal" layouts). Written layout rules per screen: `reference/ux-patterns.md` →
    bars, text styles).
 2. From the sheet either **upgrade the default theme** (add a missing element in Studs style) or build
    a **new theme** element by element. Building from a sheet is ~5× easier than from a busy screenshot.
-3. Current default elements sheet: `studio-brain/03 References/files/ui/theme-sheets/studs-default-sheet.png`;
+3. Full Bespoke element sheets (from Catch the Artist, 2026-12-02): `studio-brain/03 References/files/ui/theme-sheets/bespoke-1-windows.png` … `bespoke-4-hud.png` — the default look to match; what UIKit lacks is listed in vault note "Bespoke Default Theme Sheets".
+   UIKit sheet: `studio-brain/03 References/files/ui/theme-sheets/studs-default-sheet.png`;
    all themes side by side: `themes-overview.png` (Studs default, Bright, Brickpop, Candybox).
 4. **Talking to the owner:** never name a reference by its code ("X-24", "C-28") alone — say what it is
    (author + what pack) and show the picture. Never say "export it" without saying from where.
