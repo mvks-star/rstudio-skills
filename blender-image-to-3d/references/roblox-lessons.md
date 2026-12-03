@@ -78,3 +78,13 @@ Format: problem → what worked. Newest at the bottom. Rule for adding lines: `c
 - Thin round parts (rope, rails, bars) are `tr.curve_tube` / prisms, not flat strips.
 - Check the ends of every swept part against the hero: the plank stuck out flat under the front curl (traced band included the ground-contact segment twice).
 - Side crops from the owner's sheet carry a grey ground shadow: matte it out before `bl_compare` (Codex did, documented it — keep doing that).
+
+## 2026-12-03 — Cheese Horror: 4 Christmas rat skins from the game's own rat mesh (Gingerbread, Santa, Elf, Snowman)
+- **Reskin of an existing Roblox mesh** (owner exported `Mouse.obj` + 256 px texture from Studio): keep the base geometry (it fits the rig and the game's skin fitting), add the signature accessories as geometry (hats, fur trims, collar points, bow, carrot, scarf, buttons, bell), repaint the rest. One concept image per skin (3/4 view) was enough; backs are inferred and listed.
+- **Studio OBJ exports are unwelded triangles** (1705 verts / 614 faces) → `bmesh.ops.remove_doubles(dist=1e-4)` first, then connected components give clean parts (body+head, 2 arms, tail, nose, 2 eyes, 2 ears).
+- **Label parts by component bounds and CHECK the labels in a render**: a height threshold put the eyes (z 8.07) into "ears" (z 8.22) and the Gingerbread eyes were painted brown until the hero render showed it.
+- **Painting = numpy software rasteriser** (no Cycles bake): new Smart-UV layout for the combined mesh, per texel interpolate 3D pos / normal / old UV, sample the old texture, paint by 3D masks (z bands, sections, dots). Keeping `shade = (lum/0.5)^0.7` of the old texture preserves the fur strokes so the recolour doesn't look plastic. Dilate 8 px.
+- **Place accessories with the body itself**: BVH ray casts for points on the chest front, `body_section(plane)` ray rings for collars / hems / scarves. Take the neck plane slope from the height profile (chin x14.9 z7.0 → nape x16.6 z7.6): the first collar had the slope reversed and cut through the head.
+- **Hats: brim must sit above the eyes and between the ears** (first Santa hat covered both); measure eye top and ear spread before placing.
+- **Accessories that grow the bounding box change the in-game fit** when the game scales skins by bbox length (RatFactory scales by Size.Z): Snowman's carrot makes the box 12.5 % longer → record the fit numbers in the handover.
+- Background Blender on the owner's PC: `D:\SteamLibrary\steamapps\common\Blender\blender.exe` (5.3), no MCP needed; ~25 s per skin incl. bake, 4 renders, OBJ+FBX export.
