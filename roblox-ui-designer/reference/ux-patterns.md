@@ -416,3 +416,23 @@ Before drawing or generating an icon, check the owner's packs in `D:\Studio\Asse
 - **Stud UI Kit V2 [Bespoke]**: ready stud-style frames for the owner's own games and Catch the Artist (agreed with Bespoke) — never for other
   commissions / client games (license).
 Uploading: vector icons only, and only to group 924166676 — see `claude-setup/NO-UPLOADS.md`.
+
+### Robux Shop showcase (Studs, 2026-12-03 — built in Ragdoll Sledding `StarterGui.ShopShowcase`, waiting for review)
+Layout from the Bespoke shop in Catch the Artist (sheet `studio-brain/03 References/files/ui/theme-sheets/bespoke-*`),
+look = Studs. `K.Panel{Aspect=1.45, HeaderHeight=0.12, Margin=0.02, Color="Secondary"}`, size 0.6 × 0.82,
+header button "Gift Shop" (Premium, no studs). Body = transparent ScrollingFrame + UIListLayout (scale padding),
+rows sized by width with `UIAspectRatioConstraint` (DominantAxis Width):
+- Section titles: plain `K.Text` Heavy rows (aspect 14).
+- **Starter pack banner** (aspect 3.1): `K.Surface` Info; `FancyText` "STARTER PACK" TextGold top-left; dark
+  Inset tag "EPIC BUNDLE" (TextPurple) top-right; 3 `K.Card` Epic in a horizontal list; right column: clock icon +
+  "Ends in hh:mm:ss", Primary buy button with crossed-out price (`PriceText`), FancyText "ONE TIME ONLY!";
+  footer line "Owned items give Coins instead!".
+- **Gamepass cards** 2 × 2 (row aspect 4.2, cards 0.49 wide, each its own role colour): icon 0.56 RelativeYY at
+  x 0.16 with a Sunray 0.95 behind it, title + perk left-aligned at x 0.34, Primary buy bottom-right (no studs).
+- **Coin tiers** 3 in a row (aspect 3.3): Surface Primary, amount TextGold with brown stroke (green money text
+  on a green card is unreadable), coin icon + Sunray, dark Inset tag "% EXTRA" (best tier = TextRainbow,
+  scrolled by UIMotion), Secondary buy with crossed-out price.
+- Motion (`ShopShowcaseController`): Windows.Open + cards Pop staggered 0.04 s, sunrays `Spin`, rainbow
+  `Gradient.Scroll`, `Pulse` 0.04 + `Effects.Shine` every 2.5 s on the pack's buy button, live countdown.
+  Verified in Play: sunray rotation changes, rainbow keypoints change, window scale 1.0, no errors, all text fits,
+  nothing leaves its card.
