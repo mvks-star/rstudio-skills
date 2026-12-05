@@ -120,15 +120,24 @@ def fit_mask(mask, w, h):
     return cv2.resize(crop, (w, h), interpolation=cv2.INTER_AREA) > 127
 
 
+def roblox_font_dir():
+    """Roblox Studio's own fonts (content/fonts of the newest installed version), so Roblox UI text ranks against real Roblox faces."""
+    dirs = glob.glob(os.path.join(os.environ.get("LOCALAPPDATA", ""), "Roblox", "Versions", "*", "content", "fonts"))
+    return max(dirs, key=os.path.getmtime) if dirs else None
 def font_files():
-    root = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
-    return sorted(f for e in ("ttf", "otf", "ttc") for f in glob.glob(os.path.join(root, "*." + e)))
+    roots = [os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")]
+    rb = roblox_font_dir()
+    if rb:
+        roots.insert(0, rb)
+    return sorted(f for root in roots for e in ("ttf", "otf", "ttc") for f in glob.glob(os.path.join(root, "*." + e)))
 
 
-def rank_fonts(ref, box, text, size=64):
+def rank_fonts(ref, box, text, size=64, light=False):
     _, gray = load_gray(ref)
     x0, y0, x1, y1 = parse_box(box, gray.shape[1], gray.shape[0])
-    m, _ = ink(gray[y0:y1, x0:x1])
+    m, t = ink(gray[y0:y1, x0:x1])
+    if light:  # ours: white text (often with a dark outline) on a dark bar; the glyphs are the bright pixels
+        m = gray[y0:y1, x0:x1] > max(t, 200)
     n, lab = cv2.connectedComponents(m.astype(np.uint8), connectivity=8)
     edge = np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])
     m &= ~np.isin(lab, edge[edge > 0])  # drop frames and art cut by the box edge
@@ -161,7 +170,7 @@ def rank_fonts(ref, box, text, size=64):
 
 def font_cmd(a):
     t = time.time()
-    scores = rank_fonts(a.ref, a.box, a.text)
+    scores = rank_fonts(a.ref, a.box, a.text, light=a.light)
     print("font match for %r in box %s (IoU of ink masks after fitting the bounding box; %d faces in %.1f s):" % (a.text, a.box, len(scores), time.time() - t))
     for s, name, file in scores[:a.top]:
         print("  %.3f M  %s  (%s)" % (s, name, file))
@@ -309,7 +318,8 @@ def main():
     p = sp.add_parser("dossier"); p.add_argument("--ref", required=True); p.add_argument("--regions", required=True)
     p.add_argument("--colors", type=int, default=8); p.set_defaults(fn=dossier)
     p = sp.add_parser("font"); p.add_argument("--ref", required=True); p.add_argument("--box", required=True)
-    p.add_argument("--text", required=True); p.add_argument("--top", type=int, default=5); p.set_defaults(fn=font_cmd)
+    p.add_argument("--text", required=True); p.add_argument("--top", type=int, default=5)
+    p.add_argument("--light", action="store_true", help="white text on a dark ground"); p.set_defaults(fn=font_cmd)
     p = sp.add_parser("trace"); p.add_argument("--ref", required=True); p.add_argument("--box", required=True)
     p.add_argument("--out", required=True); p.set_defaults(fn=trace_cmd)
     p = sp.add_parser("regions"); p.add_argument("--ref", required=True); p.add_argument("--out", required=True)

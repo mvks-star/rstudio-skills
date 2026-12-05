@@ -84,6 +84,12 @@ when designing a new screen type.
 
 ## Lessons from the user (art-director reviews, Nov 2026)
 
+- **Identify the font before building text** (owner, 2026-12-05, TDS level bar copy). I guessed FredokaOne; the owner saw Montserrat. Run
+  `replicate-mode/scripts/study_tools.py font --box ... --text ... --light` (`--light` for white text on dark). It
+  ranks Roblox's own fonts from Studio's `content/fonts`. Pick the best **Roblox** face; Segoe and Arial don't exist in
+  Roblox. For heavy white HUD numbers with a black stroke, Montserrat Heavy/Black is the usual match, one size smaller
+  than FredokaOne at the same height.
+
 - **Always the game's own theme.** Never invent a new theme or font; the existing kit theme and
   header style are the brand. "Think differently" means better layout and spacing, not new looks.
 - **References = layout only; look = the one default theme** (owner, confirmed again 2026-12-02).

@@ -33,4 +33,8 @@ Add one line after every job (`claude-setup/LEARNING.md`).
     from the `adjust` advice. A bridge (a plugin reading a local JSON) would be needed for automatic fitting.
   - What still differed by eye: the font (the reference glyphs are wider than FredokaOne) and the exact divider
     positions → next time run `study_tools font` on a text box first.
+  - Owner's eye on the result: "really good", but the font was Montserrat, not FredokaOne, and the text slightly
+    smaller → E5 with Montserrat Heavy 16. `study_tools font` now also ranks Roblox's own fonts (Studio
+    `content/fonts`) and takes `--light` for white text on dark (it used to rank the dark background). With that flag it
+    puts Montserrat Black at the top of the Roblox faces. **Run it before the first build of any text.**
 - `study_tools` line width prints `inf` for a region that is 100% ink (no background to measure from), harmless.
