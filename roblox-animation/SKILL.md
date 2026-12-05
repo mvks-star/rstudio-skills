@@ -1,9 +1,22 @@
 ---
 name: roblox-animation
-description: Roblox character animation from references in Blender - R6 and R15 block rigs (our R6IK and MrXen0 R15 rigs), IK-first posing (planted feet, hands on contacts), reference analysis (key poses, part-by-part pose tables, debug-coloured rig, same camera), the owner's three-panel comparison (YOUR CLIP | MINE vN | OVERLAY + frame) and slow-motion side-by-side, critic pass, numeric gates (foot slide, loop pop, root drift), baking to Roblox-named bones and verified FBX export, plus cutscene beat sheets. Use whenever the user asks for an animation, a run/walk/idle/attack/emote/cutscene animation, to copy or match an animation from a video or game, to analyse animation references, or to work with the R6/R15 Blender rigs.
+description: Roblox character animation in the owner's ETALON style (measured from his reference R6 walks, run, idle and 40 combat clips - timing, key poses, overlap, two combat styles, combo chaining) - built in Blender with R6 and R15 block rigs (our R6IK and MrXen0 R15 rigs), IK-first posing (planted feet, hands on contacts), reference analysis (key poses, part-by-part pose tables, debug-coloured rig, same camera), the owner's three-panel comparison (YOUR CLIP | MINE vN | OVERLAY + frame) and slow-motion side-by-side, critic pass, numeric gates (foot slide, loop pop, root drift), baking to Roblox-named bones and verified FBX export, plus cutscene beat sheets. Use whenever the user asks for an animation, a run/walk/idle/attack/emote/cutscene animation, to copy or match an animation from a video or game, to analyse animation references, or to work with the R6/R15 Blender rigs.
 ---
 
-# Roblox animation (references first, IK first, the owner's comparison scheme)
+# Roblox animation (ETALON style, references first, IK first, the owner's comparison scheme)
+
+## ⛔ Style = ETALON (owner 2026-12-05) — read `references/etalon-r6.md` before every animation
+The owner's R6 reference set is **the standard**. The old defaults (procedural sine cycles, the "starting timings" in
+`principles.md`, the SKATER fight style) were judged "complete garbage" and must not be used as a style source.
+- **Every clip** (walk, run, idle, attack, reaction, dash, traversal) starts from the etalon numbers: timing, hit %,
+  end hold, crouch, lean, twist + head counter, back-leg reach, overlap chain, combo chaining.
+- **Combat:** pick Style A (full body, legs work) or Style B (torso only, legs locked to the torso) per game. Keep one style per combo.
+- **Production:** bake 60 fps, Linear. Priorities and markers as in the etalon (`Hit`, `Event`, `Pause`). Mirrors for L/R.
+- **Gate:** `scripts/analyze_keyframes.py` on our clip. Its numbers must sit inside the etalon ranges (checklist §7), before the owner sees it.
+- **Read any Roblox animation exactly** (a reference, a bought pack, a clip in a place):
+  - `scripts/dump_keyframes.luau` (Studio → disk, chunked) → `analyze_keyframes.py` (metrics + key-pose sheets) → `keyframe_deep.py` (pose tables, overlap).
+  - Prefer this to video when the KeyframeSequence exists.
+- A clip the owner sends for one job beats the etalon for that job. If it is good, measure it and add it to the etalon file.
 
 > Shared rules: references beat taste; no uploads to Roblox (the owner imports and publishes animations);
 > never write keys/tokens; save every reference, rig and result in the vault and push; never save over the
@@ -17,8 +30,8 @@ Tools (run inside Blender via MCP `execute_blender_code` or `blender --backgroun
   (paths + speed graph: read it before showing anything); helpers `impact`, `tremor`, `twitch`, `wobble` (weight, chaos);
   `run_cycle` (R6 run in one call: leg angle profile, flight, ground lock — reaches Roblox speed 16), `apply_fit`
   (key a cycle fitted from a video: mirror symmetry + Fourier smoothing, FK legs).
-- **Default for cycles (run/walk): `references/run-method.md`** — 4 hand-set key poses per half, X-flip mirror, Bezier +
-- **Fight clips (punch, block, hit reaction): `references/skater-fight-style.md`** — SKATER timing and rules (coil 36 % → snap 18 % with torso whip + body drop → settle, head counter-rotation, guard arm, `Hit` marker at contact) and how to retarget R6 → R15 by world orientation.
+- **Default for cycles (run/walk): `references/run-method.md` for the method, numbers ONLY from `etalon-r6.md` §5** — 4 hand-set key poses per half, X-flip mirror, Bezier +
+- ~~Fight clips: `references/skater-fight-style.md`~~ — **replaced by `references/etalon-r6.md` §2–4 (owner 5.12)**; kept only for the R6→R15 retarget notes. Old text: SKATER timing and rules (coil 36 % → snap 18 % with torso whip + body drop → settle, head counter-rotation, guard arm, `Hit` marker at contact) and how to retarget R6 → R15 by world orientation.
 - `scripts/retarget_r6_r15.luau` (Studio, Edit, via MCP): R6 KeyframeSequence → R15 KeyframeSequence by world orientation (torso twist split 40/100, head copy, two-bone IK arms 90 % reach + legs with feet kept on the ground, markers copied, absent joints left out). Review: dump per-frame part CFrames of both rigs from Studio (output > ~50 k chars is saved to a file — that is the Studio → disk channel), render boxes side by side in headless Blender (`studio-brain/03 References/files/animations/work/combat_r15/render_compare.py`).
   Cycles modifier, overlap offsets. Procedural sines look robotic; per-frame fitting/IK looks jittery (owner 30.11).
 - `scripts/pose_from_video.py` — **match a reference video 1:1**: headless Blender fits the R6 pose to every frame by
@@ -67,7 +80,7 @@ touches what, from which frame to which frame — they become IK plants (step 3)
 Key poses first (extremes, `R.key_all` on each so in-betweens cannot drift), then breakdowns, then timing/spacing
 (ease in/out on extremes, overlap: head and arms 2-4 frames behind the body). Cycles: build one side, then
 `R.mirror_pose(half, src_frame=first)`; loops end with `R.close_loop()` (Roblox does not interpolate last → first).
-Starting timings and the craft checklist: `references/principles.md`.
+Timings and poses: `references/etalon-r6.md` (the old table in `principles.md` is retired). Craft checklist: `principles.md` + etalon §7.
 
 ## 5. Compare — the owner's scheme (mandatory, from his own clips)
 Two formats, both from the owner's reference clips (`refs/R6_SwordSprint_v10_vs_clip.mp4`, `..._v2_..._slowmo.mp4`):

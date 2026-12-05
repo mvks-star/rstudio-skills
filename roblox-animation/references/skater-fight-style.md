@@ -1,3 +1,5 @@
+> **REPLACED 2026-12-05:** the owner rejected this style ("combat is crap"). The style source is `etalon-r6.md`. Keep this file only for the R6 → R15 retarget notes at the end.
+
 # SKATER fight style (fist combat) — measured 2.12 from the author's KeyframeSequences
 
 Source: SKATER STUDIOS "First-Person Fist Combat System" (`03 References/files/skater/First-Person Fist Combat System.rbxl`,

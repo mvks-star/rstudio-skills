@@ -169,3 +169,19 @@ before showing; IK only for planted feet when the brief needs it — a video mat
   cue) jittered and in-betweens looked ragged.
 - What the owner liked best so far: keyed key poses + Bezier + cyclic (`references/run-method.md`), researched from
   Roblox Blender tutorials. Use it as the default for cycles.
+
+## 05.12 — owner: "the old skill's animations and style were complete garbage; THIS is the animation standard"
+- The owner's reference set (Ragdoll Sledding workspace: `BestWalkAnimR6` with 4 walks, `High Quality R6 Combat Animations` with 62 clips) is now the style source: `references/etalon-r6.md`. The old timing table and the SKATER style are retired.
+- **Read KeyframeSequences directly instead of guessing from video.** `dump_keyframes.luau` → `analyze_keyframes.py` → `keyframe_deep.py`.
+  - The MCP result is cut at ~100k chars, and anything over ~50k lands in a tool-results file. So dump in ~94k chunks with a cursor in `_G`; 44 clips took 7 calls.
+- **Gotchas:**
+  - `cv2.imwrite` silently writes nothing on a Cyrillic path → `cv2.imencode` + `open(...).write`.
+  - The box renderer first mirrored the view (character right drawn on the right while the faces were sorted for a front camera) → camera in front means x = −X.
+  - Unwrap angles before taking ranges: spins and flips gave fake 354° ranges.
+- **Findings that changed our rules:**
+  - etalon clips are all Linear and baked at 60/30 fps;
+  - two combat styles (legs work / legs locked);
+  - the hit lands at 30–42 % with a recovery of 58–70 % that ends in a 0.27–0.35 s hold;
+  - the torso peaks 1 frame before the Hit;
+  - each combo clip starts exactly at the previous end pose;
+  - the head counters the torso twist in cycles but follows the body in hit reactions.

@@ -1,7 +1,7 @@
 # Animation craft for Roblox block characters (checklist + starting numbers)
 
-Starting numbers are from general animation practice, **untested in our games** — adjust to the reference; the
-reference always wins.
+The style source is `references/etalon-r6.md` (owner 2026-12-05). This file keeps only the general IK/FK table and
+the checklist.
 
 ## IK vs FK — decide per body part, per moment
 | Situation | Legs | Arms |
@@ -28,14 +28,6 @@ Switching mid-clip: key the IK/FK property on the frame before the change and ma
 9. **Loop**: first = last, no pop; cycle speed matches the game's WalkSpeed (feet must not skate in game).
 10. **Light**: as few keys as the motion needs; bake only at export.
 
-## Starting timings at 60 fps (Roblox defaults WalkSpeed 16)
-| Clip | Length | Notes |
-|---|---|---|
-| Idle | 120-240 frames loop | breath up/down, slight weight shift, head look |
-| Walk | ~60 frames loop (2 steps) | contact 0 / down 8 / passing 15 / up 22 / contact 30, mirror |
-| Run | ~36-40 frames loop | contact, down, push, flight; lean forward 10-20° |
-| Sprint | ~30 frames loop | longer flight, bigger arm swing, lean 20-30° |
-| Jump | 6-10 anticipation, take-off, air (loop or hold), land 6-12 with recover | airborne is FK |
-| Light attack | 20-36 total | anticipation 6-10, strike 3-5, hold 4-8, recover 10-16 |
-| Heavy attack | 40-70 total | longer anticipation and recover |
-Stride must match WalkSpeed: feet travel per cycle = speed × cycle time (16 studs/s × 1 s walk = 16 studs per 2 steps).
+## Timings — RETIRED (owner 2026-12-05)
+The old "starting timings" table was general practice, never tested, and the owner judged the result garbage.
+Use `references/etalon-r6.md`: measured walk, run, idle, attack, reaction and dash numbers from the owner's reference set.
