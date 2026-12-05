@@ -40,12 +40,19 @@ Tools (run inside Blender via MCP `execute_blender_code` or `blender --backgroun
 - `scripts/three_panel.sh ref.png ours.png vN frame out.png` — the owner's YOUR CLIP | MINE | OVERLAY panel.
 - `scripts/anim_debug.py` — `skin(parts, "faces"|"sides")`, `render_views(..., color="MATERIAL"|"TEXTURE")`,
   `pose_table`.
+- **`scripts/curve_bake.py` — default for one-shot clips and cutscenes (tested 5.12, horror set):** channels as key lists
+  with PCHIP easing + layers (breath, tremor, flinch, arm drag by lag), baked every frame at 60 fps; R6 rigid legs solved
+  to planted feet each frame (slide 0 by construction), steps with lift, FK legs blended in for sitting/kicks. Full example:
+  studio-brain `03 References/files/animations/work/horror_2026-12-05/build.py` + `cutscene_spec.py`.
+- `scripts/stills.py` — character-relative FRONT / SIDE / back-3/4 ortho stills for chosen frames (review without video).
 Load: `g = {}; exec(open(r"<skill>/scripts/anim_tools.py", encoding="utf-8").read(), g); R = g["Rig"]("R15")`.
 
 ## 0. Reference is mandatory
 No reference → no animation. Save every reference in `studio-brain/03 References/files/animations/refs/` with a note
 (where from, what it shows). For a cutscene, every beat has its own reference. No reference for a beat → ask, or
 propose 2-3 options; never invent.
+**Exception (owner 5.12):** the owner explicitly asks to invent ("no reference, be creative") → the etalon numbers are the
+reference; write the beat sheet (beat · time · emotion · cue) first and say in the delivery note that the motion is invented.
 
 ## 1. Analyse the reference — `references/reference-analysis.md`
 YouTube/X link without a file: built-in browser → canvas frame sheets → screenshots (saved as files) — see
