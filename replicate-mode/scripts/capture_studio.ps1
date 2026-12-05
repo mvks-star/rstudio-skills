@@ -19,6 +19,7 @@ public class StudioCap {
   [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr p, CB cb, IntPtr l);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int ht, bool repaint);
   public struct Rect { public int Left, Top, Right, Bottom; }
@@ -34,6 +35,8 @@ function Rect-Of([IntPtr]$h) { $r = New-Object StudioCap+Rect; [StudioCap]::GetW
 $p = Get-Process RobloxStudioBeta -ErrorAction Stop | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1
 if (-not $p) { throw "Roblox Studio window not found" }
 $main = $p.MainWindowHandle
+$wasIconic = [StudioCap]::IsIconic($main)
+if ($wasIconic) { [StudioCap]::ShowWindow($main, 9) | Out-Null; Start-Sleep -Milliseconds 1200 }  # minimized: PrintWindow would return a 160x28 title bar
 $vpHandle = [IntPtr]::Zero
 if ($Viewport) {
   $vw, $vh = $Viewport -split 'x' | ForEach-Object { [int][math]::Round([double]$_) }
@@ -84,4 +87,5 @@ try {
     if ($r) { [StudioCap]::MoveWindow($main, $r.Left, $r.Top, $r.Right - $r.Left, $r.Bottom - $r.Top, $true) | Out-Null }
     if ($restore.Max) { [StudioCap]::ShowWindow($main, 3) | Out-Null }  # SW_MAXIMIZE
   }
+  if ($wasIconic) { [StudioCap]::ShowWindow($main, 6) | Out-Null }  # SW_MINIMIZE back
 }

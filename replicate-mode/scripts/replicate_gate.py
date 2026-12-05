@@ -1021,10 +1021,10 @@ BG, RED, GREEN, GOLD, WHITE, GREY = (15, 19, 26), (240, 96, 96), (130, 216, 140)
 def worst_box(ref, cand):
     err = np.abs(ref.astype(np.float64) - cand).mean(axis=2)
     h, w = err.shape
-    s = max(64, min(h, w) // 5)
+    s = min(max(64, min(h, w) // 5), h, w)  # ours: a 64 px tall reference left an empty window (argmax error)
     blurred = cv2.blur(err, (s, s), borderType=cv2.BORDER_CONSTANT)
     half = s // 2
-    window = blurred[half:h - half, half:w - half]
+    window = blurred[half:max(half + 1, h - s + half + 1), half:max(half + 1, w - s + half + 1)]
     y, x = np.unravel_index(np.argmax(window), window.shape)
     return int(x), int(y), int(x) + s, int(y) + s
 

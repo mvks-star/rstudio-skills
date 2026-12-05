@@ -18,4 +18,19 @@ Add one line after every job (`claude-setup/LEARNING.md`).
   - The reference passes its own gate; a red patch over "Resets in" fails 18 rows and the tool names the regions to revert.
   - Gotcha: `study_tools start` auto-regions on dark UI came out as three huge "flat" boxes → name real regions by hand
     (title, tabs, each row, claim button, bonus bar) before qualifying.
+- 2026-12-05 first Studio job: the TDS level bar (700x60) rebuilt as a static frame in Ragdoll Sledding. 4 passes took
+  it from 42 to 16 failing rows out of 108.
+  - qualify refuses images under 64 px → pad the reference with repeated edge rows outside the regions, and shift
+    the UI by the same rows.
+  - Upstream `worst_box` crashed (argmax of an empty window) on a 64 px tall image → fixed in `replicate_gate.py`.
+  - Region boxes that touch background or rounded bar ends grade the sky against the game scene → keep boxes inside
+    the element. Coarse `mass` rows still average the surroundings, so put a solid backdrop of the reference's
+    background colour behind the element. That is a colour, not reference pixels.
+  - A minimized Studio window captures as 160x28 → `capture_studio.ps1` now restores it for the shot and minimizes
+    it again.
+  - Viewport 1174x655 at 96 DPI maps 1:1 to capture pixels; offsets in px equal reference px.
+  - `fit.py` can't drive Studio by itself, because only Claude's MCP talks to Studio. For Roblox, tune numbers by hand
+    from the `adjust` advice. A bridge (a plugin reading a local JSON) would be needed for automatic fitting.
+  - What still differed by eye: the font (the reference glyphs are wider than FredokaOne) and the exact divider
+    positions → next time run `study_tools font` on a text box first.
 - `study_tools` line width prints `inf` for a region that is 100% ink (no background to measure from), harmless.
