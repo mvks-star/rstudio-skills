@@ -38,3 +38,8 @@ Add one line after every job (`claude-setup/LEARNING.md`).
     `content/fonts`) and takes `--light` for white text on dark (it used to rank the dark background). With that flag it
     puts Montserrat Black at the top of the Roblox faces. **Run it before the first build of any text.**
 - `study_tools` line width prints `inf` for a region that is 100% ink (no background to measure from), harmless.
+- 2026-12-05 first 3D job (Cheese Horror Santa rat vs a toon turnaround front, Matched-view without identity.py, silhouette only):
+  - Register the camera once on the current model and freeze it in a script.
+  - Dilate the render by the reference's outline width before IoU.
+  - A front-only gate can be passed by geometry that is wrong in 3/4 → add a 3/4 eye check (or a second registered view) before keeping a round.
+  - Three causes in three rounds was enough for a reskin. Stop and list the rest with band numbers.

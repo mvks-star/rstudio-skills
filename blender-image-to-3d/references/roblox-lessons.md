@@ -88,3 +88,11 @@ Format: problem → what worked. Newest at the bottom. Rule for adding lines: `c
 - **Hats: brim must sit above the eyes and between the ears** (first Santa hat covered both); measure eye top and ear spread before placing.
 - **Accessories that grow the bounding box change the in-game fit** when the game scales skins by bbox length (RatFactory scales by Size.Z): Snowman's carrot makes the box 12.5 % longer → record the fit numbers in the handover.
 - Background Blender on the owner's PC: `D:\SteamLibrary\steamapps\common\Blender\blender.exe` (5.3), no MCP needed; ~25 s per skin incl. bake, 4 renders, OBJ+FBX export.
+- 2026-12-05 Santa v5 (replicate pass with `replicate-mode`), front IoU 0.866 → 0.897 in 3 rounds:
+  - A **fixed registered camera** (`07_front_cam.py`, set once on v4, never refit) plus a 2 px dilation for the toon outline makes size errors count.
+  - **Rebuild v4 first to check reproducibility** (0.877 vs 0.878).
+  - **Big accessory rings swell the silhouette.** The collar ring added +15 px at the shoulders, and the reference had a beard instead → +0.012.
+  - **Front-only accessories must hug the body.** A tube "beard" passed the front gate but floated like a plate in 3/4. A shell projected by front rays onto the chest (thick in the middle, thin at the edges) fixed it. **Always look at the 3/4 views after a front-gate win.**
+  - **Bug:** `if ear_scale != 1.0:` also skipped the new tilt. Guard every transform on its own parameter.
+  - **Tilting the ears outward lost IoU** even though it read closer by eye → kept the gate's choice and noted it.
+  - Rounds go to `RAT_OUT=<scratch>`; the delivery is rebuilt once at the end so the texture paths stay inside the vault.
