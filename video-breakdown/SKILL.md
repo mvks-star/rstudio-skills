@@ -49,6 +49,22 @@ Output in `outdir` (default `breakdown-<name>`):
    (ParticleEmitter, Beam, Trail, MeshPart flipbook, Highlight, TweenService, camera shake).
 4. Build with the matching skill; compare side by side (below); note what worked as a rule in that skill.
 
+## Whole-game breakdown (gameplay recording → game note, not VFX)
+Used for Cast For Fish and Barber Empire (studio-brain `02 Games/`). `breakdown.pl` is for effects; for a game:
+1. `ffmpeg -i v.mp4 -vf fps=1 -q:v 3 f1/%03d.jpg`, then 4×4 contact sheets with the second stamped
+   (`scale=480:-1,drawtext=...text='%{eif\:n+1\:d}s'...,tile=4x4`). On Windows copy `consola.ttf` next to the
+   frames and use `fontfile=consola.ttf`: the `C\:/Windows/...` path breaks the filter parser.
+2. Read every sheet (12 sheets = 3 min) → list screens with their seconds.
+3. Crop each window from the full 1080p frame (`crop=1220:780:350:120` for centred windows) and read it: all
+   prices, numbers, tier names and texts come from these crops, never from the sheet.
+4. Find the game: Roblox omni-search API (`apis.roblox.com/search-api/omni-search?searchQuery=...`), confirm by the
+   group name in any join prompt; pull games API (CCU, visits, created, favourites, votes), group, game passes
+   (`apis.roblox.com/game-passes/v1/universes/<id>/game-passes?passView=Full`).
+5. In-game prices ≈ 80 % of API prices → the recorder has Roblox Plus (−20 % after month 3); write both.
+6. Save ~45 named key frames + a 720p crf 28 copy (`-an` if silent) into `03 References/files/<game>/`, then the
+   note: links/numbers, core loop step by step, progression, retention, monetization table, UI/style, why it works,
+   what we take, sources.
+
 ## Compare loop (video, not screenshots)
 The effect must be driven by one clock: `fx:Render(t)` sets everything from `t` (see `examples/IceSlam.luau`).
 1. Reference frames at the key moments: `refdir/<ms>.png` + `refdir/bg.png` (frame 0, no effect).
