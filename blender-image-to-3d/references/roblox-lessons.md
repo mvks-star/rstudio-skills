@@ -100,3 +100,7 @@ Format: problem → what worked. Newest at the bottom. Rule for adding lines: `c
   - Hat: a smaller radius plus "only the tip leans over" put the pompom where the reference has it. A lower height closed band 0.
   - Bottom: a local taper (`BOT_K` below z 5) beat refitting the whole body profile to the skin's own front view. The skin's view includes the coat and the outline, so the refit narrowed the middle.
   - **The body profile for all four skins comes from the Gingerbread front** (`fit_profile`). Remember this when another skin's body looks off.
+- 2026-12-05 **owner verdict on the rat skins v4–v6: "terrible for a rat"**:
+  - A silhouette IoU win (0.866 → 0.914) did not make the look acceptable.
+  - Deforming the base mesh plus primitive tube and sphere accessories has a low ceiling for characters.
+  - Before spending rounds on a character reskin, show the owner one hero render early. If the look is wrong, change the method (new mesh / sculpt / LPM), not the numbers.
