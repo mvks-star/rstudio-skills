@@ -185,3 +185,35 @@ before showing; IK only for planted feet when the brief needs it — a video mat
   - the torso peaks 1 frame before the Hit;
   - each combo clip starts exactly at the previous end pose;
   - the head counters the torso twist in cycles but follows the body in hit reactions.
+
+## 05.12 — skill test: invented horror set (loop 4 s + cutscene 15 s), R6, owner asked "no reference, be creative"
+Result: `Survivor_FlashlightScan_R6` (Idle loop) + `Survivor_WhisperBehind_R6` (15 s, 10 beats). All gates passed on the
+first build; two visual rounds (v1 → critic → v2). Owner review pending. Work: studio-brain `03 References/files/animations/work/horror_2026-12-05/`.
+- **Owner asks to invent → the etalon is the reference.** Write the beat sheet first (beat · time · emotion · cue), then
+  numbers from `etalon-r6.md` (reaction jolt ≤ 0.1 s, settle ~0.27 s, hold; breathing; overlap head → torso → arms).
+- **Method that worked: `scripts/curve_bake.py`** = channels as key lists (time, value) with monotone cubic (PCHIP)
+  interpolation (no overshoot, flat at extremes = natural ease, continuous speed) + additive layers (breath with a
+  variable rate integrated to a phase, 8 Hz tremor, a flinch helper) → baked EVERY frame at 60 fps, Linear, like the
+  etalon. Overlap for free: arm drag = `yaw(t - lag) - yaw(t)`, different lag per arm (no twinning).
+- **Planted feet on rigid R6 legs, exact:** per frame solve the leg direction so the sole's HORIZONTAL position equals
+  the foot target (height emerges from the torso height); a step raises the sole by `lift` above that emergent height
+  (continuous at both ends). Foot slide 0.000 by construction, no IK constraint, no jitter. FK legs (sitting, kicks)
+  blend in with a slerp weight.
+- **The etalon gate now works on our clips:** `scripts/blender_dump.py` writes the Roblox Motor6D format from Blender;
+  `analyze_keyframes.py` + `keyframe_deep.py` run in Blender's own python.exe (numpy) with `scripts/cv2_stub/` (no
+  system Python on the owner's PC).
+- **Review without watching video:** `scripts/stills.py` = character-relative FRONT / SIDE / back-3/4 ortho stills for
+  chosen frames (the camera follows the torso yaw), plus a 0.5 s contact sheet of the follow camera. Arms and torso
+  are both 1×2 in a side view: find the torso by where the head sits.
+- **Critic pass found what numbers can't:** v1 beats B1/B4/B8 were readable in curves but invisible on screen
+  ("tiles look identical"). For a cutscene, make every beat change the SILHOUETTE: sweeps ±15–25°, startle lean 12° +
+  0.12 up, scoots 0.5 stud with a 15° forward rock, head "no" ±24°. The critic misread cropped tiles twice (e.g. "wall
+  too far") → check its claims with a number (`wallcheck`: min distance of body vertices to the set) before fixing.
+- **R6 sitting:** hips float ~0.5 above the floor when the legs are horizontal (leg thickness) — that is the R6 standard
+  sit; a backward fall reads as "sitting down" only if the torso stays fairly upright (−20…−30°) while the hips drop
+  and the legs swing forward over ~0.5 s; leaning −40° made it a falling plank.
+- **Cutscene clips move the torso away from HumanoidRootPart** (turns, steps, crawling): fine for a cutscene with an
+  anchored HRP — say so in the delivery note. Blender action markers do not reach Roblox through FBX ❓ → list the cue
+  times (`Knock 2.5`, `Scare 9.0`…) in the note.
+- Pitfalls: ffmpeg `%04d` image input stops at the first gap (rendering every 2nd frame) → renumber into `seq_*/`.
+  Renders of a 15 s clip are ~360 MB → delete frames, keep videos and sheets.

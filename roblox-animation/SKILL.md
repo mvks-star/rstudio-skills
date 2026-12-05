@@ -13,6 +13,7 @@ The owner's R6 reference set is **the standard**. The old defaults (procedural s
 - **Combat:** pick Style A (full body, legs work) or Style B (torso only, legs locked to the torso) per game. Keep one style per combo.
 - **Production:** bake 60 fps, Linear. Priorities and markers as in the etalon (`Hit`, `Event`, `Pause`). Mirrors for L/R.
 - **Gate:** `scripts/analyze_keyframes.py` on our clip. Its numbers must sit inside the etalon ranges (checklist §7), before the owner sees it.
+  Our Blender clip → `scripts/blender_dump.py` (same line format) → the analysers in Blender's own python.exe + `scripts/cv2_stub/` (no system Python needed).
 - **Read any Roblox animation exactly** (a reference, a bought pack, a clip in a place):
   - `scripts/dump_keyframes.luau` (Studio → disk, chunked) → `analyze_keyframes.py` (metrics + key-pose sheets) → `keyframe_deep.py` (pose tables, overlap).
   - Prefer this to video when the KeyframeSequence exists.
