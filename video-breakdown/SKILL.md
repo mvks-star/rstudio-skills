@@ -60,7 +60,10 @@ Used for Cast For Fish and Barber Empire (studio-brain `02 Games/`). `breakdown.
 4. Find the game: Roblox omni-search API (`apis.roblox.com/search-api/omni-search?searchQuery=...`), confirm by the
    group name in any join prompt; pull games API (CCU, visits, created, favourites, votes), group, game passes
    (`apis.roblox.com/game-passes/v1/universes/<id>/game-passes?passView=Full`).
-5. In-game prices ≈ 80 % of API prices → the recorder has Roblox Plus (−20 % after month 3); write both.
+5. In-game prices differ from API prices (80 % in Barber Empire, 96 % in Clean The Ballpit) → the recorder's
+   discount (Roblox Plus / regional ❓); write both, never one as "the" price.
+5a. The game's description often holds the update timeline (Clean The Ballpit: a new map every 2-4 days) - copy it.
+5b. Menus shaped as one book/journal: crop `crop=1220:880:440:90` covers both pages at 1080p.
 6. Save ~45 named key frames + a 720p crf 28 copy (`-an` if silent) into `03 References/files/<game>/`, then the
    note: links/numbers, core loop step by step, progression, retention, monetization table, UI/style, why it works,
    what we take, sources.
