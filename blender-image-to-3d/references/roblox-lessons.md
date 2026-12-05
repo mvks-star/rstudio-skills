@@ -96,3 +96,7 @@ Format: problem → what worked. Newest at the bottom. Rule for adding lines: `c
   - **Bug:** `if ear_scale != 1.0:` also skipped the new tilt. Guard every transform on its own parameter.
   - **Tilting the ears outward lost IoU** even though it read closer by eye → kept the gate's choice and noted it.
   - Rounds go to `RAT_OUT=<scratch>`; the delivery is rebuilt once at the end so the texture paths stay inside the vault.
+- 2026-12-05 Santa v6 (0.897 → 0.914):
+  - Hat: a smaller radius plus "only the tip leans over" put the pompom where the reference has it. A lower height closed band 0.
+  - Bottom: a local taper (`BOT_K` below z 5) beat refitting the whole body profile to the skin's own front view. The skin's view includes the coat and the outline, so the refit narrowed the middle.
+  - **The body profile for all four skins comes from the Gingerbread front** (`fit_profile`). Remember this when another skin's body looks off.

@@ -43,3 +43,6 @@ Add one line after every job (`claude-setup/LEARNING.md`).
   - Dilate the render by the reference's outline width before IoU.
   - A front-only gate can be passed by geometry that is wrong in 3/4 → add a 3/4 eye check (or a second registered view) before keeping a round.
   - Three causes in three rounds was enough for a reskin. Stop and list the rest with band numbers.
+- 2026-12-05 Santa v6:
+  - When two variants tie on the gate (H4 = H5 = 0.909), let the eye check pick and log why.
+  - When the gate prefers a variant that breaks a signature detail (H3: pompom in the wrong place), drop it and log the reason.
