@@ -50,7 +50,8 @@ ideal" layouts). Written layout rules per screen: `reference/ux-patterns.md` →
 | Notifications | `x24/01a-hud-notifications.png` | — |
 | HUD | `x24/01-hud.png` | — |
 | Daily reward (streak), Codes, Settings, Admin | none yet ❓ — ask the owner | — |
-| Don't Leave gift, Welcome Back, Summon Weather, Fuse Machine, Friend Rewards, Community Rewards | AkieDev Ultimate Cartoon UI Pack frames 15, 16, 23, 24, 12, 13 (vault `03 References/files/x-posts-2026-12-06/AkieDev_*`) | Studs v1 built 6.12 (`kit/examples/build_akiedev_six.luau`), by eye + numeric checks, no measured spec cards yet; waiting owner |
+| Don't Leave gift, Welcome Back, Summon Weather, Fuse Machine, Friend Rewards, Community Rewards | AkieDev Ultimate Cartoon UI Pack frames 15, 16, 23, 24, 12, 13 (vault `03 References/files/x-posts-2026-12-06/AkieDev_*`) | ✅ owner 6.12 — Studs v1 (`kit/examples/build_akiedev_six.luau`), by eye + numeric checks |
+| Codes, Settings, Admin, Server message, Stats, Rarity bar | AkieDev frames 17, 29, 33, 30, 28, 31 | Studs v1 6.12 (`kit/examples/build_akiedev_batch2.luau`), waiting owner |
 
 ## Image themes: one grey master + tint — PARKED (owner 2026-12-02: "без серого", keep files just in case)
 For a theme made from image sheets, upload ONE greyscale image per shape, not one per colour; colour it

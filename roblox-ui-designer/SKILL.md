@@ -166,8 +166,12 @@ when designing a new screen type.
   layer). Choreography and timings: `roblox-ui-motion` → "Creative custom frames".
 - **Screen checklist for a simulator** = the 33 frames of AkieDev's Cartoon UI Pack (vault note
   `AkieDev — Ultimate Cartoon UI Pack`). Built 6.12 in Studs with `kit/examples/build_akiedev_six.luau`
-  (Ragdoll Sledding `StarterGui.AkieDevSix`, waiting for the owner): Don't Leave gift, Welcome Back offline
-  earnings (Claim x10 for R$), Summon Weather, Fuse Machine, Friend Rewards, Community Rewards. Still missing: Admin Panel.
+  (Ragdoll Sledding `StarterGui.AkieDevSix`, **approved by the owner 6.12** — "вот так и хотел"): Don't Leave gift,
+  Welcome Back offline earnings (Claim x10 for R$), Summon Weather, Fuse Machine, Friend Rewards, Community Rewards.
+  Batch 2 (`build_akiedev_batch2.luau`, `StarterGui.AkieDevBatch2`, waiting): Codes, Settings, Admin Panel, Server
+  Message, Stats, Rarity bar. These are master templates: build new windows of these types from these scripts.
+- **`K.Button` with `Icon` shrinks its Title** → long labels (20-char player names) become unreadable; set the Title
+  height to ~0.6 after building and give the column room (Admin Panel players column 0.34 of the body).
 - **"Take X's frames in our theme" = layout + UIKit, nothing else** (owner 6.12, angry): a session read
   "AkieDev in Bespoke" as "generate and slice images" and was stopped. Theme = `K.SetTheme("Studs")` + kit
   builders; image slicing / generation only when the owner asks for a NEW theme by a sheet.
