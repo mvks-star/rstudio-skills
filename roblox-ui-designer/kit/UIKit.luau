@@ -1309,5 +1309,33 @@ function UIKit.SetProgress(bar: Instance, alpha: number, text: string?)
 	end
 end
 
+--[[ EvenStrokes (owner rule 6.12): ScaledSize strokes are a fraction of the PARENT's shorter side, so a big
+	inset or panel gets a much fatter outline than a button next to it (Summon Weather: 8 px on the details
+	well, 3 px on buttons, 1.4 px on item tiles). Call once after building, while the window is visible
+	(inside WithVisible): every non-text stroke in `root` gets the SAME pixel width = k × the window's shorter
+	side, written back as a ScaledSize fraction of its own parent, so it still scales with the screen.
+	Attribute `StrokeWeight` on a stroke (or its parent) multiplies its width (selection rings 1.5). ]]
+function UIKit.EvenStrokes(root: GuiObject, k: number?): number
+	local m = math.min(root.AbsoluteSize.X, root.AbsoluteSize.Y)
+	if m < 1 then warn("[UIKit] EvenStrokes: root has no AbsoluteSize (make it visible first)") return 0 end
+	local px, n = m * (k or 0.0075), 0
+	for _, s in root:GetDescendants() do
+		if s:IsA("UIStroke") and s.StrokeSizingMode == Enum.StrokeSizingMode.ScaledSize then
+			local p = s.Parent
+			local onText = s.ApplyStrokeMode == Enum.ApplyStrokeMode.Contextual
+				and (p:IsA("TextLabel") or p:IsA("TextBox") or p:IsA("TextButton"))
+			if p:IsA("GuiObject") and not onText then
+				local pm = math.min(p.AbsoluteSize.X, p.AbsoluteSize.Y)
+				if pm > 0 then
+					local weight = s:GetAttribute("StrokeWeight") or p:GetAttribute("StrokeWeight") or (p.Name == "Select" and 1.5 or 1)
+					s.Thickness = px * weight / pm
+					n += 1
+				end
+			end
+		end
+	end
+	return n
+end
+
 return UIKit
 
