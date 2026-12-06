@@ -165,8 +165,17 @@ when designing a new screen type.
   that pops in (thief's computer = CRT/console/glitch; comic = halftone + slam title; seasonal = decor
   layer). Choreography and timings: `roblox-ui-motion` → "Creative custom frames".
 - **Screen checklist for a simulator** = the 33 frames of AkieDev's Cartoon UI Pack (vault note
-  `AkieDev — Ultimate Cartoon UI Pack`): we still miss Don't Leave gift, Welcome Back offline earnings
-  (Claim x10 for R$), Summon Weather, Fuse Machine, Friend Rewards, Community Verify, Admin Panel.
+  `AkieDev — Ultimate Cartoon UI Pack`). Built 6.12 in Studs with `kit/examples/build_akiedev_six.luau`
+  (Ragdoll Sledding `StarterGui.AkieDevSix`, waiting for the owner): Don't Leave gift, Welcome Back offline
+  earnings (Claim x10 for R$), Summon Weather, Fuse Machine, Friend Rewards, Community Rewards. Still missing: Admin Panel.
+- **"Take X's frames in our theme" = layout + UIKit, nothing else** (owner 6.12, angry): a session read
+  "AkieDev in Bespoke" as "generate and slice images" and was stopped. Theme = `K.SetTheme("Studs")` + kit
+  builders; image slicing / generation only when the owner asks for a NEW theme by a sheet.
+- **Rows of cards sized by height (`SizeConstraint = RelativeYY`) overflow narrow columns**: check
+  n × row height + gaps ≤ the column width (Summon Weather, 4 cards in a 0.68 column → row height 0.19, not 0.27).
+- **A ProgressBar with a round `Icon` badge sticks out left of the bar** → the list is narrower and
+  shifted right (Friend Rewards: width 0.84 at x 0.53). A sunray behind a tile at the window edge needs
+  `ClipsDescendants` on the Body.
 - **Seasonal event = decor layer over the existing window** (garland frame, snow caps on tabs and icons,
   seasonal icons), layout untouched (KarmaIsABad Christmas pack).
 - **Offer cards:** each pass card in its own colour (gradient + sunray + halftone), icon left, title with
