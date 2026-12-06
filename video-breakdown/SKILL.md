@@ -107,7 +107,35 @@ Frames only when Claude analyses a video on its own, without the owner. Then —
 3. Claude looks at every sheet and keeps **one full-size frame per distinct screen/state** (each window, each tab, popups, toasts, prompts), named `NN-what.png`; deletes the rest.
 4. Use the kept frames for your own analysis; send the owner only the few that back a conclusion.
 
+## X / Twitter posts without downloading (31 posts, 6.12)
+When nothing may be installed (no yt-dlp) and the owner wants every frame clean:
+1. Built-in browser pane, viewport emulated 800×600 (`resize_window`; the app clears it at turn end — set
+   it again). X videos are MSE blobs, but `canvas.drawImage(video)` works without logging in.
+2. X's CSP blocks eval after a reload → paste the capture helper with `javascript_tool` once, then move
+   between posts with `history.pushState` + `popstate` (SPA navigation) so the helper survives.
+   The helper is `scripts/x-capture.js` (seek, grid, crops, phases, scan, holds, peaks, loadAll, one):
+   paste the whole file, then `await __cap.go('/user/status/<id>')`.
+3. Draw onto a fixed full-viewport canvas, then `computer zoom` that region at **scale 1** — the saved file
+   has the returned resolution (scale 0.5 → a 400×300 file). Keep crops ≤ 784 px wide; draw at s = 1 for
+   native size and say the scale in the note (0.61 = whole 1280×720 frame).
+4. Find the moments with a frame-difference scan (80 px wide copy, step 0.1-0.2 s; 33 ms around a cut) →
+   peaks = transitions, calm runs = holds. Capture **one frame per state in the middle of its hold**;
+   carousels hold only ≈0.25 s — pick the minimum-difference frame or it is blurred.
+5. Animations: phase sheets (same crop every 33/50/67/100/134 ms, labelled "+N ms") → timings per phase.
+   A 1-frame jump of 30+ = an edit cut or an instant UI switch, not an animation: check at 33 ms.
+6. Images: load `name=orig` with `new Image()` (posts can hold 20), draw whole + native crops of details.
+7. Hidden pane throttles `requestAnimationFrame` → use `setTimeout`; `javascript_tool` stops at 45 s →
+   start the scan async and poll a `wait()`.
+8. A post that shows "this page doesn't exist" through SPA → confirm with a full load in a **new tab**
+   (keeps the helper in the main tab); deleted = 404, mark ❓. Replies and profile timelines need a login → ❓.
+9. Links inside a post: read `article a[href*="t.co"]` text for the real domain; never download packs
+   (mediafire etc.), only read the site.
+10. Post-process with ffmpeg crop → JPG `-q:v 2` from a manifest (`post|file|x,y,w,h|name`), ≈1-3 MB per
+    post; `palettegen` for hex palettes.
+
 ## Частые ошибки (никогда)
+- Zoom capture at scale 0.5 for reference frames → always scale 1 (half-size files are useless as references).
+- A crop that cuts the window edge, or a frame mid-transition → recapture at the right region / hold moment (owner rule 6.12: "перезахвати").
 - Building from the overview alone: always check the window frames around the hits.
 - Trusting the palette blindly: it includes background colours.
 - Sending hundreds of raw frames to the model instead of the sheet.

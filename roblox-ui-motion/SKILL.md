@@ -132,8 +132,32 @@ layers. So a card can pop in while hovered while pulsing — no tween fights, no
 - Everything skippable that lasts > 1 s (click / Space / gamepad A).
 - Failure = short shake (0.3 s, 6–7°) + keep state. Success = punch + ring/confetti.
 
+## Creative custom frames (owner rule, 6.12)
+
+A window must not just pop or fade in. Each frame gets **its own themed entry and exit from the game's
+world** (reference: reliskdev "thief's computer": CRT power-on, console, glitch, text decrypt).
+1. The game's theme picks the technique: hacker → glitch, scramble, typing; kaiju → brush-stroke wipe;
+   comic/fighting → slam-in title with halftone; seasonal → decor layer (garland, snow) over the same window.
+2. Content builds **in layers about 67 ms apart**: header → panels → elements → icons → text.
+3. Text types or decrypts, numbers tick up, bars grow.
+4. Effect strength scales with value: rarity = background colour + glitch length (200 / 270 / 400 ms).
+5. Exit is shorter than entry (about 0.2-0.55 s against 0.8-1 s).
+6. The main result (rank, reward) comes **last, alone, after a pause** (about 0.5-0.7 s), never together with the list.
+
+### Measured timings from references (X posts, 6.12; vault hub `X Posts 2026-12-06`)
+| Reference | Moment | Timing |
+|---|---|---|
+| reliskdev (thief's computer) | tiles stagger; glitch by rarity; exit | 67 ms per tile; 200 / 270 / 400 ms; exit ≈200 ms vs entry ≈800 ms |
+| asurauiux (Results, anim CRUELxUI) | background wipe → title slam → rows → pause → rank → button; exit | bg 0-200 ms; title enters huge and tilted, settles in ≈270 ms; rows slide in from the left 134 ms apart; pause ≈700 ms; rank slams in ≈270 ms; button +500 ms; total ≈3 s; exit = fade ≈260 ms |
+| NiftyyD24 (Advent Calendar) | open; close | ≈1 s in layers (panel drops, title types, decor pops, cells 67 ms each); close ≈0.55 s in reverse order |
+| AkieDev (Cartoon UI Pack) | open; window switch | 200 ms window near full size + background blur, 250 ms overshoot ≈1.05, sections top-down 50 ms apart; switch: old disappears instantly, new pops in 50-100 ms, list rows 50 ms each |
+| RoDepot (pet clicker) | egg hatch x3 | eggs wobble with growing amplitude ≈1.7 s → squash to ≈50 % → jump to ≈130 % → white pet silhouettes (flash) → colour; ≈2.5 s |
+| KarmaIsABad (Christmas pack) | rebirth; window switch | dim + gift icon ≈400 ms → white circle flash + "REBIRTH 1!" → sunrays + "x1.5 Cash" → dim off, new values → window closes; ≈1.1 s. Switch: old window gone in 1 frame, new one at ≈0.9 scale and full size ≈67 ms later |
+| KarmaIsABad ("Clean The" pack) | purchase popup | dim + popup ≈0.6 → overshoot ≈1.05 → 1.0 in 100-150 ms, rays + confetti; after tap the popup shrinks and flies into the bought card |
+| R9Builds (battle pass) | claim; item preview switch | claim = 1 frame (grey icon + green check); preview fades out ≈130 ms, new fades in ≈130 ms, then slow idle sway |
+
 ## Частые ошибки (никогда)
 
 Rules from the owner's reviews, format "wrong → right". Add one line per correction.
 
-- (none yet)
+- Every window opens with the same generic pop/fade → a themed entry per frame from the game's world (creative custom frames rule above, owner 6.12).

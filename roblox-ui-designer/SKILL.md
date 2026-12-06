@@ -160,6 +160,24 @@ when designing a new screen type.
 - Approved screens are master templates — see `reference/ux-patterns.md` (Season / Battle pass,
   Quests, Offer popup / Revive).
 
+### From the X posts review (6.12, vault hub `03 References/X Posts 2026-12-06.md`)
+- **Creative custom frames (owner rule):** a frame is themed from the game's world, not a generic box
+  that pops in (thief's computer = CRT/console/glitch; comic = halftone + slam title; seasonal = decor
+  layer). Choreography and timings: `roblox-ui-motion` → "Creative custom frames".
+- **Screen checklist for a simulator** = the 33 frames of AkieDev's Cartoon UI Pack (vault note
+  `AkieDev — Ultimate Cartoon UI Pack`): we still miss Don't Leave gift, Welcome Back offline earnings
+  (Claim x10 for R$), Summon Weather, Fuse Machine, Friend Rewards, Community Verify, Admin Panel.
+- **Seasonal event = decor layer over the existing window** (garland frame, snow caps on tabs and icons,
+  seasonal icons), layout untouched (KarmaIsABad Christmas pack).
+- **Offer cards:** each pass card in its own colour (gradient + sunray + halftone), icon left, title with
+  "!", 2 lines, green R$ button; wide banners with gold corner brackets for the main offers on top
+  (maryam_uiux). Battle pass: final-tier column always visible + Premium / Elite bundle offers under the
+  grid, leaderboard with a pinned "YOU" row (R9Builds).
+- **Proposal ❓ (not tested here): build a new frame in passes**, each checked with a screenshot (imkenz's
+  AI tool): 0 three layout concepts from a numbered layout library → 1 grey wireframe on a 20 px grid →
+  2-3 palette (header colour + ONE focal colour) → 4 studs overlay 0.3 → 5 effects (stripes, rays,
+  exactly ONE shine, selection ring) → 5 text, every label centred → final.
+
 ## Non-negotiable style rules
 
 - Scale-only sizing (`UDim2.fromScale`) + `UIAspectRatioConstraint` on every window and on rows sized by width in a UIListLayout — nowhere else (no ARC on grid cells or nested plain frames; see `reference/ui-resources-tips.md` §5).
