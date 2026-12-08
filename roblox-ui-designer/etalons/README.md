@@ -68,6 +68,6 @@ Rules proven by `studio-brain/03 References/files/ui/candybox-sheet-request/tint
   Result: `studio-brain/03 References/files/ui/candybox-sheet-request/test-frame-v1-compare.png`.
   Pipeline that worked: magenta sheet → unmix alpha in Blender Python + vendored Pillow (grey fg over magenta:
   a = 1 − ((R−G)+(B−G))/510, v = G/a — no pink fringe) → connected components → 9-slice margins.
-- **Uploading:** Open Cloud POST `/assets/v1/assets` from the Assistant token = 403 (group and user). What works:
+- **Uploading:** Open Cloud POST `/assets/v1/assets` from the Assistant token = 403 for a USER creator; with a GROUP creator (`creationContext.creator.groupId`) it works (2026-12-08, CTA group, owner OK only). What works:
   `upload_image` with `http://localhost:<port>/file.png` (serve the folder with a tiny HttpListener) — but it
   uploads as the logged-in personal account, so only with the owner's explicit OK for that batch.

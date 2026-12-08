@@ -191,6 +191,24 @@ when designing a new screen type.
   2-3 palette (header colour + ONE focal colour) → 4 studs overlay 0.3 → 5 effects (stripes, rays,
   exactly ONE shine, selection ring) → 5 text, every label centred → final.
 
+### Moderation frames, Catch the Artist (owner, 2026-12-08, very angry)
+- **"Делай по скилу" = the whole gate, not memory**: owner screenshot = etalon → measure with `measure.ps1`
+  → spec card → install UIKit → build with K.* → `ETALON | MINE | OVERLAY` composite → fix → show. The
+  earlier frames were built by hand from my head and rejected as ugly.
+- **Copy the etalon's TEXT too**, word for word (only swap the game's noun: painting → drawing). The
+  owner checks "does the text match the reference?".
+- **A guide around a Roblox CoreGui dialog** (Submit Image prompt) is in px offsets from the screen
+  centre, because the dialog is fixed px (400 × 360): arrows on the Name row (y −74) and Submit row
+  (y +136), the instruction next to each arrow. Side pieces get a `UIScale` "Fit" so they shrink
+  toward the dialog on narrow screens; the title is clamped below the top edge.
+- **Every state of a status frame must be visible**: build one modular card + a data table of states,
+  and show the owner a grid of all states. Failures before the upload (cancelled, failed, bad name) →
+  the etalon's "Couldn't upload" mode with Try again while time is left.
+- **A preview ScreenGui made with `Instance.new` defaults to `ZIndexBehavior.Global`** → UIKit button
+  titles (ZIndex 2 under a ZIndex 3 button) vanish. Set `Sibling` on every gui you create for previews.
+- **No arrow icon in the pack** → arrow = shaft + two head bars, a black layer 6 px bigger under an
+  Info-gradient layer (one clean outline, no seams).
+
 ## Non-negotiable style rules
 
 - Scale-only sizing (`UDim2.fromScale`) + `UIAspectRatioConstraint` on every window and on rows sized by width in a UIListLayout — nowhere else (no ARC on grid cells or nested plain frames; see `reference/ui-resources-tips.md` §5).

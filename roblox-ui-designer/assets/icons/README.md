@@ -52,4 +52,10 @@ win/goal, Dice = reroll, Blue Potion = potion, Golden Upgrade = level up, Wheel 
 | FreezeRayIcon | Blue Lighting 1st Outline | rbxassetid://128077488507342 |
 | BlinkIcon | Purple Magical Teleport 1st Outline | rbxassetid://107598191524069 |
 | CheeseMagnetIcon | Golden Magnet 1st Outline | rbxassetid://106217452184846 |
+| Icon_Warning (group 803068801, 2026-12-08) | Warning 1st Outline | rbxassetid://104031226130472 |
+| Icon_X (group 803068801, 2026-12-08) | Red X 1st Outline | rbxassetid://140060673465399 |
+
 Add ids the owner uploads to this table.
+
+**Asset names:** the older ids above were uploaded through Roblox Assistant and are named `Assistant_<hash>.png` on the account. They cannot be renamed through Open Cloud from the Assistant token (JSON PATCH /assets/v1/assets/{id} = 404, the API wants multipart with a file; user-owned assets = 403 "User not authenticated"). Rename them by hand on create.roblox.com (Creations → Images → asset → Edit name) using the Name column. New uploads always get a readable `displayName`.
+**Open Cloud upload that works (owner OK, 2026-12-08):** `POST /assets/v1/assets` with `creationContext.creator.groupId = 803068801` (CTA group). The same call with `userId` returns 403 "User not authenticated".
