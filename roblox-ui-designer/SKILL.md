@@ -206,8 +206,12 @@ when designing a new screen type.
   the etalon's "Couldn't upload" mode with Try again while time is left.
 - **A preview ScreenGui made with `Instance.new` defaults to `ZIndexBehavior.Global`** → UIKit button
   titles (ZIndex 2 under a ZIndex 3 button) vanish. Set `Sibling` on every gui you create for previews.
-- **No arrow icon in the pack** → arrow = shaft + two head bars, a black layer 6 px bigger under an
-  Info-gradient layer (one clean outline, no seams).
+- **No arrow icon in the pack** → frame-built arrows were rejected ("немного плохо"): give the owner an image prompt in
+  Gvesster style, they generate it; key the black background out by the outline colour (navy B ≈ 38 vs 0), crop, upload
+  under the group (`Icon_ArrowLeft` 99147350525095).
+- **Phones**: the guide fits to the free px beside the 400 px dialog minus a 48 px notch margin on touch; text wraps to
+  2 lines before it shrinks; the title hides when the top bar + dialog leave < 30 px. ScreenGui `ScreenInsets = None` so
+  our centre = the dialog centre. Emulate a phone by resizing the frame to 844×390 / 667×375 with a fake 400×360 box.
 
 ## Non-negotiable style rules
 
