@@ -54,6 +54,7 @@ win/goal, Dice = reroll, Blue Potion = potion, Golden Upgrade = level up, Wheel 
 | CheeseMagnetIcon | Golden Magnet 1st Outline | rbxassetid://106217452184846 |
 | Icon_Warning (group 803068801, 2026-12-08) | Warning 1st Outline | rbxassetid://104031226130472 |
 | Icon_X (group 803068801, 2026-12-08) | Red X 1st Outline | rbxassetid://140060673465399 |
+| Icon_ArrowLeft (group 803068801, 2026-12-08) | owner-generated, Gvesster style, blue left arrow | rbxassetid://99147350525095 |
 
 Add ids the owner uploads to this table.
 
