@@ -1,8 +1,10 @@
 ﻿# Capture the Roblox Studio window to a PNG even when other windows cover it (PrintWindow, full content).
 # screen_capture (MCP) returns an image but saves no file; use this when you need a file (composites).
-# Usage: powershell -File capture-studio.ps1 -Out C:\path\shot.png [-Crop "x,y,w,h"]   (crop in window px)
+# Usage: powershell -ExecutionPolicy Bypass -File capture-studio.ps1 -Out C:\path\shot.png [-Crop "x,y,w,h"] [-Title "Game"]
+#   crop in window px; -Title = part of the window title when several Studios are open (else the first one is taken,
+#   often the wrong place). -ExecutionPolicy Bypass: script running is disabled on the owner's PCs.
 # Never use CopyFromScreen: if Studio is not in front it captures whatever the owner has open.
-param([string]$Out, [string]$Crop = "")
+param([string]$Out, [string]$Crop = "", [string]$Title = "")
 Add-Type -AssemblyName System.Drawing
 Add-Type @'
 using System; using System.Runtime.InteropServices;
@@ -14,7 +16,8 @@ public class StudioWin {
   public struct RECT { public int L, T, R, B; }
 }
 '@
-$p = Get-Process RobloxStudioBeta | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+$p = Get-Process RobloxStudioBeta | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like "*$Title*" } | Select-Object -First 1
+if (-not $p) { throw "No Studio window with '$Title' in its title" }
 # a minimized window renders as a tiny title bar: restore it without stealing focus (4 = SW_SHOWNOACTIVATE)
 if ([StudioWin]::IsIconic($p.MainWindowHandle)) { [StudioWin]::ShowWindow($p.MainWindowHandle, 4) | Out-Null; Start-Sleep -Milliseconds 1500 }
 $r = New-Object StudioWin+RECT

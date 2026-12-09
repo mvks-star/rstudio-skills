@@ -191,6 +191,22 @@ when designing a new screen type.
   2-3 palette (header colour + ONE focal colour) → 4 studs overlay 0.3 → 5 effects (stripes, rays,
   exactly ONE shine, selection ring) → 5 text, every label centred → final.
 
+### Upload UI redo, Catch the Artist (2026-12-09, after a revert)
+- **Before rebuilding a lost frame, search the OTHER open places and the game's repos** (`CatchTheArtist/etalons`,
+  `r-projects/*`): the v3 moderation frames + spec still lived in the lobby place. A rebuild from memory (Sonnet) lost them.
+- **No UIKit in the place and no way to copy it** (Studio HTTP allowlist blocks localhost, no clipboard between two
+  Studios) → build by **cloning the game's own Bespoke parts** (`GUI.WarningFrame` = window, header, green/red buttons)
+  and re-skin with the kit ramps. Keep studs density when the aspect changes: `Studs.Size = (sy * 1.61 / aspect, sy)`.
+- **Phones landscape: windows are boxes + aspect** (`Size = S(0.55, 0.55)` + `UIAspectRatioConstraint`, FitWithin):
+  a phone gets the height-limited size, PC the width-limited one; no px caps needed. A status card with a mini-game is
+  **landscape** (game square left, text + buttons right), not the portrait etalon card (buttons 25 px on a phone).
+- **Check every screen by numbers without Play**: a preview ScreenGui with a device Frame of 844×390 / 667×375 /
+  1024×768 / 1920×1080 px (UIScale 0.42 for the PC screenshot), clones of the HUD frames inside, then list size, position,
+  off-screen, overlaps with the HUD and `TextFits` per element. Delete the preview + harness after.
+- **Paired buttons: labels of the same length** ("Paint Pop" / "Try again"), else TextScaled gives them different sizes.
+- `capture-studio.ps1 -Title "<place>"` when two Studios are open (it took the wrong window); run it with
+  `-ExecutionPolicy Bypass`.
+
 ### Moderation frames, Catch the Artist (owner, 2026-12-08, very angry)
 - **"Делай по скилу" = the whole gate, not memory**: owner screenshot = etalon → measure with `measure.ps1`
   → spec card → install UIKit → build with K.* → `ETALON | MINE | OVERLAY` composite → fix → show. The
