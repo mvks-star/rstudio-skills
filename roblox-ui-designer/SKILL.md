@@ -203,6 +203,12 @@ when designing a new screen type.
 - **Check every screen by numbers without Play**: a preview ScreenGui with a device Frame of 844×390 / 667×375 /
   1024×768 / 1920×1080 px (UIScale 0.42 for the PC screenshot), clones of the HUD frames inside, then list size, position,
   off-screen, overlaps with the HUD and `TextFits` per element. Delete the preview + harness after.
+- **Owner 9.12: an approved design beats a "fits better" redesign.** My landscape Bespoke card was replaced by the
+  owner with "верни" the v3 etalon frames. Fix phone fit INSIDE the approved layout (move/shrink, fit pieces by px),
+  never swap the layout. Extras go into the approved frame: the mini-game sits in the upload guide under Roblox's
+  dialog and in the status card's preview square after a "Play game" button; Try again under the dialog.
+- **Copying a module between two open Studios** = read its Source in chunks with `execute_luau` and write it with
+  `multi_edit` (create with chunk 1 + a marker, then replace the marker). Copy only what the builder/view call.
 - **Paired buttons: labels of the same length** ("Paint Pop" / "Try again"), else TextScaled gives them different sizes.
 - `capture-studio.ps1 -Title "<place>"` when two Studios are open (it took the wrong window); run it with
   `-ExecutionPolicy Bypass`.
