@@ -56,3 +56,24 @@ locked doors, rebirth domes.
 
 `CashClaimed` (green) and `Upgrade` (orange): 6–8 one-shot emitters on one attachment, flipbook rings + flash + sparks
 + glow disc (+ 30 confetti). Recolour with `{ color = ... }` for gems, keys, etc.
+
+## Map-wide party weather (Find the Meme, MythicParty / SecretParty, 2026-12-10)
+
+A timed event that covers the main map only (not the teleport islands). Three invisible anchored Parts
+(CanCollide/CanTouch/CanQuery off) sized to the main map footprint (here 652 x 752, the same box as the storm rain),
+each holding Volume emitters (`Shape` only works when the emitter's parent is a BasePart):
+
+| Zone | Height | Emitters |
+|---|---|---|
+| ConfettiZone | ~50 studs above the highest ground, 10 tall | 4 confetti colours, RS433 / RS268 / RS506 white blobs tinted, total Rate ~175, Lifetime 10-13, Speed 2-5 down, Acceleration -3, Drag 0.4, flutter Squash (+1.3 / -0.6), RotSpeed ±220, LightEmission 0 |
+| SparkleZone | mid air, 50 tall | SH016 / SH015 twinkles, Rate 70, Lifetime 1.2-2.2, Speed 0, LightEmission 1 |
+| MoteZone | around the ground, 36 tall | RS140 soft glow dots rising 2-4, Rate 90, Lifetime 4-6, transparency 0.35-0.45 |
+
+Lighting is tweened in 4 s and restored from a snapshot at the end; emitters are disabled and the model removed 14 s later,
+so the confetti finishes falling. Values that worked (checked in playtest screenshots):
+- **Mythic (red, not dark):** ClockTime 17.75, Brightness 2.5, OutdoorAmbient (230,160,165); Atmosphere Density 0.3,
+  Haze 2.2, Color (255,135,140), Decay (200,70,85); CC Saturation +0.15, Contrast 0.1, Tint (255,214,214).
+  ClockTime 18.3 was too dark (near night), 17.2 had no red at all.
+- **Secret (silver, not sad):** ClockTime 15.5, Brightness 2.4; Atmosphere Haze 2, Color (238,240,248);
+  CC Saturation -0.68, Contrast 0.2, Tint (238,242,255). Confetti white / silver / grey + a few black for contrast.
+  Saturation alone (-0.55, contrast 0.12) looked washed-out; extra contrast fixed it.
