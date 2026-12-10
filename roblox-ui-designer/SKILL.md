@@ -326,6 +326,14 @@ Rules from the owner's reviews, format "wrong → right". Add one line per corre
 - A "secret ?" card added by habit → no secret card unless the reference or owner asks for one.
 - Claimed state as a green veil over the card → (open: try a faded card + check; owner reviews).
 - Text UIStroke with the default join → `LineJoinMode = Bevel` on EVERY text stroke (gold standard for game text).
+- Border stroke `Miter` on a ROUNDED frame / button / pill / tile (owner 10.12, angry) → any surface with a UICorner gets `LineJoinMode = Round` on its border strokes; Miter only on square surfaces. Check before showing: every non-text UIStroke whose parent has a UICorner must be Round.
+- ScrollingFrame where the last items sit below the scroll limit (owner 10.12, "сколько раз повторять") → ALWAYS check that everything can be scrolled to: after building, compare `AbsoluteCanvasSize.Y` with the bottom of the last child, then scroll to the end in Play and screenshot. `AutomaticCanvasSize` ignores children sized by `UIAspectRatioConstraint` (grids/rows with ARC) → set `CanvasSize` from `UIListLayout.AbsoluteContentSize` in the controller (+ a few px) and update on its change.
+- Default thick dark scrollbar → scrollbar thin (`ScrollBarThickness` 3–4) and almost invisible (`ScrollBarImageTransparency` ~0.6, light colour), or hidden.
+- Tiles / cards glued together in a grid → always a visible gap (CellPadding ≈ 3% of the row, plus a gap above each section header).
+- Same colour on every item card when items have their own identity (events, biomes, worlds) → give each item its own colour (gradient ramp from one base colour, light top → dark bottom) and tint the details panel with the selected item's colour.
+- Details / preview panel next to a list taking ~40% of the window → keep it ~1/3 of the body; the list is the main thing.
+- Section labels with invented tags ("TIER 1 · VIBES") → plain names ("TIER 1") unless the owner asks for tags.
+- Naming a child frame/stroke like a GuiObject property (`Selected`, `Active`, `Visible`, `Size`…) → `tile.Selected` returns the property, not the child (bug twice, 10.12). Use unique names (`SelectRing`, `LiveBadge`).
 - TextLabel wrapped in a holder Frame of the same size → the TextLabel goes DIRECTLY into its parent (button, card, header, row). No extra hierarchy.
 - Hand-placed groups (buttons side by side, tiles, hotbar, tabs, stat rows) → ONE container Frame (or ScrollingFrame if it can overflow) with `UIListLayout` / `UIGridLayout`, `SortOrder = LayoutOrder`, Padding / CellPadding in **scale only**, alignment set so the rest re-centres when one item is hidden (`HorizontalAlignment` / `VerticalAlignment`, `HorizontalFlex` / `VerticalFlex` = SpaceBetween/SpaceEvenly when needed, `UIFlexItem` for a stretching bar). Equal spacing everywhere.
 - Bars with labels (XP / level / timers) placed by hand → a row with `UIListLayout` Horizontal, centred: `56%` text → padding → bar → `lv. 25` text.
