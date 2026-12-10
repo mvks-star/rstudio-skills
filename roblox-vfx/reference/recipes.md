@@ -77,3 +77,13 @@ so the confetti finishes falling. Values that worked (checked in playtest screen
 - **Secret (silver, not sad):** ClockTime 15.5, Brightness 2.4; Atmosphere Haze 2, Color (238,240,248);
   CC Saturation -0.68, Contrast 0.2, Tint (238,242,255). Confetti white / silver / grey + a few black for contrast.
   Saturation alone (-0.55, contrast 0.12) looked washed-out; extra contrast fixed it.
+
+**Rebuild 2026-12-10 (owner: "take VFXMith, it fits much better"):** the owner's preferred VFX source is
+VFXMith (github.com/Frxctured/roblox-vfxmith: `library/cards/*` layer tables, `kit/TEXTURES.md`). Read only its
+text cards/ids; never insert its pack files (SECURITY.md lists backdoors in the raw pack). Party v2 textures:
+ToonPetal 13802408466 (Grid4x4, tinted = rose petals), Diamond Burst 127905207342396 (Grid4x4, diamond dust),
+Glitter 16511093402 (Grid8x8 Loop 9), Fireflies 2 87790026409442 (Grid8x8, additive), lens star 14590086212
+(sky twinkles, size 0→7→0). Plus a per-event Sky swapped into Lighting (old Skies parented to nil, restored at the
+end) with Haze ≤ 0.6 so the sky shows; keep the light nearly neutral and let the sky + particles carry the colour
+(red tint + red sky + red atmosphere drowned the map). Creator Store "skybox" models often hide scripts (fake
+"Troubleshoot" GUIs, config modules): copy only the Sky's texture properties into a fresh `Sky`.
