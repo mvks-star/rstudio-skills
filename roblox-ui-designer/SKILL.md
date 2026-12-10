@@ -288,7 +288,28 @@ Follow the target game's conventions (module layout, comment language, remote wr
 authoritative for anything that costs or grants value. Tuning numbers live in config modules shared
 by server and UI.
 
+### SurfaceGui board, Find the Meme EventsStand (owner, 2026-12-10)
+Reference = in-world "Next Event in" board. Owner's fixes after my build:
+- **"Use the reference style" ≠ the kit's window**: on a part the board itself is the background — **no root
+  background, no frame/border** on the SurfaceGui. Only the content: title, lines, timer strip, insets.
+- **Every font = Montserrat** (Heavy) when the reference looks like it; don't default to FredokaOne / Gotham.
+- **Icon boxes are SQUARE and of DIFFERENT sizes** (one big "Event Chosen", two small stacked "Block"/"Luck"):
+  `UIAspectRatioConstraint 1` on every box, size from one px side → scale (side/W, side/H).
+- **Status strip** ("NO EVENT"/timer) = near-black bar `BackgroundTransparency 0.5`, spanning the **full board width**
+  (owner set Size X 1.1 of a 0.92 panel = edge to edge); the dividing lines span the full width too; the timer text
+  stays narrower (~0.7) inside the strip.
+- Inset boxes: `BackgroundTransparency 0.5` (board shows through), icons fully opaque (no dimmed placeholders).
+- Labels sit right on top of their box (label bottom touches the box top), not floating above.
+- **No autoscale on a SurfaceGui** (`PixelsPerStud`) → `FixedSize` strokes are in px. Compute each stroke from the
+  element's real px size (canvas = part size × PixelsPerStud): text ≈ 9% of the line height, box border ≈ 2.5% of the
+  side. Bigger element → thicker stroke; never one thickness for all.
+- **Stud tiles by SCALE, never Offset**: `TileSize = UDim2.fromScale(1/n, 1/n)` (square box; for a non-square surface
+  keep the cell square: `fromScale(1/n, (1/n) * W/H)`). Offset tiles (`fromOffset(34,34)`) change density with
+  the element size and PixelsPerStud.
+
 ## Частые ошибки (никогда)
+- Stud texture `TileSize` in Offset → **Scale** (`fromScale(1/n, 1/n)`), so density follows the element (owner 10.12).
+- SurfaceGui board with a root background + frame "like a window" → no background, no frame; the part is the board (owner 10.12).
 
 Rules from the owner's reviews, format "wrong → right". Add one line per correction.
 
