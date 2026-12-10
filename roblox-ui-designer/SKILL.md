@@ -303,12 +303,14 @@ Reference = in-world "Next Event in" board. Owner's fixes after my build:
 - **No autoscale on a SurfaceGui** (`PixelsPerStud`) → `FixedSize` strokes are in px. Compute each stroke from the
   element's real px size (canvas = part size × PixelsPerStud): text ≈ 9% of the line height, box border ≈ 2.5% of the
   side. Bigger element → thicker stroke; never one thickness for all.
-- **Stud tiles by SCALE, never Offset**: `TileSize = UDim2.fromScale(1/n, 1/n)` (square box; for a non-square surface
-  keep the cell square: `fromScale(1/n, (1/n) * W/H)`). Offset tiles (`fromOffset(34,34)`) change density with
-  the element size and PixelsPerStud.
+- **Stud tiles by SCALE, never Offset**, and remember **the Studs texture (`82443028083298`) is a SHEET of ~35 studs
+  across (aspect 1.61), not one stud**. `fromScale(1/6,1/6)` made studs microscopic (≈200 per box). Pick the stud
+  size you want in px (reference board ≈ 40 px per stud, 4–7 studs across a box), then
+  `sheetW = 35 × studPx`, `sheetH = sheetW / 1.61`, `TileSize = fromScale(sheetW / boxW, sheetH / boxH)` (values > 1 are
+  normal). Offset tiles change density with the element size and PixelsPerStud. Screenshot up close to check the count.
 
 ## Частые ошибки (никогда)
-- Stud texture `TileSize` in Offset → **Scale** (`fromScale(1/n, 1/n)`), so density follows the element (owner 10.12).
+- Stud texture `TileSize` in Offset, or 1/n of the box → **Scale from the sheet**: the texture is ~35 studs wide, `TileSize = fromScale(35×studPx / boxW, 35×studPx/1.61 / boxH)` (owner 10.12: "микроскопические").
 - SurfaceGui board with a root background + frame "like a window" → no background, no frame; the part is the board (owner 10.12).
 
 Rules from the owner's reviews, format "wrong → right". Add one line per correction.
