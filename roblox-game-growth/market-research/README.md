@@ -21,6 +21,7 @@ The methods that use them:
 
 ## Which one to open
 
+- "Find us a game idea" → [idea-sourcing.md](idea-sourcing.md): RoTerminal Most Searched / Top Themes / Top Game Types Rising, Roblox search autosuggest, itch.io, RoTrends.
 - "Is this idea any good?" → RoWatcher genre + trends, RoTerminal game types/themes/searches,
   then the 5 closest games on RoTerminal. Score with idea-validation.md §2.
 - "Our game launched N days ago, will it take off?" → RoTerminal game page (daily players,

@@ -1,6 +1,6 @@
 ---
 name: roblox-game-growth
-description: Roblox game growth analyst & live-ops producer - diagnoses why a game is stuck at low CCU and writes a prioritized, hypothesis-driven update plan. Reads Creator Hub analytics CSV exports (DAU, D1/D7, session time, first-session curve, traffic sources, funnels, payer conversion, ARPDAU), pulls public stats and competitors from Roblox web APIs, audits the place in Studio/code for growth-killing bugs (broken saves, purchases that charge without granting, client-trusted rewards, services that fail to Init, mislabeled funnels), and applies the Roblox masterclass rules (20% rule, tension, first 90 seconds, contextual tutorials, consumables, purchase pathways, weekly live-ops cadence). Use when the user asks why their game has few players, how to reach X CCU, what to add/fix next, to analyse analytics, plan weekly updates, review monetization or retention, research a niche/competitors, analyse trends and seasonality, judge a new game idea or predict whether a fresh game will take off (RoTerminal, RoWatcher, CCUCheck, RoMonitor Stats, RoLearn), or turn a design doc/masterclass into a plan. Pairs with roblox-ui-designer and roblox-ui-motion for the UI work the plan produces.
+description: Roblox game growth analyst & live-ops producer - diagnoses why a game is stuck at low CCU and writes a prioritized, hypothesis-driven update plan. Reads Creator Hub analytics CSV exports (DAU, D1/D7, session time, first-session curve, traffic sources, funnels, payer conversion, ARPDAU), pulls public stats and competitors from Roblox web APIs, audits the place in Studio/code for growth-killing bugs (broken saves, purchases that charge without granting, client-trusted rewards, services that fail to Init, mislabeled funnels), and applies the Roblox masterclass rules (20% rule, tension, first 90 seconds, contextual tutorials, consumables, purchase pathways, weekly live-ops cadence). Use when the user asks why their game has few players, how to reach X CCU, what to add/fix next, to analyse analytics, plan weekly updates, review monetization or retention, research a niche/competitors, analyse trends and seasonality, find a new game idea (search volume, itch.io, themes, rising types, proven mechanics), judge a new game idea or predict whether a fresh game will take off (RoTerminal, RoWatcher, CCUCheck, RoMonitor Stats, RoLearn), or turn a design doc/masterclass into a plan. Pairs with roblox-ui-designer and roblox-ui-motion for the UI work the plan produces.
 ---
 
 # Roblox Game Growth
@@ -32,6 +32,7 @@ References (read the ones the task needs before writing conclusions):
 | `reference/case-study-cheese.md` | A full worked example (Cheese Escape-style horror game, Oct 2026) |
 | `reference/case-study-boats-go-boom.md` | Tizzy post-mortem ($20K, 6 months, 6k CCU → D7 dead): audience mismatch via "People Also Joined", 5 failure modes, **Rule of One** (one persona, one mechanic, one emotion), AI persona simulation |
 | `market-research/README.md` | Third-party trackers (RoTerminal, RoWatcher, CCUCheck, RoMonitor Stats, RoLearn): which to open, APIs, accuracy, badges funnel |
+| `market-research/idea-sourcing.md` | **Finding** ideas before they blow up (Tizzy, 5 methods, cases with numbers): candidates go to idea-validation |
 | `market-research/idea-validation.md` | Idea scorecard before building, and launch prediction for a fresh game (days 1–30) |
 | `market-research/trends.md` | Trend analysis: which page (RoTerminal, RoWatcher, CCUCheck, RoMonitor, RoLearn) answers which trend question, how to judge a trend's stage |
 
@@ -60,6 +61,10 @@ References (read the ones the task needs before writing conclusions):
    - Good engagement, low revenue → monetization (only after retention).
    Read the first-session curve: a smooth decay means no single bug, the hook is weak; a cliff
    means a specific blocker at that minute — find it in the funnel.
+
+2a. **No idea yet / "find us an idea"?** Run `market-research/idea-sourcing.md` (Tizzy's 5 methods:
+   search volume + autosuggest gap, itch.io prototypes, theme × missing genre, rising type with few
+   games + movie fantasy, proven mechanic → new genre/progression). Output 5–10 candidates, then 2b.
 
 2b. **New idea or a game under ~30 days old?** Run `market-research/idea-validation.md`:
    the scorecard (§2) for an idea, the launch classification + ceiling (§3) for a fresh game.
