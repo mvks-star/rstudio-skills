@@ -18,10 +18,12 @@ WHAT to build; this skill says HOW the code must look.
 ## 1. Owner rules (beat ponytail on conflict)
 1. **Readable first. The owner must understand every script.**
    - Full-word names (`playerData`, `coinsToGive`, not `pd`, `c2g`).
-   - Every script or module starts with a 1–3 line header: what it does, who calls it, where its
-     settings live.
+   - Every script or module starts with a ONE-line header: what it does and where its settings
+     live. The owner's older rule stands: no other comments except one-line WHYs the code can't
+     show. Never comment the obvious WHAT.
    - A clever one-liner that needs decoding is not allowed (ponytail says the same).
-   - Comment the WHY in one line, never the obvious WHAT.
+   - `warn()` on errors, `print()` only while debugging (remove after), whole files when
+     handing over code.
 2. **No spaghetti.**
    - One script / module = one job (saving, shop, daily reward…).
    - Functions are split by job and kept short. Use early returns instead of nesting; no more than

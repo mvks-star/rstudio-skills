@@ -10,7 +10,7 @@ description: Roblox game starter kit - config-driven core systems to start any n
 > 2. No uploads to Roblox (`claude-setup/NO-UPLOADS.md`): prepare files, the owner uploads. Never use usage credits.
 > 3. Never write API keys or tokens to files or chat.
 > 4. Studio MCP tools: `claude-setup/TOOLS.md`.
-> 5. Owner's code style: no comments (or one line), `warn()` on errors, `print()` only for debugging, whole files.
+> 5. Owner's code style: skill `roblox-scripting` (ponytail + readable, no spaghetti, no OOP by default, unit tests for money/data). Comments: a one-line header + one-line whys only, `warn()` on errors, `print()` only for debugging, whole files.
 
 A new game changes only its core loop, theme and `Config`. Sources come from the owner's games
 (Cheese Horror structure + Catch the Artist purchase safety). Spec and decisions: vault
