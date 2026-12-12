@@ -399,6 +399,33 @@ Left column = list of update cards (icon, name, "2 days ago" / version), newest 
 with the title + date, "~ What's New? ~", bullet text, all scrolls. Only for released games with
 frequent updates. Optional admin "Edit" / "+ New update" buttons visible to admins only (by UserId).
 
+### Owner reference 2026-12-12 Bizarre Run — winter event (reference only, not built)
+Vault: `03 References/Bizarre Run — зимний ивент UI (2026-12-12).md`. Take layouts, keep the Studs look.
+- **Event = a layer, not a redesign**: event currency becomes the FIRST row of the HUD currency
+  stack; an event shop sits next to the regular one (a "Regular Shop" tab in the event shop header
+  switches between them); an advent calendar; seasonal decor (snow caps on buttons/balance pill,
+  lights along the top, themed corner ornaments, gift-box close button) laid OVER the normal
+  windows. Build each as a removable module.
+- **HUD currency stack**: rows event currency / cash / "LVL n" with a thin XP bar + "0 XP / 1000 XP"
+  under the level row.
+- **Advent calendar**: no window — full-screen overlay. Left: year + title, "DAY 12 / 25",
+  "NEXT GIFT IN hh:mm:ss". Right: 25 tiles as a tree (rows 1/2/4/5/6/7); opened = lid lifted +
+  reward shown, TODAY = tag above the tile, future = closed gift with a bow (rewards hidden).
+  Calendar-date based, unlike the streak Daily Reward.
+- **Battle pass extras** (to add to the approved template as options): buy levels in three packs
+  (+1 / +10 / +25) next to the XP bar; "SEASON ENDS IN 27D 15H"; a big left column selling the
+  pass (3D model, "799 R$", Buy Pass + gift button); premium row told apart by card colour.
+- **Crafting table** (portrait panel): scrolling recipe rows — name, ingredient icon + "4x Arrows",
+  craft button that shows progress itself ("Craft · Free" bright when ready, dim "0/3" when not),
+  result as a tall rarity-coloured card on the right; Exit button at the bottom centre.
+- **Event shop**: tabs Featured / Skins / Limiteds, section title plate with side dividers,
+  3 tall cards (rarity ribbon on top, 3D render, small "<STAND> SKIN" caption + big name), under
+  each a gift button + price button in EVENT currency; event-currency balance pill at the bottom.
+- **Limited bundle tied to an update**: "Part 5 Bundle" card + teaser of the next story part
+  ("TIME SKIPS AHEAD …") + big "LIMITED TIME BUNDLE" label.
+- **Buttons that sit on the window border** (Exit bottom-centre, Claim All bottom-right) — a
+  variant we don't have in Studs yet; try it when a window needs a single main exit/claim action.
+
 ## Accessibility & platforms
 - Text never below ~14 px at 1366×768; use `UITextSizeConstraint` max to stop giant text on 4K.
 - Colour is never the only signal: rarity word + colour, lock icon + veil, pill text + colour.
