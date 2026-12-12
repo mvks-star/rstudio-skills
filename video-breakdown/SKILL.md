@@ -133,6 +133,24 @@ When nothing may be installed (no yt-dlp) and the owner wants every frame clean:
 10. Post-process with ffmpeg crop → JPG `-q:v 2` from a manifest (`post|file|x,y,w,h|name`), ≈1-3 MB per
     post; `palettegen` for hex palettes.
 
+
+## YouTube videos without downloading (9 VFX clips, 12.12)
+Nothing installed (no yt-dlp): the built-in browser pane + `scripts/yt-capture.js`.
+1. `navigate` to the watch URL, `resize_window` 800×600, paste the whole `yt-capture.js` (every navigate
+   is a full load, so paste again per video), `await __y.init()`: skips ads, forces **hd1080** (4K and
+   1440p seek 3–5× slower; take 4K only for a few frames), returns title, description, date, views.
+   **Read the description**: authors name their tools (Part-Icle plugin, Moon Animator) and say what the
+   clip is ("not made for any game").
+2. `__y.scan(max(0.25, dur/110))` then `await __y.wait()` (polls 43 s; call again if not done). Rows are
+   `t:diff:luma`: diff peaks = hits and camera cuts, luma jumps = flashes / colour washes, luma 0 = fades.
+3. Per clip, minimum: one **overview** 4×4 at the scan peaks (not evenly spaced: even spacing missed every
+   move in a moveset), one **detail** 3×3 cropped to the effect (`[fx,fy,fw,fh]`), and for the key hit a
+   **timing** sheet 4×3 at 100 ms (67 ms for impact frames).
+4. `computer zoom` [0,0,800,600] scale 1 → PNG in tool-results → `ffmpeg -q:v 2` JPG into
+   `03 References/files/vfx/<batch>/NN-name-kind.jpg` (≈100 KB each).
+5. Pitfall: a 4K clip returned identical frames for 0.7 s after a seek: say ❓ hold-or-stale, don't build a
+   timing from it.
+
 ## Частые ошибки (никогда)
 - Zoom capture at scale 0.5 for reference frames → always scale 1 (half-size files are useless as references).
 - A crop that cuts the window edge, or a frame mid-transition → recapture at the right region / hold moment (owner rule 6.12: "перезахвати").

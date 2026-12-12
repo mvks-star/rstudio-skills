@@ -33,6 +33,7 @@ You act as a **VFX artist** in Studio through MCP. Effects are **data** (`VFXPre
 | `catalog/textures.tsv` + `catalog/sheets/sheet-01..19.jpg` | Key/category/id + contact sheets (60 per sheet, key order) |
 | `reference/recipes.md` | How to build each kind of effect (burst, ring, vortex, aura, beam, hologram, water) and the 5 test effects explained |
 | `reference/gotchas.md` | Traps: black backgrounds, tint multiplies, additive stacking, flat orientation, edit-mode previews… |
+| `reference/owner-references.md` | **The owner's VFX etalons** (9 Pew clips, 12.12): measured timings, impact frames, colour wash, slash envelope, orbit-ring slash, debris, shock rings, light pillars, colour discipline. **Open before any ability / combat / explosion effect** |
 | `reference/catalogue-textures.md` | How the catalogue was made; how to add a new texture pack |
 
 ## First thing in a session
@@ -44,6 +45,7 @@ You act as a **VFX artist** in Studio through MCP. Effects are **data** (`VFXPre
 
 ## Rules
 
+- **Owner's references are the target** (`reference/owner-references.md` + vault sheets): match their timing envelope, layering and colour discipline before inventing anything.
 - **Pick textures from the catalogue**, never guess ids: `catalog/README.md` best picks, then look at the sheet.
 - **White textures + Color** for anything you will recolour. Coloured textures (FX fire, RS165…) get light tints only:
   Color *multiplies* the texture.
@@ -83,4 +85,5 @@ everyone must see. A RemoteEvent "PlayVFX(name, where, opts)" from server → cl
 
 Rules from the owner's reviews, format "wrong → right". Add one line per correction.
 
-- (none yet)
+- Neon single-colour flood (whole ability one hue, no contrast, no grading) → one dominant hue + one contrast hue on the hit, scene graded down (owner refs 12.12: Pew Cyclone "too much green" vs Wind Moveset).
+- Big hit with no impact frame / shake → 1–4 frames of impact frame + shake on the hit, then the explosion (owner refs 12.12).
